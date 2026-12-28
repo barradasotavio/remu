@@ -1,0 +1,25 @@
+# remu
+
+Simulador de remuneração dos servidores efetivos da Câmara dos Deputados.
+
+O repositório é público: código, testes, documentos, commits, issues e PRs usam só exemplos fictícios. Dados pessoais e valores de contracheques reais ficam fora.
+
+## Documentação
+
+- Cálculo, tabela ou parâmetro da folha: `docs/contratos/regras-da-folha.md`. Fonte ou dúvida sobre uma regra: `docs/pesquisa/normativos-da-folha.md`.
+- Tela de entrada de dados ou protótipo: `docs/pesquisa/entrada-de-dados.md`.
+- Todo texto de referência que você criar ou alterar (documentação, skill, instrução para agentes, comentário em código) passa, antes do commit, pela revisão de um agente que não o escreveu, com a skill `writing-for-agents`. A revisão termina quando cada apontamento foi aplicado ou recusado com motivo.
+
+## Agent skills
+
+### Issue tracker
+
+Issues e specs vivem no GitHub Issues de `barradasotavio/remu`. Veja `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Cinco rótulos com os nomes padrão das skills, usados mesmo sem a skill `triage` instalada. Veja `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Contexto único: `GLOSSARY.md` na raiz e ADRs em `docs/adr/`. Veja `docs/agents/domain.md`.
