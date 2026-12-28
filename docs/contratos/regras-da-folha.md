@@ -16,10 +16,21 @@ Levantado em 28/12/2026. Sem indicação em contrário, os valores estão **vige
 | Vencimento | Tabela por cargo e padrão |
 | GDAE | 40% a 100% do maior vencimento do cargo. Padrão do simulador: 40%, até sair o ato da Mesa com os critérios acima disso |
 | GAL | 0,74 × vencimento do servidor |
-| GAL de Consultor Legislativo | Acréscimo de 0,50 × maior vencimento do cargo, somado à GAL comum. O Consultor é um Analista da especialidade Consultoria e usa a tabela de Analista |
+| GAL de Consultor Legislativo | Acréscimo × maior vencimento do cargo, somado à GAL comum; ver [Consultor Legislativo](#consultor-legislativo) |
 | Adicional de especialização (AE) | Soma dos percentuais, até 30%, × maior vencimento do cargo |
 | VPI | R$ 59,87 |
 | Função comissionada (FC) | Tabela por nível |
+
+### Consultor Legislativo
+
+É um Analista da especialidade Consultoria e usa a tabela de Analista. O acréscimo à GAL depende da situação:
+
+| Situação | Fator |
+|---|---:|
+| Com função comissionada ou cargo em comissão | 0 |
+| Em exercício em outro órgão | 0 |
+| Em exercício exclusivo do cargo efetivo (padrão do simulador, sem FC) | 0,125 |
+| Demais casos, se a pessoa informar | 0,50 |
 
 ### Vencimentos (vigentes desde 18/02/2026)
 
@@ -62,6 +73,8 @@ Classes: A (1 a 4), B (5 a 8) e Especial (9 e 10).
 | Cinco certificações | 10% |
 | Doze ações de treinamento | 6% |
 
+Para certificações e treinamentos, os percentuais são os **máximos** da Lei 15.349/2026, art. 6º; os requisitos e a pontuação dependem de ato da Mesa. Conta no máximo uma ação de treinamento, de 60 horas, por ano.
+
 O simulador inclui a 1ª graduação para todo Analista, como faz a planilha de origem.
 
 ### Reajuste do PL 6.339/2026 (pendente de sanção)
@@ -77,7 +90,7 @@ Vale para reajuste e progressão. Todo mês tem 30 dias, e o dia da mudança já
 
 ## Teto constitucional
 
-R$ 46.366,19, aplicado **em separado** à remuneração do cargo e à FC. O excesso é o **corte**.
+R$ 46.366,19, aplicado **em separado** à remuneração do cargo e à FC desde julho de 2026. O excesso é o **corte**.
 
 - O IR usa a remuneração depois do corte. **[planilha]**
 - O 13º tem o próprio teto e o terço de férias também: não se somam entre si nem ao salário do mês. **[dedução]**
@@ -109,7 +122,7 @@ O pagamento pode sair meses depois, com atrasados. O simulador separa competênc
 
 Base: remuneração do cargo. A FC entra por opção do servidor, feita em separado para PSSS e LegisPrev. Auxílios e terço de férias ficam fora.
 
-**Regime:** exercício a partir de 07/05/2013 (data a confirmar; ver [dúvidas](../pesquisa/normativos-da-folha.md#dúvidas-em-aberto)), PSSS sobre `mín(base, teto do RGPS)`. Antes disso, PSSS sobre `mín(base, teto constitucional)`, com cargo e função limitados **juntos** se a FC estiver na base **[planilha]**. Peça confirmação: quem veio de outro cargo público pode ter mantido o regime anterior, e quem entrou antes pode ter migrado.
+**Regime:** exercício a partir de 07/05/2013, PSSS sobre `mín(base, teto do RGPS)`. Antes disso, PSSS sobre `mín(base, teto constitucional)`, com cargo e função limitados **juntos** se a FC estiver na base **[planilha]**. Peça confirmação: quem veio de outro cargo público pode ter mantido o regime anterior, e quem entrou antes pode ter migrado.
 
 ### PSSS de 2026
 
@@ -204,7 +217,7 @@ Coparticipação de 25%, até R$ 1.536,00 por mês **por núcleo familiar**. Ins
 
 ## Outros descontos
 
-- **Sindilegis:** 0,9% × (remuneração depois do corte − PSSS − LegisPrev − IR) **[planilha]**, entre R$ 110,00 e R$ 210,00. A folha não confirma essa base; mostre como estimativa.
+- **Sindilegis:** 0,9% × (remuneração depois do corte − PSSS − LegisPrev − IR) **[planilha]**, entre R$ 114,69 e R$ 218,95, limites válidos desde abril de 2026. A folha não confirma essa base; mostre como estimativa.
 - **Consignações facultativas:** até 35% da remuneração, **já incluídos** 5% reservados ao cartão. Somadas às compulsórias, até 70% da remuneração. Auxílios, terço de férias e 13º ficam fora da base, e a coparticipação do Pró-Saúde, fora do limite. Prazo: empréstimo em até 120 meses, exceto financiamento de imóvel residencial; parcelamento de dívida do cartão em até 48.
 - **Faltas [planilha]:** por dia, 1/30 da remuneração, 1/30 do pré-escolar e 1/22 do auxílio-alimentação.
 - **Pensão alimentícia:** a pessoa informa um valor fixo ou um percentual. O percentual incide sobre `remuneração depois do corte + terço de férias − PSSS − IR calculado sem a pensão`, e também sobre o 13º. O valor fixo não se repete no 13º. O IR final deduz a pensão. **[dedução]** A decisão judicial prevalece: avise a pessoa disso.

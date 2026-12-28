@@ -1,6 +1,6 @@
 # Normativos da folha
 
-De onde vêm as [regras da folha](../contratos/regras-da-folha.md), o quanto foram confirmadas e o que falta descobrir. Pesquisa de 28/12/2026.
+De onde vêm as [regras da folha](../contratos/regras-da-folha.md), o quanto foram confirmadas e o que falta descobrir. Pesquisa de 28/12/2026. Anos anteriores: [histórico da folha](historico-da-folha.md).
 
 ## Como foi conferido
 
@@ -15,12 +15,13 @@ De onde vêm as [regras da folha](../contratos/regras-da-folha.md), o quanto for
 | Vencimentos de 2026 | [Lei 15.349/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15349.htm) | Norma |
 | Vetos de fevereiro de 2026 | [Mensagem de veto 123/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/Msg/Vep/VEP-123-26.htm) | Norma |
 | VPI | Lei 10.698/2003, citada na planilha | Folha |
-| Valor do teto constitucional | Subsídio do STF, por notícias de dezembro de 2026 | Fonte secundária; falta a norma |
-| Início da previdência complementar (07/05/2013) | [Auditoria interna da Câmara](https://www2.camara.leg.br/a-camara/estruturaadm/gestao-na-camara-dos-deputados/auditoria-interna/auditoria-de-recursos-humanos/auditoria-03-2015-2013-nucleo-de-auditoria-de-recursos-humanos-nuarh-2013-regime-de-previdencia-complementar/relatorio/Relatorio%20de%20Auditoria%203_2015%20-%20NUARH%20-%20Regime%20de%20Previdencia%20Complementar.pdf/view) | Resultado de busca; relatório não lido |
+| Valor do teto constitucional | [Lei 14.520/2023](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/L14520.htm) | Norma, lida em resumo |
+| Início da previdência complementar (07/05/2013) | [Relatório Funpresp 2013](https://www.funpresp.com.br/wp-content/uploads/2020/07/Relatorio-Anual-de-Atividades-2013-Funpresp.pdf), que cita a Portaria Previc 239 | Página oficial |
 | GDAE, GAL e AE | [Lei 11.335/2006](https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/L11335.htm), [Lei 12.256/2010](https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2010/lei/L12256.htm) e Lei 15.349/2026 | Norma |
 | Funções comissionadas | [Tabela da Câmara](https://www2.camara.leg.br/transparencia/recursos-humanos/remuneracao/tabelas-de-remuneracao/tabelafuncaocomissionada) | Norma |
 | Reajuste pendente | [PL 6.339/2026](https://www25.senado.leg.br/web/atividade/materias/-/materia/177088) | Norma (texto enviado à sanção) |
-| Teto separado | Acórdão TCU 1.869/2026, por [artigo no Zenodo](https://zenodo.org/records/25583286) | Fonte secundária; o mantenedor confirma que segue em aplicação |
+| Teto separado, desde 07/2026 | [Acórdão TCU 1.869/2026](https://www.tcu.gov.br/atas/2026/PLENARIO/TCU_ATA_0_N_2026_27.PDF) e [folhas públicas da Câmara](https://www2.camara.leg.br/transparencia/recursos-humanos/remuneracao/relatorios-consolidados-por-ano-e-mes/2026) | Norma e contagem nas folhas; falta o ato da Câmara |
+| Acréscimo do Consultor | [Lei 11.335/2006](https://www2.camara.leg.br/legin/fed/lei/2006/lei-11335-25-julho-2006-544840-normaatualizada-pl.pdf), art. 5º, parágrafo único, mantido pela Lei 15.349/2026, art. 4º, § 2º | Norma |
 | Progressão | [Portaria DG 166/2007](https://www2.camara.leg.br/legin/int/portar/2007/portaria-166-31-dezembro-2007-569242-normaatualizada-cd-dg.html), sem revogação expressa | Norma e folha |
 | Desenvolvimento na carreira | [Resolução 28/1998](https://www2.camara.leg.br/legin/fed/rescad/1998/resolucaodacamaradosdeputados-28-20-maio-1998-321132-normaatualizada-pl.html): 18 meses, redutíveis em até 182 dias; mínimo de 1 ano para mudar de classe | Norma |
 | PSSS e teto do RGPS | [Portaria Interministerial MPS/MF 13/2026](https://www.legisweb.com.br/legislacao/?id=489284) (cópia no LegisWeb) | Norma e folha |
@@ -37,7 +38,7 @@ De onde vêm as [regras da folha](../contratos/regras-da-folha.md), o quanto for
 | Dependentes do Pró-Saúde | [Ato da Mesa 75/2006](https://www2.camara.leg.br/legin/int/atomes/2006/atodamesa-75-7-fevereiro-2006-541422-normaatualizada-cd-mesa.pdf), art. 5º | Norma |
 | Pensão sobre 13º e terço | [Tema 192 do STJ](https://tesesesumulas.com.br/tese/stj/192) | Fonte secundária |
 | Coparticipação | [Pró-Saúde](https://prosaude.camara.leg.br/o-pro-saude/conheca-o-plano/participacao-financeira/) | Página oficial |
-| Sindilegis | [Assembleia de 2025](https://sindilegis.org.br/ago-contas-de-2024-e-reajuste-de-contribuicao-do-sindilegis-sao-aprovadas-em-assembleia-geral/) | Página oficial; a folha não fecha por completo |
+| Sindilegis | [Percentual, de 2025](https://sindilegis.org.br/ago-contas-de-2024-e-reajuste-de-contribuicao-do-sindilegis-sao-aprovadas-em-assembleia-geral/), e [limites, de 2026](https://sindilegis.org.br/sindilegis-atualiza-valores-da-contribuicao-mensal-com-base-no-ipca-de-2025/) | Página oficial; a folha não fecha por completo |
 | Consignações | [Ato da Mesa 182/2017](https://www2.camara.leg.br/legin/int/atomes/2017/atodamesa-182-16-maio-2017-784816-normaatualizada-cd-mesa.html), atualizado pelo Ato 114/2024 | Norma |
 
 ## Erros da planilha de origem
@@ -62,17 +63,18 @@ Ao comparar com a planilha, espere divergência nestes pontos:
 O contrato já traz uma regra para cada caso. Aqui ficam os pontos a confirmar com a folha ou na fonte.
 
 - **PL 6.339/2026:** sanção ou veto até 12/01/2027.
+- **Certificações e treinamentos no AE:** procurar o ato da Mesa com requisitos e pontuação.
 - **GDAE acima de 40%:** falta o ato da Mesa com os critérios.
 - **PSSS de 2027:** depende do INPC. A planilha estima o teto do RGPS em R$ 8.929,84; o simulador não usa esse valor.
 - **Tabela do PL:** arredonda-se a cada parcela de 5%?
 - **Diferenças de R$ 0,01:** origem não identificada em férias e atrasados.
 - **LegisPrev no 13º:** FC integral vista em um único caso.
-- **Sindilegis:** qual base a folha usa e como aplica o teto de R$ 210,00.
+- **Sindilegis:** qual base a folha usa e como aplica os limites.
+- **Consultor Legislativo:** a lei não define "exercício exclusivo do cargo efetivo"; confirmar quem recebe o fator cheio de 0,50.
 - **Margem consignável:** o ato da Câmara diz 35%; a [Lei 14.509/2022](https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/lei/l14509.htm) falaria em 45%, o que só foi visto em resultado de busca.
 - **Interstício:** a Resolução 28/1998 fala em 18 meses redutíveis em até 182 dias; a Portaria 166/2007, em 12 meses, que é o que a folha confirma dentro da mesma classe. Falta conferir uma mudança de classe.
-- **Corte pelo teto:** ainda não conferido com a folha. O teto próprio do 13º e do terço vem da Resolução CNJ 13/2006, que vale para o Judiciário; segundo o TCE-SC, o TCU a usa como referência.
+- **Teto do 13º e do terço:** a regra de um teto próprio para cada um vem da Resolução CNJ 13/2006, que vale para o Judiciário; segundo o TCE-SC, o TCU a usa como referência.
 - **Pré-escolar:** qual UF vale e a isenção de IR, apoiada em decisões judiciais, não em norma da Câmara. A planilha tem também uma rubrica tributada.
 - **Pensão alimentícia:** a base padrão é a remuneração menos previdência obrigatória e IR; não foi conferida com a folha.
 - **PSSS sobre atrasados:** falta um caso de quem contribui acima do teto do RGPS.
-- **Início da previdência complementar:** ler o relatório da auditoria ou a portaria da Previc.
 - **Teto constitucional:** possível reajuste em estudo no STF, sem projeto enviado.
