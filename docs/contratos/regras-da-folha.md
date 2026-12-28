@@ -1,0 +1,242 @@
+# Regras da folha
+
+Como o simulador calcula a remuneração dos servidores efetivos da Câmara dos Deputados. Fontes, grau de confirmação e dúvidas: [normativos da folha](../pesquisa/normativos-da-folha.md).
+
+Levantado em 28/12/2026. Sem indicação em contrário, os valores estão **vigentes** nessa data; os demais trazem **projetado** ou **pendente de sanção**. Esses são status dos parâmetros; os textos da tela estão em [valores futuros](../pesquisa/entrada-de-dados.md#valores-futuros). Marcas usadas no texto:
+
+- **[planilha]**: só consta na planilha de origem. Implemente assim, como parâmetro fácil de trocar.
+- **[dedução]**: regra deduzida pelo mantenedor ou de norma parecida, sem confirmação da folha. Implemente assim, como parâmetro fácil de trocar.
+
+**Remuneração do cargo** é a soma de vencimento, GDAE, GAL, AE e VPI. **Remuneração** é a do cargo mais a FC.
+
+## Remuneração
+
+| Rubrica | Cálculo |
+|---|---|
+| Vencimento | Tabela por cargo e padrão |
+| GDAE | 40% a 100% do maior vencimento do cargo. Padrão do simulador: 40%, até sair o ato da Mesa com os critérios acima disso |
+| GAL | 0,74 × vencimento do servidor |
+| GAL de Consultor Legislativo | Acréscimo de 0,50 × maior vencimento do cargo, somado à GAL comum. O Consultor é um Analista da especialidade Consultoria e usa a tabela de Analista |
+| Adicional de especialização (AE) | Soma dos percentuais, até 30%, × maior vencimento do cargo |
+| VPI | R$ 59,87 |
+| Função comissionada (FC) | Tabela por nível |
+
+### Vencimentos (vigentes desde 18/02/2026)
+
+Classes: A (1 a 4), B (5 a 8) e Especial (9 e 10).
+
+| Padrão | Analista | Técnico |
+|---:|---:|---:|
+| 1 | 14.008,22 | 8.825,18 |
+| 2 | 14.498,51 | 9.279,04 |
+| 3 | 15.005,96 | 9.753,87 |
+| 4 | 15.531,16 | 10.405,88 |
+| 5 | 16.074,75 | 11.091,58 |
+| 6 | 16.637,37 | 11.812,53 |
+| 7 | 17.219,68 | 12.570,37 |
+| 8 | 17.822,37 | 13.366,78 |
+| 9 | 18.446,15 | 14.388,00 |
+| 10 | 19.091,77 | 15.464,33 |
+
+### Funções comissionadas
+
+| Nível | 2026 (vigente) | A partir de 01/02/2027 (pendente de sanção) |
+|---|---:|---:|
+| FC-1 | 5.063,35 | 8.062,12 |
+| FC-2 | 6.944,01 | 10.734,56 |
+| FC-3 | 9.692,68 | 15.188,64 |
+| FC-4 | 10.994,70 | 18.751,88 |
+| FC-5 | 11.862,69 | 22.315,15 |
+| FC-6 | 13.642,09 | 27.660,03 |
+
+### Adicional de especialização
+
+| Título | Percentual |
+|---|---:|
+| 1ª graduação | 15% |
+| 2ª graduação | 6% |
+| 1ª especialização | 6% |
+| 2ª especialização | 3% |
+| Mestrado | 8% |
+| Doutorado | 10% |
+| Cinco certificações | 10% |
+| Doze ações de treinamento | 6% |
+
+O simulador inclui a 1ª graduação para todo Analista, como faz a planilha de origem.
+
+### Reajuste do PL 6.339/2026 (pendente de sanção)
+
+- Prazo de sanção: 12/01/2027. Antes de tratar qualquer valor como vigente, confira se houve sanção ou veto, total ou parcial.
+- Vencimentos: 5% na publicação da lei e mais 5% em 1º/01/2028, 2029 e 2030.
+- Funções: novos valores a partir de 1º/02/2027.
+- Suposição: arredondar a tabela ao centavo a cada parcela.
+
+## Mudança no meio do mês
+
+Vale para reajuste e progressão. Todo mês tem 30 dias, e o dia da mudança já conta com o valor novo: `antigo + (novo − antigo) × (31 − dia) / 30`. Exemplo: mudança no dia 18 rende 13/30 da diferença.
+
+## Teto constitucional
+
+R$ 46.366,19, aplicado **em separado** à remuneração do cargo e à FC. O excesso é o **corte**.
+
+- O IR usa a remuneração depois do corte. **[planilha]**
+- O 13º tem o próprio teto e o terço de férias também: não se somam entre si nem ao salário do mês. **[dedução]**
+
+O simulador mostra o corte, que já ocorre em 2026 no fim da carreira: Analista no padrão 10, com GDAE de 40% e AE de 30%.
+
+## Progressão
+
+1. O servidor avança um padrão a cada 12 meses contados da **data de exercício** (não da posse), com nota mínima de 50 pontos, até o padrão 10. Suposição: o mesmo prazo vale nas mudanças de classe (4 para 5 e 8 para 9); ver [dúvidas](../pesquisa/normativos-da-folha.md#dúvidas-em-aberto).
+2. O simulador deduz o padrão pela data de exercício e **pede confirmação**. A pessoa pode corrigir o padrão e informar a data da última progressão.
+3. Interrompem a contagem:
+   - licença para interesses particulares;
+   - licença para acompanhar cônjuge sem lotação provisória;
+   - suspensão disciplinar ou preventiva;
+   - prisão judicial;
+   - afastamento que conte só para aposentadoria, exceto para tratamento de saúde.
+4. No retorno, o período anterior é desprezado e a contagem recomeça no 1º de abril ou 1º de outubro seguinte.
+5. Reposicionamento por outra norma reinicia a contagem na data dele.
+6. Quem ficou afastado por mais da metade do período, sem interrupção, usa a última nota. Se for a primeira avaliação, não progride.
+
+O pagamento pode sair meses depois, com atrasados. O simulador separa competência e pagamento:
+
+- **LegisPrev:** alíquota × diferença de cada rubrica, arredondando cada uma antes de somar. Só conta a parte da base entre o teto do RGPS e o teto constitucional **[dedução]**.
+- **PSSS:** em cada competência, a contribuição sobre a base corrigida menos a que já foi paga **[dedução]**. Quem é limitado ao teto do RGPS e já o atingia não paga nada a mais.
+- **IR, atrasados do mesmo ano:** somam-se à renda do mês do pagamento.
+- **IR, atrasados de anos anteriores:** tributação separada, com a tabela multiplicada pelo número de meses. Fica fora da primeira versão.
+
+## Previdência
+
+Base: remuneração do cargo. A FC entra por opção do servidor, feita em separado para PSSS e LegisPrev. Auxílios e terço de férias ficam fora.
+
+**Regime:** exercício a partir de 07/05/2013 (data a confirmar; ver [dúvidas](../pesquisa/normativos-da-folha.md#dúvidas-em-aberto)), PSSS sobre `mín(base, teto do RGPS)`. Antes disso, PSSS sobre `mín(base, teto constitucional)`, com cargo e função limitados **juntos** se a FC estiver na base **[planilha]**. Peça confirmação: quem veio de outro cargo público pode ter mantido o regime anterior, e quem entrou antes pode ter migrado.
+
+### PSSS de 2026
+
+| Base até | Alíquota |
+|---:|---:|
+| 1.621,00 | 7,5% |
+| 2.902,84 | 9% |
+| 4.354,27 | 12% |
+| 8.475,55 | 14% |
+| 14.514,30 | 14,5% |
+| 29.028,57 | 16,5% |
+| 56.605,73 | 19% |
+| acima | 22% |
+
+- Parcela a deduzir: comece em 0 e, a cada mudança de faixa, some `limite da faixa anterior × (alíquota nova − alíquota anterior)`, **arredondado ao centavo**.
+- Contribuição: `base × alíquota − parcela`, **truncada** ao centavo.
+- Conferência: base 8.475,55, parcela 198,50, contribuição **R$ 988,07**.
+- As faixas e o teto do RGPS de 2027 dependem do INPC, previsto para 12/01/2027. Até a publicação, vale [Depois de 2026](#depois-de-2026).
+
+### LegisPrev
+
+`alíquota × (mín(base, teto constitucional) − teto do RGPS)`, nunca negativa. A alíquota é escolhida pelo servidor: 7,5%, 8% ou 8,5%. O patrocinador contribui com o mesmo percentual.
+
+Com FC na base, cargo e função são limitados **juntos** **[planilha]**. Isso difere do teto da remuneração, que é separado.
+
+## Imposto de renda de 2026
+
+| Base até | Alíquota | Parcela a deduzir |
+|---:|---:|---:|
+| 2.428,80 | isento | 0 |
+| 2.826,65 | 7,5% | 182,16 |
+| 3.751,05 | 15% | 394,16 |
+| 4.664,68 | 22,5% | 675,49 |
+| acima | 27,5% | 908,73 |
+
+- Renda: remuneração depois do corte, mais o terço de férias. Auxílios ficam fora.
+- Dedução: o maior valor entre (a) a **soma** de PSSS, LegisPrev, pensão e R$ 189,59 por dependente e (b) R$ 607,20.
+- Redutor, sobre a renda **antes** das deduções: até R$ 5.000,00, `mín(imposto, 312,89)`; de R$ 5.000,01 a R$ 7.350,00, `mín(imposto, 978,62 − 0,133145 × renda)`; acima disso, zero. Vale também para o 13º.
+
+## Férias e 13º
+
+- **Terço de férias:** 1/3 da remuneração depois do corte, com FC. Soma-se à renda do mês para o IR.
+- **13º:** `mín(remuneração do cargo, teto constitucional) × avos do cargo/12 + mín(FC, teto constitucional) × avos da função/12`, com os valores de **dezembro**. O corte vem antes dos avos **[dedução]**. Um avo por mês com pelo menos 15 dias de exercício, no cargo ou na função.
+- **Adiantamento do 13º:** `40% × (mín(remuneração do cargo, teto constitucional) + FC)`, sem tributos. Usa a remuneração do mês em que é pago: janeiro, como na folha de 2026, em parâmetro fácil de trocar. Na parcela final, desconta-se o valor recebido, e a diferença para a remuneração de dezembro se acerta ali. A planilha não aplica avos nem teto à FC nesse cálculo **[planilha]**.
+- **Tributos do 13º:** PSSS, LegisPrev e IR são apurados só sobre o 13º, em separado do salário do mês.
+- **LegisPrev no 13º:** usa a FC integral, mesmo com avos de função. Evidência fraca; ver [dúvidas](../pesquisa/normativos-da-folha.md#dúvidas-em-aberto).
+
+## Auxílios
+
+Somam-se ao líquido e ficam fora da remuneração e da base de previdência.
+
+**Auxílio-alimentação:** R$ 1.860,44, desde 01/03/2026, fora do IR.
+
+**Pré-escolar:** por dependente, desde 01/03/2026, fora do IR **[dedução]**.
+
+- O último pagamento é o do mês anterior ao do 7º aniversário.
+- No mês da inscrição, é proporcional aos dias a partir do requerimento.
+- Não acumula com benefício semelhante recebido pelo cônjuge em outro órgão público.
+- Pergunte a UF, com o DF já selecionado: a norma fala em média regional, sem dizer se vale a lotação ou a residência. **[dedução]**
+
+| UF | Valor |
+|---|---:|
+| DF | 1.364,92 |
+| MG, RJ, SP | 1.284,50 |
+| PR, RS, SC | 1.175,22 |
+| BA, CE, ES, GO, MS, MT | 1.065,94 |
+| Demais | 956,67 |
+
+## Pró-Saúde de 2026
+
+| Idade | Titular | Pais não dependentes |
+|---|---:|---:|
+| até 18 | 332,00 | 2.705,70 |
+| 19 a 23 | 365,20 | 2.976,27 |
+| 24 a 28 | 398,40 | 3.246,84 |
+| 29 a 33 | 431,60 | 3.517,40 |
+| 34 a 38 | 498,00 | 4.058,54 |
+| 39 a 43 | 564,40 | 4.599,68 |
+| 44 a 48 | 630,80 | 5.140,82 |
+| 49 a 53 | 697,20 | 5.681,96 |
+| 54 a 58 | 763,60 | 6.223,10 |
+| 59 ou mais | 830,00 | 6.764,24 |
+
+Outros beneficiários, pela faixa de idade de cada um:
+
+- Cônjuge, filhos menores de 21 anos, filhos estudantes menores de 25 e filhos inválidos: metade do valor do titular.
+- Ex-cônjuge: o dobro.
+- Pais dependentes e irmão inválido: o triplo.
+- Demais filhos de 21 anos até completar 33, desde maio de 2026: 849,78 (21 a 23 anos), 898,27 (24 a 28) e 941,23 (29 anos em diante). Ao completar 33 anos, o filho deixa de ser dependente, salvo invalidez.
+
+Coparticipação de 25%, até R$ 1.536,00 por mês **por núcleo familiar**. Instituições de notória especialização: 30%, com limite próprio de R$ 1.536,00. Os dois limites se somam: até R$ 3.072,00 por mês.
+
+## Outros descontos
+
+- **Sindilegis:** 0,9% × (remuneração depois do corte − PSSS − LegisPrev − IR) **[planilha]**, entre R$ 110,00 e R$ 210,00. A folha não confirma essa base; mostre como estimativa.
+- **Consignações facultativas:** até 35% da remuneração, **já incluídos** 5% reservados ao cartão. Somadas às compulsórias, até 70% da remuneração. Auxílios, terço de férias e 13º ficam fora da base, e a coparticipação do Pró-Saúde, fora do limite. Prazo: empréstimo em até 120 meses, exceto financiamento de imóvel residencial; parcelamento de dívida do cartão em até 48.
+- **Faltas [planilha]:** por dia, 1/30 da remuneração, 1/30 do pré-escolar e 1/22 do auxílio-alimentação.
+- **Pensão alimentícia:** a pessoa informa um valor fixo ou um percentual. O percentual incide sobre `remuneração depois do corte + terço de férias − PSSS − IR calculado sem a pensão`, e também sobre o 13º. O valor fixo não se repete no 13º. O IR final deduz a pensão. **[dedução]** A decisão judicial prevalece: avise a pessoa disso.
+
+## Depois de 2026
+
+Sem norma publicada, repita os últimos valores publicados de todos os parâmetros, inclusive vencimentos e funções, com status **projetado**. O que ainda não é norma começa desligado no "E se…?": o PL 6.339/2026, até a sanção, e os índices de reajuste. Sobre quais valores o índice incide é decisão do próximo protótipo.
+
+## Arredondamento
+
+Valores em centavos inteiros e percentuais em frações inteiras. O modo é escolhido por rubrica: PSSS como descrito em [PSSS de 2026](#psss-de-2026); as demais, uma vez por rubrica, com meio centavo para cima (suposição). Diferença de R$ 0,01 em relação à folha pode ocorrer.
+
+## Exemplos fictícios
+
+Tributos e tabelas de 2026, GDAE de 40%, AE de 15%, previdência limitada ao teto do RGPS, sem plano de saúde nem outros descontos.
+
+| | Analista, padrão 5 | Técnico, padrão 8, FC-2, LegisPrev 8,5% com FC, 1 dependente |
+|---|---:|---:|
+| Vencimento | 16.074,75 | 13.366,78 |
+| GDAE | 7.636,71 | 6.185,73 |
+| GAL | 11.895,32 | 9.891,42 |
+| AE | 2.863,77 | 2.319,65 |
+| VPI | 59,87 | 59,87 |
+| FC | – | 6.944,01 |
+| **Remuneração** | **38.530,42** | **38.767,46** |
+| Auxílio-alimentação | 1.860,44 | 1.860,44 |
+| PSSS | −988,07 | −988,07 |
+| LegisPrev | – | −2.574,81 |
+| Base do IR | 37.542,35 | 35.014,99 |
+| IR | −9.415,42 | −8.720,39 |
+| **Líquido** | **29.987,37** | **28.344,63** |
+
+## Privacidade
+
+A data de exercício fica só no navegador, fora dos links compartilháveis.
