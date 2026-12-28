@@ -4,9 +4,12 @@ Simulador de remuneração dos servidores efetivos da Câmara dos Deputados.
 
 O repositório é público: código, testes, documentos, commits, issues e PRs usam só exemplos fictícios. Dados pessoais e valores de contracheques reais ficam fora.
 
+Código, documentação e commits em português. Commits em Conventional Commits, sem linha de coautoria do agente.
+
 ## Documentação
 
 - Cálculo, tabela ou parâmetro da folha: `docs/contratos/regras-da-folha.md`. Fonte ou dúvida sobre uma regra: `docs/pesquisa/normativos-da-folha.md`.
+- Código, dependência, gate, deploy ou processo de um fluxo de UX novo: `docs/contratos/arquitetura.md`.
 - Tela de entrada de dados ou protótipo: `docs/pesquisa/entrada-de-dados.md`.
 - Todo texto de referência que você criar ou alterar (documentação, skill, instrução para agentes, comentário em código) passa, antes do commit, pela revisão de um agente que não o escreveu, com a skill `writing-for-agents`. A revisão termina quando cada apontamento foi aplicado ou recusado com motivo.
 
