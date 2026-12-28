@@ -22,6 +22,7 @@ De onde vêm as [regras da folha](../contratos/regras-da-folha.md), o quanto for
 | Reajuste pendente | [PL 6.339/2026](https://www25.senado.leg.br/web/atividade/materias/-/materia/177088) | Norma (texto enviado à sanção) |
 | Teto separado, desde 07/2026 | [Acórdão TCU 1.869/2026](https://www.tcu.gov.br/atas/2026/PLENARIO/TCU_ATA_0_N_2026_27.PDF) e [folhas públicas da Câmara](https://www2.camara.leg.br/transparencia/recursos-humanos/remuneracao/relatorios-consolidados-por-ano-e-mes/2026) | Norma e contagem nas folhas; falta o ato da Câmara |
 | Acréscimo do Consultor | [Lei 11.335/2006](https://www2.camara.leg.br/legin/fed/lei/2006/lei-11335-25-julho-2006-544840-normaatualizada-pl.pdf), art. 5º, parágrafo único, mantido pela Lei 15.349/2026, art. 4º, § 2º | Norma |
+| FC-3 de Consultor | [Edital de 2023](https://conhecimento.fgv.br/sites/default/files/concursos/cdep-edital-4-1a-retificacao-consultorias-vf.pdf): nomeação com designação simultânea para a FC-3. Nas [folhas públicas](https://www2.camara.leg.br/transparencia/recursos-humanos/remuneracao/relatorios-consolidados-por-ano-e-mes/2026) de abril, agosto e novembro de 2026, procuramos valores compatíveis com cada fator. O de 0,125 apareceu em poucos servidores ativos, todos sem função, só em agosto e novembro; o de 0,50, em poucos aposentados, nos três meses | Página oficial e indício nas folhas: elas não identificam o Consultor, e parte dos registros não pôde ser classificada |
 | Progressão | [Portaria DG 166/2007](https://www2.camara.leg.br/legin/int/portar/2007/portaria-166-31-dezembro-2007-569242-normaatualizada-cd-dg.html), sem revogação expressa | Norma e folha |
 | Desenvolvimento na carreira | [Resolução 28/1998](https://www2.camara.leg.br/legin/fed/rescad/1998/resolucaodacamaradosdeputados-28-20-maio-1998-321132-normaatualizada-pl.html): 18 meses, redutíveis em até 182 dias; mínimo de 1 ano para mudar de classe | Norma |
 | PSSS e teto do RGPS | [Portaria Interministerial MPS/MF 13/2026](https://www.legisweb.com.br/legislacao/?id=489284) (cópia no LegisWeb) | Norma e folha |
@@ -63,14 +64,14 @@ Ao comparar com a planilha, espere divergência nestes pontos:
 O contrato já traz uma regra para cada caso. Aqui ficam os pontos a confirmar com a folha ou na fonte.
 
 - **PL 6.339/2026:** sanção ou veto até 12/01/2027.
-- **Certificações e treinamentos no AE:** procurar o ato da Mesa com requisitos e pontuação.
+- **Certificações e treinamentos no AE:** o ato da Mesa ainda não existia em 28/12/2026, segundo o mantenedor.
 - **GDAE acima de 40%:** falta o ato da Mesa com os critérios.
 - **PSSS de 2027:** depende do INPC. A planilha estima o teto do RGPS em R$ 8.929,84; o simulador não usa esse valor.
 - **Tabela do PL:** arredonda-se a cada parcela de 5%?
 - **Diferenças de R$ 0,01:** origem não identificada em férias e atrasados.
 - **LegisPrev no 13º:** FC integral vista em um único caso.
 - **Sindilegis:** qual base a folha usa e como aplica os limites.
-- **Consultor Legislativo:** a lei não define "exercício exclusivo do cargo efetivo"; confirmar quem recebe o fator cheio de 0,50.
+- **Consultor Legislativo:** a lei não define "exercício exclusivo do cargo efetivo". O simulador entende que é o Consultor sem função, o que as folhas sugerem, mas não provam. Falta uma norma ou a confirmação de um Consultor.
 - **Margem consignável:** o ato da Câmara diz 35%; a [Lei 14.509/2022](https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/lei/l14509.htm) falaria em 45%, o que só foi visto em resultado de busca.
 - **Interstício:** a Resolução 28/1998 fala em 18 meses redutíveis em até 182 dias; a Portaria 166/2007, em 12 meses, que é o que a folha confirma dentro da mesma classe. Falta conferir uma mudança de classe.
 - **Teto do 13º e do terço:** a regra de um teto próprio para cada um vem da Resolução CNJ 13/2006, que vale para o Judiciário; segundo o TCE-SC, o TCU a usa como referência.

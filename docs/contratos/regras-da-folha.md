@@ -23,14 +23,15 @@ Levantado em 28/12/2026. Sem indicação em contrário, os valores estão **vige
 
 ### Consultor Legislativo
 
-É um Analista da especialidade Consultoria e usa a tabela de Analista. O acréscimo à GAL depende da situação:
+É um Analista da especialidade Consultoria e usa a tabela de Analista. Quem atua na Consultoria costuma ter a função FC-3 de Consultor, que ocupa o lugar do acréscimo. O simulador começa com ela e deixa a pessoa mudar.
 
-| Situação | Fator |
+| Situação | Fator do acréscimo |
 |---|---:|
-| Com função comissionada ou cargo em comissão | 0 |
-| Em exercício em outro órgão | 0 |
-| Em exercício exclusivo do cargo efetivo (padrão do simulador, sem FC) | 0,125 |
-| Demais casos, se a pessoa informar | 0,50 |
+| Com função comissionada, inclusive a FC-3 de Consultor, ou cargo em comissão | 0 |
+| Em exercício na Câmara, sem função nem cargo em comissão | 0,125 |
+| Em exercício em outro órgão, com ou sem função | 0 |
+
+A lei prevê o fator de 0,50, reduzido em 75% no exercício exclusivo do cargo efetivo, o que dá 0,125. O simulador trata todo Consultor sem função como exercício exclusivo e não oferece o 0,50 **[dedução]**; ver [dúvidas](../pesquisa/normativos-da-folha.md#dúvidas-em-aberto).
 
 ### Vencimentos (vigentes desde 18/02/2026)
 
@@ -70,10 +71,10 @@ Classes: A (1 a 4), B (5 a 8) e Especial (9 e 10).
 | 2ª especialização | 3% |
 | Mestrado | 8% |
 | Doutorado | 10% |
-| Cinco certificações | 10% |
-| Doze ações de treinamento | 6% |
+| Cinco certificações (fora do cálculo até o ato da Mesa) | até 10% |
+| Doze ações de treinamento (fora do cálculo até o ato da Mesa) | até 6% |
 
-Para certificações e treinamentos, os percentuais são os **máximos** da Lei 15.349/2026, art. 6º; os requisitos e a pontuação dependem de ato da Mesa. Conta no máximo uma ação de treinamento, de 60 horas, por ano.
+Certificações e treinamentos entram no cálculo quando o ato da Mesa fixar requisitos e pontuação. Os percentuais acima são os máximos da Lei 15.349/2026, art. 6º, que conta no máximo uma ação de treinamento, de 60 horas, por ano.
 
 O simulador inclui a 1ª graduação para todo Analista, como faz a planilha de origem.
 

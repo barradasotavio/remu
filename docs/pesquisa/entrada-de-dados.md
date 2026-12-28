@@ -15,7 +15,7 @@ Deduções: padrão em [Progressão](../contratos/regras-da-folha.md#progressão
 
 | Sem resposta | O simulador supõe |
 |---|---|
-| Função | Nenhuma |
+| Função | Nenhuma; para Consultor Legislativo, a FC-3 ([regra](../contratos/regras-da-folha.md#consultor-legislativo)) |
 | Títulos | 1ª graduação para Analista; nenhum para Técnico |
 | Previdência | Regime deduzido da data de exercício |
 | LegisPrev | Não participa |
