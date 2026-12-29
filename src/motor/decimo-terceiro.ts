@@ -16,11 +16,11 @@ const contaAvo = (inicio: Data | null, c: Competencia): boolean => {
   return inicio <= ultimoDia(c) && diasNoMes(c) - lerData(inicio).dia + 1 >= 15
 }
 
-export const avosDoCargo = (s: Situacao, ano: number): number =>
+const avosDoCargo = (s: Situacao, ano: number): number =>
   MESES.filter((mes) => contaAvo(s.exercicio, { ano, mes })).length
 
 /** Avos do nível de função que a pessoa tem em dezembro. */
-export function avosDaFuncao(s: Situacao, ano: number, cenario: Cenario): number {
+function avosDaFuncao(s: Situacao, ano: number, cenario: Cenario): number {
   const nivel = funcaoEm(s, criarData(ano, 12, 31), cenario)
   if (nivel === 0) return 0
   return MESES.filter((mes) => {

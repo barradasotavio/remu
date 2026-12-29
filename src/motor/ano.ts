@@ -7,7 +7,7 @@ import { padraoEm } from './progressao'
 import { criarData, ultimoDia } from './datas'
 import type { Cenario, Folha, Situacao } from './tipos'
 
-export interface MesDoAno {
+interface MesDoAno {
   readonly mes: number
   readonly folha: Folha
   readonly decimoTerceiro: Centavos

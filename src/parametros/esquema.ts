@@ -5,7 +5,7 @@ const inteiro = v.pipe(v.number(), v.safeInteger(), v.minValue(0))
 const fracao = v.tuple([inteiro, v.pipe(v.number(), v.safeInteger(), v.minValue(1))])
 const data = v.pipe(v.string(), v.isoDate())
 
-export const EVENTOS = ['pl-6339-2026'] as const
+const EVENTOS = ['pl-6339-2026'] as const
 const inicio = v.union([
   data,
   // Sem data, vale a partir da data do evento no cenário.
@@ -115,7 +115,6 @@ export const esquemas = {
   ),
 }
 
-export type Evento = (typeof EVENTOS)[number]
 export type Inicio = v.InferOutput<typeof inicio>
 export type Fonte = v.InferOutput<typeof fonte>
 export type Status = 'vigente' | 'projetado' | 'pendente de sanção'

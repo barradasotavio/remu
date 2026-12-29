@@ -32,4 +32,4 @@ export const parametros = v.parse(v.strictObject(esquemas), {
   vpi,
 })
 
-export type { Evento, Fonte, ImpostoDeRenda, Inicio, Previdencia, Status, Titulo } from './esquema'
+export type { Fonte, ImpostoDeRenda, Inicio, Previdencia, Status, Titulo } from './esquema'

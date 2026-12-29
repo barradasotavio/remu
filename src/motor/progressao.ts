@@ -6,7 +6,7 @@ export const ULTIMO_PADRAO = 10
 /** Progressão contada da data de exercício: um padrão a cada 12 meses. */
 export const padraoPeloExercicio = (exercicio: Data): Padrao => ({ padrao: 1, desde: exercicio })
 
-export interface PadraoNaData {
+interface PadraoNaData {
   readonly atual: number
   /** Data da próxima progressão, ou null no último padrão ou sem data conhecida. */
   readonly proximo: Data | null

@@ -16,7 +16,7 @@ export const legisPrev = (base: Centavos, aliquota: Fracao, teto: Centavos, { te
   aplicar(naoNegativo(Math.min(base, teto) - tetoRgps), aliquota)
 
 /** `renda` é o valor antes das deduções, que define o redutor. */
-export function imposto(base: Centavos, renda: Centavos, tabela: ImpostoDeRenda): Centavos {
+function imposto(base: Centavos, renda: Centavos, tabela: ImpostoDeRenda): Centavos {
   const faixa = tabela.faixas.find((f) => f.ate === null || base <= f.ate)
   if (!faixa) throw new RangeError('A tabela do imposto não tem faixa aberta.')
   const bruto = naoNegativo(aplicar(base, [faixa.milesimos, 1000]) - faixa.deduzir)

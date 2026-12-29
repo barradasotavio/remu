@@ -5,7 +5,7 @@ import { padraoEm, ULTIMO_PADRAO } from './progressao'
 import type { Cargo, Cenario, NivelFuncao, Situacao } from './tipos'
 import { ANO_DAS_FUNCOES_DO_PL, anosComIndice, INICIO_DAS_PREMISSAS, iniciosDe, valorEm, vigentes } from './vigencia'
 
-export interface Remuneracao {
+interface Remuneracao {
   readonly vencimento: Centavos
   readonly gdae: Centavos
   readonly gal: Centavos
@@ -17,7 +17,7 @@ export interface Remuneracao {
 }
 
 /** Tabela de vencimentos na data. Cada reajuste arredonda a tabela inteira ao centavo. */
-export function tabelaDeVencimentos(cargo: Cargo, data: Data, cenario: Cenario): readonly Centavos[] {
+function tabelaDeVencimentos(cargo: Cargo, data: Data, cenario: Cenario): readonly Centavos[] {
   let tabela: readonly Centavos[] | null = null
   for (const { valor } of vigentes(parametros.vencimentos, data, cenario)) {
     if ('tabela' in valor) tabela = valor.tabela[cargo]
@@ -61,7 +61,7 @@ function pontosDeEspecializacao(s: Situacao, data: Data, cenario: Cenario): numb
   )
 }
 
-export interface Fatores {
+interface Fatores {
   readonly padrao: number
   readonly funcao: NivelFuncao
   readonly especializacao: number
