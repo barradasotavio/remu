@@ -6,7 +6,7 @@ import { cortar, credito, desconto, fechar } from './folha'
 import { funcaoEm, remuneracaoDoCargo, remuneracaoDoMes } from './remuneracao'
 import type { Cenario, Folha, Situacao } from './tipos'
 import { legisPrev, psss, tributar } from './tributos'
-import { exigirCobertura, INICIO_DAS_PREMISSAS, PRIMEIRA_COMPETENCIA, valorEm } from './vigencia'
+import { exigirCobertura, impostoEm, PRIMEIRA_COMPETENCIA, previdenciaEm, tetoEm, valorEm } from './vigencia'
 
 const MESES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const
 
@@ -20,14 +20,11 @@ const avosDoCargo = (s: Situacao, ano: number): number =>
   MESES.filter((mes) => contaAvo(s.exercicio, { ano, mes })).length
 
 /** Avos do nível de função que a pessoa tem em dezembro. */
-function avosDaFuncao(s: Situacao, ano: number, cenario: Cenario): number {
-  const nivel = funcaoEm(s, criarData(ano, 12, 31), cenario)
-  if (nivel === 0) return 0
+function avosDaFuncao(s: Situacao, ano: number): number {
+  if (funcaoEm(s, criarData(ano, 12, 31)) === 0) return 0
   return MESES.filter((mes) => {
     const c = { ano, mes }
-    if (!contaAvo(s.exercicio, c)) return false
-    const mudaPeloCenario = cenario.funcao !== null && primeiroDia(c) >= INICIO_DAS_PREMISSAS
-    return mudaPeloCenario || contaAvo(s.funcao.inicio, c)
+    return contaAvo(s.exercicio, c) && contaAvo(s.funcao.inicio, c)
   }).length
 }
 
@@ -50,14 +47,14 @@ export function calcularDecimoTerceiro(
   const dezembro = { ano, mes: 12 }
   exigirCobertura(dezembro)
   const dia = primeiroDia(dezembro)
-  const teto = valorEm(parametros.teto, dia, cenario)
-  const previdencia = valorEm(parametros.previdencia, dia, cenario)
+  const teto = tetoEm(dia, cenario)
+  const previdencia = previdenciaEm(dia, cenario)
   const doCargo = avosDoCargo(s, ano)
   if (mesesNaFuncao !== null && !(Number.isInteger(mesesNaFuncao) && mesesNaFuncao >= 0 && mesesNaFuncao <= 12)) {
     throw new RangeError(`Meses na função fora de 0 a 12: ${mesesNaFuncao}`)
   }
-  const temFuncao = funcaoEm(s, ultimoDia(dezembro), cenario) > 0
-  const daFuncao = temFuncao ? Math.min(doCargo, mesesNaFuncao ?? avosDaFuncao(s, ano, cenario)) : 0
+  const temFuncao = funcaoEm(s, ultimoDia(dezembro)) > 0
+  const daFuncao = temFuncao ? Math.min(doCargo, mesesNaFuncao ?? avosDaFuncao(s, ano)) : 0
 
   const r = remuneracaoDoMes(s, dezembro, cenario)
   const inteiro = cortar(remuneracaoDoCargo(r), r.funcao, teto)
@@ -80,7 +77,7 @@ export function calcularDecimoTerceiro(
     dependentes: familiaNoMes(s, dezembro, cenario).dependentesNoImposto,
     // O valor fixo não se repete no 13º.
     pensao: s.pensao?.tipo === 'percentual' ? s.pensao.fracao : 0,
-    tabela: valorEm(parametros.impostoDeRenda, dia, cenario),
+    tabela: impostoEm(dia, cenario),
   })
   const folha = fechar([
     credito('decimo-terceiro', cargo + funcao, { avosDoCargo: doCargo, avosDaFuncao: daFuncao }),
@@ -110,7 +107,7 @@ function calcularAdiantamento(s: Situacao, c: Competencia, cenario: Cenario): Fo
   const dia = primeiroDia(c)
   if (s.exercicio !== null && s.exercicio > dia) return fechar([])
   const r = remuneracaoDoMes(s, c, cenario)
-  const base = Math.min(remuneracaoDoCargo(r), valorEm(parametros.teto, dia, cenario)) + r.funcao
+  const base = Math.min(remuneracaoDoCargo(r), tetoEm(dia, cenario)) + r.funcao
   const valor = aplicar(base, valorEm(parametros.decimoTerceiro, dia, cenario).adiantamento)
   return fechar([
     credito('decimo-terceiro', valor, { base }),

@@ -29,11 +29,11 @@ export function Folha({ children, fechar, focoAoFechar }: { children: ReactNode;
   )
 }
 
-export const TituloDaFolha = ({ children, className = 'tit-folha' }: { children: ReactNode; className?: string }) => (
+const TituloDaFolha = ({ children, className = 'tit-folha' }: { children: ReactNode; className?: string }) => (
   <Drawer.Title className={className} tabIndex={-1} data-titulo>{children}</Drawer.Title>
 )
 
-/** Folha só de leitura, com título e botão de fechar. */
+/** Folha com título e botão de fechar. */
 export function FolhaDeLeitura({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <>

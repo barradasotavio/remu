@@ -19,7 +19,7 @@ De onde vêm as [regras da folha](../contratos/regras-da-folha.md), o quanto for
 | Início da previdência complementar (07/05/2013) | [Relatório Funpresp 2013](https://www.funpresp.com.br/wp-content/uploads/2020/07/Relatorio-Anual-de-Atividades-2013-Funpresp.pdf), que cita a Portaria Previc 239 | Página oficial |
 | GDAE, GAL e AE | [Lei 11.335/2006](https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/L11335.htm), [Lei 12.256/2010](https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2010/lei/L12256.htm) e Lei 15.349/2026 | Norma |
 | Funções comissionadas | [Tabela da Câmara](https://www2.camara.leg.br/transparencia/recursos-humanos/remuneracao/tabelas-de-remuneracao/tabelafuncaocomissionada) | Norma |
-| Reajuste pendente | [PL 6.339/2026](https://www25.senado.leg.br/web/atividade/materias/-/materia/177088) | Norma (texto enviado à sanção) |
+| Reajuste pendente | [PL 6.339/2026](https://www25.senado.leg.br/web/atividade/materias/-/materia/177088); para as funções, também o art. 8º, § 2º, da [Lei 12.777/2012](https://www2.camara.leg.br/legin/fed/lei/2012/lei-12777-28-dezembro-2012-774891-normaatualizada-pl.pdf) | Norma (texto enviado à sanção). Os valores de 2028 a 2030 são cálculo nosso |
 | Teto separado, desde 07/2026 | [Acórdão TCU 1.869/2026](https://www.tcu.gov.br/atas/2026/PLENARIO/TCU_ATA_0_N_2026_27.PDF) e [folhas públicas da Câmara](https://www2.camara.leg.br/transparencia/recursos-humanos/remuneracao/relatorios-consolidados-por-ano-e-mes/2026) | Norma e contagem nas folhas; falta o ato da Câmara |
 | Acréscimo do Consultor | [Lei 11.335/2006](https://www2.camara.leg.br/legin/fed/lei/2006/lei-11335-25-julho-2006-544840-normaatualizada-pl.pdf), art. 5º, parágrafo único, mantido pela Lei 15.349/2026, art. 4º, § 2º | Norma |
 | FC-3 de Consultor | [Edital de 2023](https://conhecimento.fgv.br/sites/default/files/concursos/cdep-edital-4-1a-retificacao-consultorias-vf.pdf): nomeação com designação simultânea para a FC-3. Nas [folhas públicas](https://www2.camara.leg.br/transparencia/recursos-humanos/remuneracao/relatorios-consolidados-por-ano-e-mes/2026) de abril, agosto e novembro de 2026, procuramos valores compatíveis com cada fator. O de 0,125 apareceu em poucos servidores ativos, todos sem função, só em agosto e novembro; o de 0,50, em poucos aposentados, nos três meses | Página oficial e indício nas folhas: elas não identificam o Consultor, e parte dos registros não pôde ser classificada |
@@ -64,6 +64,28 @@ Ao comparar com a planilha, espere divergência nestes pontos:
 - **Funções do PL:** valem desde janeiro de 2027; o projeto diz 1º de fevereiro.
 - **Valores desatualizados:** pré-escolar, filho não estudante e Sindilegis (0,8%).
 
+## O que pode mudar depois de 2026
+
+Consulta em 29/12/2026.
+
+| Tema | Situação | Fonte |
+|---|---|---|
+| Teto do RGPS de 2027 | Sai com o INPC de dezembro, previsto para 12/01/2027. O INPC somava 4,67% até novembro, e as projeções para o ano vão de 4,93% a 5,40%, o que daria de R$ 8.893,39 a R$ 8.933,23. O simulador usa o INPC em 12 meses, na última linha | [Benway](https://benway.com.br/blog/tabela-inss-irrf-2027), [Mixvale](https://www.mixvale.com.br/2026/12/22/teto-do-inss-em-2027-varia-de-r-8-87136-a-r-8-92984-com-o-inpc/); fontes secundárias |
+| Tabela do IR | Nenhuma lei muda a tabela de 2027 | Busca em notícias; falta conferir na Receita |
+| Correção anual das faixas do IR | PL 2924/2026, do senador Flávio Arns: desde o ano-calendário de 2027. Aguarda despacho desde 08/06/2026 | [Texto no Senado](https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/62c572ec-73a9-4ad1-8700-dae305d009a3) |
+| Correção anual do redutor do IR | PL 5397/2026, do senador Esperidião Amin. Aguarda despacho desde 17/09/2026. Só alcança renda mensal perto de R$ 7.350, por isso ficou fora do "E se…?" | [Dados abertos do Senado](https://legis.senado.leg.br/dadosabertos/processo?sigla=PL&numero=5397&ano=2026) |
+| INPC e IPCA em 12 meses | 4,89% e 4,82% até novembro de 2026. A API do IBGE aceita consulta direta do navegador | [Tabela 1736](https://sidra.ibge.gov.br/tabela/1736), variável 2292, e [tabela 1737](https://sidra.ibge.gov.br/tabela/1737), variável 2265 |
+
+## Sessão noturna
+
+Fora do simulador. Consulta em 29/12/2026. Falta confirmar se algum ato posterior aos citados mudou a regra.
+
+- **O que é:** hora de efetivo durante sessão da Câmara ou do Congresso a partir das 19h, no máximo 2 por dia, sem autorização prévia do Diretor-Geral ([Ato da Mesa 24/2015](https://www2.camara.leg.br/legin/int/atomes/2015/atodamesa-24-6-maio-2015-780669-publicacaooriginal-146808-cd-mesa.html), art. 6º, com a redação do [Ato da Mesa 192/2017](https://www2.camara.leg.br/legin/int/atomes/2017/atodamesa-192-8-junho-2017-785036-publicacaooriginal-153013-cd-mesa.html)).
+- **Quando é paga:** só o que passa de 40 horas semanais trabalhadas (30 para médico e fisioterapeuta), em apuração mensal, e só para quem fica até as 21h ou até o fim da sessão, se ela acabar antes.
+- **Sessão que atrasa ou não começa:** a espera desde as 19h é paga se a sessão começar; se não, conta como jornada comum.
+- **Quem pode fazer:** cada órgão tem uma [quota](https://www2.camara.leg.br/transparencia/recursos-humanos/servidores/quotas-de-sessao-noturna).
+- **Valor:** o art. 6º não diz a base, o divisor nem o acréscimo. Sessão noturna não é hora extra, e a conta da hora extra não serve de suposição. A busca da norma está na [issue 4](https://github.com/barradasotavio/remu/issues/4).
+
 ## Dúvidas em aberto
 
 O contrato já traz uma regra para cada caso. Aqui ficam os pontos a confirmar com a folha ou na fonte.
@@ -72,7 +94,7 @@ O contrato já traz uma regra para cada caso. Aqui ficam os pontos a confirmar c
 - **Certificações e treinamentos no AE:** o ato da Mesa ainda não existia em 28/12/2026, segundo o mantenedor.
 - **GDAE acima de 40%:** falta o ato da Mesa com os critérios.
 - **PSSS de 2027:** depende do INPC. A planilha estima o teto do RGPS em R$ 8.929,84; o simulador não usa esse valor.
-- **Tabela do PL:** arredonda-se a cada parcela de 5%?
+- **Tabela do PL:** arredonda-se a cada parcela de 5%? Vale para vencimentos e para a tabela dos CD, de onde saem as funções.
 - **Diferenças de R$ 0,01:** origem não identificada em férias e atrasados.
 - **LegisPrev no 13º:** FC integral, com evidência fraca.
 - **Sindilegis:** por que a folha desconta o IR duas vezes da base. A regra só foi confirmada para quem tem função. Falta saber se a causa é a função ou uma mudança em 2026, que valeria para todos. Também falta ver como os limites se aplicam.

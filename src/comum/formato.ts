@@ -6,11 +6,11 @@ export const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho'
 export const nomeDoMes = (mes: number): string => MESES[mes - 1] ?? ''
 export const maiuscula = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1)
 export const mesEAno = ({ ano, mes }: Competencia): string => `${nomeDoMes(mes)} de ${ano}`
-export const dataPorExtenso = (data: Data): string => {
-  const d = lerData(data)
-  return `${d.dia === 1 ? '1º' : d.dia} de ${mesEAno(d)}`
-}
-
+/** "fev/27", para o gráfico. */
+export const mesCurto = ({ ano, mes }: Competencia): string => `${nomeDoMes(mes).slice(0, 3)}/${String(ano).slice(2)}`
+/** "12 de janeiro de 2027". */
+export const dataPorExtenso = (d: Data): string => { const { dia, ...c } = lerData(d); return `${dia === 1 ? '1º' : dia} de ${mesEAno(c)}` }
+export const dataCurta = (d: Data): string => d.split('-').reverse().join('/')
 /** "1.234,56", sem o R$. */
 export const numero = (c: Centavos): string =>
   (c < 0 ? '−' : '') +
@@ -22,6 +22,9 @@ export const reais = (c: Centavos): string => (c < 0 ? '−' : '') + 'R$ ' + num
 export const emMil = (c: Centavos): string => (Math.round(c / 10000) / 10).toFixed(1).replace('.', ',')
 /** Milésimos em percentual: 85 vira "8,5%". */
 export const percentual = (milesimos: number): string => String(milesimos / 10).replace('.', ',') + '%'
+
+/** Centésimos em percentual: 489 vira "4,89%". */
+export const percentualDoIndice = (centesimos: number): string => `${numero(centesimos)}%`
 
 /** Lê "1.234,56" em centésimos. Vazio é zero; texto inválido é null. */
 export function lerValor(texto: string): number | null {

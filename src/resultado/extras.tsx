@@ -9,9 +9,9 @@ export function Extras({ simulacao, ano, abrir }: { simulacao: Simulacao; ano: A
   const decimo = decimoDoAno(simulacao, ano)
   const ferias = feriasDoAno(simulacao, ano)
   const comMes = mesDasFeriasEm(simulacao, ano) !== null
-  const linha = (folha: string, titulo: string, detalhe: string, valor: number) => (
+  const linha = (folha: string, titulo: string, detalhe: string | null, valor: number) => (
     <button type="button" className="linha toca" aria-haspopup="dialog" onClick={() => { abrir(folha) }}>
-      <span className="rot"><span>{titulo}</span><span className="sec peq">{detalhe}</span></span>
+      <span className="rot"><span>{titulo}</span>{detalhe !== null && <span className="sec peq">{detalhe}</span>}</span>
       <span className="val num">{reais(valor)}</span>
       <CaretRightIcon className="icone sec" weight="bold" aria-hidden />
     </button>
@@ -23,15 +23,14 @@ export function Extras({ simulacao, ano, abrir }: { simulacao: Simulacao; ano: A
         {linha(
           'decimo-terceiro',
           '13º salário',
-          ano > 2026 ? 'Em janeiro e dezembro' : decimo.avosDoCargo < 12 ? `Proporcional a ${quantosMeses(decimo.avosDoCargo)}` : 'Valor do ano todo',
+          ano === 2026 && decimo.avosDoCargo < 12 ? `Proporcional a ${quantosMeses(decimo.avosDoCargo)}` : null,
           decimo.folha.liquido,
         )}
         {ferias
-          ? linha('ferias', 'Adicional de férias', comMes ? `Em ${mesEAno(ferias.pagamento)}` : 'No mês anterior às férias', ferias.liquido)
+          ? linha('ferias', 'Adicional de férias', comMes ? `Em ${mesEAno(ferias.pagamento)}` : null, ferias.liquido)
           : <div className="linha"><span className="rot"><span>Adicional de férias</span><span className="sec peq">Depois de 12 meses de exercício</span></span></div>}
         <button type="button" className="linha toca acao" aria-haspopup="dialog" onClick={() => { abrir('mes-a-mes') }}>Ver {Math.max(2027, ano)} mês a mês</button>
       </div>
-      <p className="nota rodape">Valores líquidos, além do salário do mês.</p>
     </section>
   )
 }

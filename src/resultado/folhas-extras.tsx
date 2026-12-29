@@ -1,5 +1,8 @@
 import { MinusIcon, PlusIcon } from '@phosphor-icons/react'
 import { maiuscula, mesEAno, MESES, nomeDoMes, reais } from '../comum/formato'
+import { iniciosDe } from '../motor/vigencia'
+import { lerData, primeiroDia, ultimoDia, type Competencia, type Data } from '../motor/datas'
+import { parametros } from '../parametros/index'
 import { calcularMes, primeiroMesDeFerias, valorDe, type Codigo } from '../motor/index'
 import { LinhaDeControle, Menu } from '../pecas/controles'
 import { FolhaDeLeitura } from '../pecas/folhas'
@@ -8,7 +11,6 @@ import { useLoja } from '../respostas/loja'
 import type { Ano } from '../respostas/modelo'
 import { anoMesAMes, decimoDoAno, feriasDoAno, mesDasFeriasEm, type Simulacao } from '../respostas/situacao'
 import { quantosMeses } from './extras'
-import { fraseDoAno } from './frases'
 
 interface Props {
   readonly simulacao: Simulacao
@@ -25,8 +27,8 @@ export function FolhaDoDecimo({ simulacao, ano }: Props) {
     <FolhaDeLeitura titulo={`13º salário em ${ano}`}>
       <p className="sec">
         {ano > 2026
-          ? 'A Câmara adianta 40% em janeiro, sem impostos. Em dezembro, paga o resto, com todos os descontos.'
-          : `O total do ano, já com os descontos.${avosDoCargo === 12 ? ' Em janeiro, 40% foram adiantados.' : ''}`}
+          ? 'Em janeiro, 40% sem descontos. Em dezembro, o resto.'
+          : 'Total do ano, já com os descontos.'}
       </p>
       {ano === 2026 && r.funcao.nivel > 0 && (
         <section>
@@ -88,7 +90,7 @@ export function FolhaDasFerias({ simulacao, ano }: Props) {
   const aMais = (codigo: Codigo) => valorDe(semFerias, codigo) - valorDe(ferias.folha, codigo)
   return (
     <FolhaDeLeitura titulo={`Adicional de férias em ${ano}`}>
-      <p className="sec">É um terço da remuneração, pago uma vez por ano. Se você dividir as férias, sai inteiro no primeiro período.</p>
+      <p className="sec">Um terço da remuneração, uma vez por ano. Com férias divididas, sai inteiro no primeiro período.</p>
       {ano > 2026 ? (
         <section>
           <div className="grupo">
@@ -101,7 +103,7 @@ export function FolhaDasFerias({ simulacao, ano }: Props) {
             )}
           </div>
           <p className="nota rodape">
-            {comMes ? `Vale para férias aprovadas até o dia ${ferias.pagamento.mes === 12 ? 10 : 15} do mês do pagamento.` : 'Escolha o mês para ver quando o dinheiro entra.'}
+            {comMes ? `Vale para férias aprovadas até o dia ${ferias.pagamento.mes === 12 ? 10 : 15} do mês do pagamento.` : 'Com os valores de dezembro. Escolha o mês para ver quando o dinheiro entra.'}
           </p>
         </section>
       ) : (
@@ -122,14 +124,24 @@ export function FolhaDasFerias({ simulacao, ano }: Props) {
   )
 }
 
+/** O que o "E se…?" muda a partir daquele mês. */
+function mudancasDoMes({ cenario, situacao }: Simulacao, c: Competencia): string[] {
+  const comeca = (tema: 'vencimentos' | 'funcoes') => (cenario.publicacaoDoPl === null ? undefined : iniciosDe(parametros[tema], cenario).find((d) => d >= primeiroDia(c) && d <= ultimoDia(c)))
+  const desde = (d: Data) => { const { dia } = lerData(d); return dia === 1 ? '' : ` desde o dia ${dia}` }
+  const [reajuste, funcoes] = [comeca('vencimentos'), situacao.funcao.nivel > 0 ? comeca('funcoes') : undefined]
+  return [
+    ...(reajuste === undefined ? [] : [`Reajuste${desde(reajuste)}`]),
+    ...(funcoes === undefined ? [] : [`Função maior${desde(funcoes)}`]),
+  ]
+}
+
 export function FolhaMesAMes({ simulacao, ano }: Props) {
-  const { cenario } = useLoja()
   const { meses, total } = anoMesAMes(simulacao, ano)
   const temDireito = primeiroMesDeFerias(simulacao.situacao, ano) !== null
   const comFerias = meses.some((m) => m.ferias !== 0)
   return (
     <FolhaDeLeitura titulo={`${ano} mês a mês`}>
-      <p className="sec">{fraseDoAno(ano, cenario)}. Quanto entra em cada mês, já com 13º e férias.</p>
+      <p className="sec">Líquido de cada mês, já com 13º e férias.</p>
       {temDireito && (
         <section>
           <div className="grupo"><MenuDasFerias simulacao={simulacao} ano={ano} /></div>
@@ -143,7 +155,7 @@ export function FolhaMesAMes({ simulacao, ano }: Props) {
       <div className="grupo">
         {meses.map((m) => {
           const partes = [m.decimoTerceiro !== 0 && (m.mes === 12 ? 'resto do 13º' : '40% do 13º'), m.ferias !== 0 && 'adicional de férias'].filter((x) => x !== false)
-          const detalhe = [partes.length > 0 && `Com ${partes.join(' e ')}`, m.mudouDePadrao && `Padrão ${m.padrao}`].filter((x) => x !== false).join('. ')
+          const detalhe = [partes.length > 0 && `Com ${partes.join(' e ')}`, m.mudouDePadrao && `Padrão ${m.padrao}`, ...mudancasDoMes(simulacao, { ano, mes: m.mes })].filter((x) => x !== false).join('. ')
           return <Linha key={m.mes} titulo={maiuscula(nomeDoMes(m.mes))} detalhe={detalhe}>{reais(m.recebido)}</Linha>
         })}
         <Linha titulo={`Total em ${ano}`} total>{reais(total)}</Linha>

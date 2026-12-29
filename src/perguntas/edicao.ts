@@ -15,24 +15,28 @@ export interface Edicao {
   readonly base: Respostas
   readonly d: Rascunho
   readonly original: string
-  readonly pulados: readonly Pergunta[]
   readonly erro: Erro | null
 }
 
 interface LojaDaEdicao {
   readonly edicao: Edicao | null
-  abrir: (modo: Modo, passo: Passo, r: Respostas, pulados?: readonly Pergunta[]) => void
+  /** A pessoa pediu para sair das perguntas, e não para voltar uma etapa. */
+  readonly saindo: boolean
+  abrir: (modo: Modo, passo: Passo, r: Respostas) => void
   mudar: (parte: Partial<Rascunho>) => void
   ir: (passo: Passo, parte?: Partial<Rascunho>) => void
+  /** Volta uma etapa dentro da pergunta. */
   voltar: (parte?: Partial<Rascunho>) => void
   /** Mostra o erro ou troca de etapa. Devolve o rascunho quando a pergunta terminou. */
   concluir: (c: Conclusao) => { readonly d: Rascunho; readonly respondidas: readonly Pergunta[] } | null
   /** Dá a resposta por resolvida, salva ou não: sair dela deixa de pedir confirmação. */
   resolver: () => void
+  sair: () => void
+  ficar: () => void
   fechar: () => void
 }
 
-const eh = (p: Passo): p is Pergunta => (PERGUNTAS as readonly string[]).includes(p)
+export const ehPergunta = (p: string): p is Pergunta => (PERGUNTAS as readonly string[]).includes(p)
 
 export const useEdicao = create<LojaDaEdicao>()((set, get) => {
   const muda = (f: (e: Edicao) => Partial<Edicao>) => {
@@ -41,9 +45,10 @@ export const useEdicao = create<LojaDaEdicao>()((set, get) => {
   const junta = (e: Edicao, parte: Partial<Rascunho>) => comTextosLidos({ ...e.d, ...parte }, hoje())
   return {
     edicao: null,
-    abrir: (modo, passo, r, pulados = []) => {
+    saindo: false,
+    abrir: (modo, passo, r) => {
       const d = criarRascunho(r)
-      set({ edicao: { modo, passos: [passo], base: r, d, original: JSON.stringify(d), pulados, erro: null } })
+      set({ saindo: false, edicao: { modo, passos: [passo], base: r, d, original: JSON.stringify(d), erro: null } })
     },
     mudar: (parte) => {
       muda((e) => ({ d: junta(e, parte) }))
@@ -63,17 +68,23 @@ export const useEdicao = create<LojaDaEdicao>()((set, get) => {
           get().ir(c.passo, c.d)
           return null
         case 'volta':
-          get().voltar(c.d)
+          muda((e) => ({ d: junta(e, c.d), passos: e.passos.slice(0, e.passos.indexOf('pessoa')) }))
           return null
         case 'fim':
-          return { d: c.d, respondidas: [...(get().edicao?.passos ?? []).filter(eh), ...(c.tambem ?? [])] }
+          return { d: c.d, respondidas: [...(get().edicao?.passos ?? []).filter(ehPergunta), ...(c.tambem ?? [])] }
       }
     },
     resolver: () => {
       muda((e) => ({ original: JSON.stringify(e.d) }))
     },
+    sair: () => {
+      set({ saindo: true })
+    },
+    ficar: () => {
+      set({ saindo: false })
+    },
     fechar: () => {
-      set({ edicao: null })
+      set({ edicao: null, saindo: false })
     },
   }
 })
@@ -81,7 +92,7 @@ export const useEdicao = create<LojaDaEdicao>()((set, get) => {
 export const passoAtual = (e: Edicao): Passo => e.passos.at(-1) ?? 'cargo'
 export const mudou = (e: Edicao | null): boolean => e !== null && JSON.stringify(e.d) !== e.original
 
-/** Aplica ao estado atual só o que a edição mudou: outra aba pode ter salvado algo desde então. */
+/** Aplica ao estado atual só o que a edição mudou: no desktop, uma folha aberta ao lado pode ter mudado outra resposta. */
 export function juntarRespostas(atual: Respostas, base: Respostas, editada: Respostas): Respostas {
   const mudadas = Object.entries(editada).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(base[k as keyof Respostas]))
   return { ...atual, ...(Object.fromEntries(mudadas) as Partial<Respostas>) }

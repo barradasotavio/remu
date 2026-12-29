@@ -35,5 +35,65 @@
       2231515,
       2766003
     ]
+  },
+  {
+    "inicio": {
+      "evento": "pl-6339-2026",
+      "data": "2028-01-01"
+    },
+    "status": "pendente de sanção",
+    "fonte": {
+      "tipo": "norma",
+      "texto": "PL 6.339/2026, art. 1º, § 2º, e art. 2º",
+      "url": "https://www25.senado.leg.br/web/atividade/materias/-/materia/177088"
+    },
+    "valor": [
+      846523,
+      1127129,
+      1594807,
+      1968948,
+      2343090,
+      2904303
+    ]
+  },
+  {
+    "inicio": {
+      "evento": "pl-6339-2026",
+      "data": "2029-01-01"
+    },
+    "status": "pendente de sanção",
+    "fonte": {
+      "tipo": "norma",
+      "texto": "PL 6.339/2026, art. 1º, § 2º, e art. 2º",
+      "url": "https://www25.senado.leg.br/web/atividade/materias/-/materia/177088"
+    },
+    "valor": [
+      888849,
+      1183485,
+      1674547,
+      2067395,
+      2460245,
+      3049518
+    ]
+  },
+  {
+    "inicio": {
+      "evento": "pl-6339-2026",
+      "data": "2030-01-01"
+    },
+    "status": "pendente de sanção",
+    "fonte": {
+      "tipo": "norma",
+      "texto": "PL 6.339/2026, art. 1º, § 2º, e art. 2º",
+      "url": "https://www25.senado.leg.br/web/atividade/materias/-/materia/177088"
+    },
+    "valor": [
+      933292,
+      1242660,
+      1758275,
+      2170764,
+      2583258,
+      3201995
+    ]
   }
 ]

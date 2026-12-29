@@ -1,5 +1,6 @@
-import type { Inicio, Status } from '../parametros/index'
-import { criarData, primeiroDia, type Competencia, type Data } from './datas'
+import { parametros, type ImpostoDeRenda, type Inicio, type Previdencia, type Status } from '../parametros/index'
+import { primeiroDia, type Competencia, type Data } from './datas'
+import { aplicar, type Centavos, type Fracao } from './dinheiro'
 import type { Cenario } from './tipos'
 
 interface Entrada<T> {
@@ -16,8 +17,6 @@ const ULTIMO_ANO_PUBLICADO = 2026
 
 /** Publicação suposta quando a pessoa liga o PL: o prazo de sanção. */
 export const PUBLICACAO_SUPOSTA_DO_PL: Data = '2027-01-12'
-/** O PL traz os valores das funções deste ano; o índice só as corrige depois. */
-export const ANO_DAS_FUNCOES_DO_PL = 2027
 
 export function exigirCobertura(c: Competencia): void {
   if (!Number.isInteger(c.mes) || c.mes < 1 || c.mes > 12) throw new RangeError(`Mês inválido: ${c.mes}`)
@@ -56,10 +55,45 @@ export function valorEm<T>(tema: readonly Entrada<T>[], data: Data, cenario: Cen
 export const iniciosDe = (tema: readonly Entrada<unknown>[], cenario: Cenario): Data[] =>
   tema.flatMap((e) => inicioNoCenario(e.inicio, cenario) ?? [])
 
-/** Anos cujo índice já foi aplicado até a data: 1º de janeiro de 2027 em diante. */
-export function anosComIndice(data: Data): number[] {
-  const ultimo = Number(data.slice(0, 4))
-  return Array.from({ length: Math.max(0, ultimo - ULTIMO_ANO_PUBLICADO) }, (_, i) => ULTIMO_ANO_PUBLICADO + 1 + i)
+const anosDepois = (data: Data): number => Math.max(0, Number(data.slice(0, 4)) - ULTIMO_ANO_PUBLICADO)
+
+/** Aplica o percentual uma vez por ano, com arredondamento a cada vez. */
+function corrigir(valor: Centavos, [n, d]: Fracao, vezes: number): Centavos {
+  let v = valor
+  for (let i = 0; i < vezes; i++) v = aplicar(v, [d + n, d])
+  return v
 }
 
-export const INICIO_DAS_PREMISSAS: Data = criarData(ULTIMO_ANO_PUBLICADO + 1, 1, 1)
+/** Teto constitucional na data. O aumento do cenário vale em janeiro, de 2027 em diante, e arredonda a cada ano. */
+export function tetoEm(data: Data, cenario: Cenario): Centavos {
+  const teto = valorEm(parametros.teto, data, cenario)
+  if (cenario.aumentoDoTeto === null) return teto
+  const { fracao, anos } = cenario.aumentoDoTeto
+  return corrigir(teto, fracao, Math.min(anos, anosDepois(data)))
+}
+
+/** Teto do RGPS e faixas do PSSS na data, corrigidos juntos. */
+export function previdenciaEm(data: Data, cenario: Cenario): Previdencia {
+  const p = valorEm(parametros.previdencia, data, cenario)
+  const fracao = cenario.correcaoDoRgps
+  if (fracao === null) return p
+  const novo = (x: Centavos) => corrigir(x, fracao, anosDepois(data))
+  return { tetoRgps: novo(p.tetoRgps), faixas: p.faixas.map((f) => ({ ...f, ate: f.ate === null ? null : novo(f.ate) })) }
+}
+
+/** Tabela do imposto na data. O PL 2924/2026 mantém a faixa isenta, corrige as demais e recalcula as parcelas a deduzir. */
+export function impostoEm(data: Data, cenario: Cenario): ImpostoDeRenda {
+  const tabela = valorEm(parametros.impostoDeRenda, data, cenario)
+  const fracao = cenario.correcaoDoImposto
+  if (fracao === null) return tabela
+  let aMais = 0
+  const faixas = tabela.faixas.map((f, i) => {
+    const deduzir = f.deduzir + aMais
+    if (f.ate === null || f.milesimos === 0) return { ...f, deduzir }
+    const ate = corrigir(f.ate, fracao, anosDepois(data))
+    const seguinte = tabela.faixas[i + 1]
+    if (seguinte) aMais += aplicar(ate - f.ate, [seguinte.milesimos - f.milesimos, 1000])
+    return { ...f, ate, deduzir }
+  })
+  return { ...tabela, faixas }
+}

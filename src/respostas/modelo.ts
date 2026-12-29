@@ -17,9 +17,11 @@ const centavos = entre(0, 99_999_999_999)
 const competencia = v.strictObject({ ano: entre(1900, 2100), mes: entre(1, 12) })
 const nivel = v.picklist([0, 1, 2, 3, 4, 5, 6])
 
+export const LIMITE_DA_FAMILIA = 30
+
 export const PERGUNTAS = [
-  'cargo', 'exercicio', 'padrao', 'consultoria', 'funcao', 'titulos', 'regime', 'legisprev', 'familia',
-  'pro-saude', 'sindilegis', 'pensao', 'descontos', 'abono', 'vantagens',
+  'cargo', 'exercicio', 'padrao', 'consultoria', 'funcao', 'titulos', 'regime', 'legisprev',
+  'pro-saude', 'familia', 'sindilegis', 'pensao', 'descontos', 'abono', 'vantagens',
 ] as const
 export type Pergunta = (typeof PERGUNTAS)[number]
 /** Perguntas adiáveis, na ordem em que aparecem. */
@@ -53,7 +55,7 @@ const esquemaRespostas = v.strictObject({
         proSaude: v.boolean(),
       }),
     ),
-    v.maxLength(30),
+    v.maxLength(LIMITE_DA_FAMILIA),
   ),
   uf: v.picklist(SIGLAS),
   proSaude: v.nullable(v.strictObject({ nascimento: competencia, coparticipacao: centavos })),
@@ -76,23 +78,24 @@ const esquemaRespostas = v.strictObject({
 
 const esquemaCenario = v.strictObject({
   pl: v.boolean(),
-  /** Percentual inteiro por ano. */
-  indice: v.picklist([0, 3, 4, 5]),
-  mestrado: v.boolean(),
-  /** Null: não muda. */
-  funcao: v.nullable(nivel),
+  /** Guarda o percentual e os anos mesmo com a opção desligada. */
+  teto: v.strictObject({ ligado: v.boolean(), percentual: entre(1, 20), anos: entre(1, 4) }),
+  /** Correção anual pela inflação dos últimos 12 meses. */
+  inflacao: v.strictObject({ inss: v.boolean(), imposto: v.boolean() }),
 })
 
 export const ANOS = [2026, 2027, 2028, 2029, 2030] as const
 const esquemaAno = v.picklist(ANOS)
 
-/** O que fica salvo no navegador e no arquivo exportado. */
-export const esquemaDados = v.strictObject({
+/** O que vai no endereço. */
+export const esquemaDados = v.pipe(v.strictObject({
   respostas: esquemaRespostas,
   fila: v.array(v.picklist(PERGUNTAS)),
   cenario: esquemaCenario,
+  /** Mês mostrado. Em 2026, só dezembro, o retrato das regras de hoje. */
   ano: esquemaAno,
-})
+  mes: entre(1, 12),
+}), v.check((d) => d.ano > 2026 || d.mes === 12))
 
 export type Respostas = v.InferOutput<typeof esquemaRespostas>
 export type Pessoa = Respostas['familia'][number]
@@ -108,7 +111,7 @@ export const RESPOSTAS_VAZIAS: Respostas = {
   funcao: { nivel: 0, inicio: null },
   titulos: [],
   limitadoAoRgps: null,
-  legisPrev: { milesimos: 0, comFuncao: false },
+  legisPrev: { milesimos: 0, comFuncao: true },
   familia: [],
   uf: 'DF',
   proSaude: null,
@@ -123,4 +126,8 @@ export const RESPOSTAS_VAZIAS: Respostas = {
   mesDasFerias: null,
   mesesNaFuncaoEm2026: null,
 }
-export const CENARIO_VAZIO: EscolhasDoCenario = { pl: false, indice: 0, mestrado: false, funcao: null }
+export const CENARIO_VAZIO: EscolhasDoCenario = {
+  pl: false,
+  teto: { ligado: false, percentual: 5, anos: 4 },
+  inflacao: { inss: false, imposto: false },
+}

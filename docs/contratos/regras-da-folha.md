@@ -24,7 +24,7 @@ Levantado em 28/12/2026. Sem indicação em contrário, os valores estão **vige
 
 ### Consultor Legislativo
 
-É um Analista da especialidade Consultoria e usa a tabela de Analista. Quem atua na Consultoria costuma ter a função FC-3 de Consultor, que ocupa o lugar do acréscimo. O simulador começa com ela e deixa a pessoa mudar.
+É um Analista da especialidade Consultoria e usa a tabela de Analista. Quem atua na Consultoria costuma ter a função FC-3 de Consultor, que ocupa o lugar do acréscimo. A pessoa escolhe a própria situação ([Telas](telas.md#fila-de-perguntas)).
 
 | Situação | Fator do acréscimo |
 |---|---:|
@@ -53,14 +53,18 @@ Classes: A (1 a 4), B (5 a 8) e Especial (9 e 10).
 
 ### Funções comissionadas
 
-| Nível | 2026 (vigente) | A partir de 01/02/2027 (pendente de sanção) |
-|---|---:|---:|
-| FC-1 | 5.063,35 | 8.062,12 |
-| FC-2 | 6.944,01 | 10.734,56 |
-| FC-3 | 9.692,68 | 15.188,64 |
-| FC-4 | 10.994,70 | 18.751,88 |
-| FC-5 | 11.862,69 | 22.315,15 |
-| FC-6 | 13.642,09 | 27.660,03 |
+As colunas de 2027 em diante estão **pendentes de sanção**.
+
+| Nível | 2026 (vigente) | 01/02/2027 | 01/01/2028 | 01/01/2029 | 01/01/2030 |
+|---|---:|---:|---:|---:|---:|
+| FC-1 | 5.063,35 | 8.062,12 | 8.465,23 | 8.888,49 | 9.332,92 |
+| FC-2 | 6.944,01 | 10.734,56 | 11.271,29 | 11.834,85 | 12.426,60 |
+| FC-3 | 9.692,68 | 15.188,64 | 15.948,07 | 16.745,47 | 17.582,75 |
+| FC-4 | 10.994,70 | 18.751,88 | 19.689,48 | 20.673,95 | 21.707,64 |
+| FC-5 | 11.862,69 | 22.315,15 | 23.430,90 | 24.602,45 | 25.832,58 |
+| FC-6 | 13.642,09 | 27.660,03 | 29.043,03 | 30.495,18 | 32.019,95 |
+
+No PL, a função vale 1,55 × o vencimento do cargo de natureza especial correspondente: FC-1 a FC-6 seguem CD-7, CD-10, CD-13, CD-15, CD-17 e CD-20. A tabela dos CD começa em 01/02/2027 e sobe 5% em 1º de janeiro de 2028, 2029 e 2030.
 
 ### Adicional de especialização
 
@@ -82,10 +86,10 @@ O simulador inclui a 1ª graduação para todo Analista, como faz a planilha de 
 ### Reajuste do PL 6.339/2026 (pendente de sanção)
 
 - Prazo de sanção: 12/01/2027. Antes de tratar qualquer valor como vigente, confira se houve sanção ou veto, total ou parcial.
-- O simulador supõe a publicação em 12/01/2027, o fim do prazo de sanção **[dedução]**.
+- O simulador supõe a publicação em 12/01/2027, o fim do prazo de sanção **[dedução]**. Em janeiro, os vencimentos novos contam do dia 12 em diante, em trinta avos.
 - Vencimentos: 5% na publicação da lei e mais 5% em 1º/01/2028, 2029 e 2030.
-- Funções: novos valores a partir de 1º/02/2027.
-- Suposição: arredondar a tabela ao centavo a cada parcela.
+- Funções: novos valores em 1º/02/2027 e em 1º/01/2028, 2029 e 2030 ([tabela](#funções-comissionadas)). Use a tabela: os 5% incidem sobre o CD, e aplicá-los à função pode dar R$ 0,01 de diferença.
+- Suposição: arredondar ao centavo, a cada parcela, a tabela de vencimentos e a dos CD.
 
 ## Mudança no meio do mês
 
@@ -114,12 +118,12 @@ O simulador mostra o corte, que já ocorre em 2026 no fim da carreira: Analista 
 5. Reposicionamento por outra norma reinicia a contagem na data dele.
 6. Quem ficou afastado por mais da metade do período, sem interrupção, usa a última nota. Se for a primeira avaliação, não progride.
 
-O pagamento pode sair meses depois, com atrasados. O simulador separa competência e pagamento:
+O pagamento pode sair meses depois, com atrasados. O simulador ainda não calcula atrasados. As regras são estas:
 
-- **LegisPrev:** alíquota × diferença de cada rubrica, arredondando cada uma antes de somar. Só conta a parte da base entre o teto do RGPS e o teto constitucional **[dedução]**.
+- **LegisPrev:** alíquota × diferença de cada rubrica, arredondando cada uma antes de somar. Só conta a parte da base entre o teto do RGPS e o teto constitucional ([Lei 12.618/2012](https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12618.htm), art. 16).
 - **PSSS:** em cada competência, a contribuição sobre a base corrigida menos a que já foi paga **[dedução]**. Quem é limitado ao teto do RGPS e já o atingia não paga nada a mais.
 - **IR, atrasados do mesmo ano:** somam-se à renda do mês do pagamento.
-- **IR, atrasados de anos anteriores:** tributação separada, com a tabela multiplicada pelo número de meses. Fica fora da primeira versão.
+- **IR, atrasados de anos anteriores:** tributação separada, com a tabela multiplicada pelo número de meses.
 
 ## Previdência
 
@@ -234,12 +238,14 @@ Coparticipação de 25%, até R$ 1.536,00 por mês **por núcleo familiar**. Ins
 
 ## Depois de 2026
 
-Sem norma publicada, repita os últimos valores publicados de todos os parâmetros, inclusive vencimentos e funções, com status **projetado**. O que ainda não é norma começa desligado no "E se…?": o PL 6.339/2026, até a sanção, e os índices de reajuste.
+Sem norma publicada, repita os últimos valores publicados de todos os parâmetros, inclusive vencimentos e funções, com status **projetado**. O que ainda não é norma começa desligado no "E se…?": o PL 6.339/2026, até a sanção, o aumento do teto constitucional e as correções pela inflação.
 
-O índice de reajuste é um percentual por ano, aplicado em janeiro **[dedução]**, a partir de 2027. Acumula ano a ano, e a tabela é arredondada ao centavo a cada vez, como no PL:
+O aumento do teto constitucional é um percentual de 1% a 20%, aplicado em janeiro **[dedução]** de cada ano escolhido, de 1 a 4 anos, a partir de 2027. Acumula ano a ano, com arredondamento ao centavo a cada vez. Vale em toda regra que cita o teto constitucional, inclusive 13º e LegisPrev. Depois do último ano escolhido, o teto fica no valor alcançado.
 
-- Corrige só vencimentos e funções. O teto constitucional fica como está, por decisão do mantenedor. Auxílios, previdência e IR também não mudam **[dedução]**.
-- Com o PL ligado, o PL prevalece: o índice só corrige o que ele não reajusta no ano, ou seja, as funções a partir de 2028.
+As correções repetem a inflação dos últimos 12 meses em janeiro de cada ano desde 2027 **[dedução]**, com arredondamento ao centavo a cada vez: INPC na previdência e IPCA no imposto. Inflação negativa conta como zero **[dedução]**.
+
+- **Teto do RGPS e faixas do PSSS:** na norma, o índice é o INPC. O simulador corrige todas as faixas; a primeira, na prática, segue o salário mínimo **[dedução]**.
+- **Imposto de renda:** o [PL 2924/2026](https://www25.senado.leg.br/web/atividade/materias/-/materia/174472) corrige pelo IPCA os limites das faixas acima da isenta, desde o ano-calendário de 2027, e recalcula as parcelas a deduzir. A faixa isenta, a dedução por dependente, o desconto simplificado e o redutor não mudam. Cada parcela a deduzir soma, para todos os limites abaixo da faixa, `aumento do limite × diferença entre as alíquotas dos dois lados dele` **[dedução]**.
 
 ## Arredondamento
 
@@ -267,4 +273,4 @@ Tributos e tabelas de 2026, GDAE de 40%, AE de 15%, previdência limitada ao tet
 
 ## Privacidade
 
-A data de exercício fica só no navegador, fora dos links compartilháveis.
+As respostas ficam só na aba e no endereço dela, que leva todas elas ([regras do link](arquitetura.md#links-compartilháveis)).

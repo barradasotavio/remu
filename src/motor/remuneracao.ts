@@ -3,7 +3,7 @@ import { lerData, primeiroDia, ultimoDia, type Competencia, type Data } from './
 import { aplicar, dividir, type Centavos } from './dinheiro'
 import { padraoEm, ULTIMO_PADRAO } from './progressao'
 import type { Cargo, Cenario, NivelFuncao, Situacao } from './tipos'
-import { ANO_DAS_FUNCOES_DO_PL, anosComIndice, INICIO_DAS_PREMISSAS, iniciosDe, valorEm, vigentes } from './vigencia'
+import { iniciosDe, valorEm, vigentes } from './vigencia'
 
 interface Remuneracao {
   readonly vencimento: Centavos
@@ -27,26 +27,17 @@ function tabelaDeVencimentos(cargo: Cargo, data: Data, cenario: Cenario): readon
     }
   }
   if (!tabela) throw new RangeError(`Sem tabela de vencimentos em ${data}`)
-  const { indiceAnual, publicacaoDoPl } = cenario
-  // O PL já reajusta os vencimentos em todos os anos e prevalece sobre o índice.
-  if (!indiceAnual || publicacaoDoPl !== null) return tabela
-  return anosComIndice(data).reduce((t) => t.map((x) => reajustar(x, indiceAnual)), tabela)
+  return tabela
 }
-
-const reajustar = (valor: Centavos, [n, d]: readonly [number, number]) => aplicar(valor, [d + n, d])
 
 export function valorDaFuncao(nivel: NivelFuncao, data: Data, cenario: Cenario): Centavos {
   if (nivel === 0) return 0
   const base = valorEm(parametros.funcoes, data, cenario)[nivel - 1]
   if (base === undefined) throw new RangeError(`Função inexistente: ${nivel}`)
-  const { indiceAnual, publicacaoDoPl } = cenario
-  if (!indiceAnual) return base
-  const anos = anosComIndice(data).filter((ano) => publicacaoDoPl === null || ano > ANO_DAS_FUNCOES_DO_PL)
-  return anos.reduce((x) => reajustar(x, indiceAnual), base)
+  return base
 }
 
-export function funcaoEm(s: Situacao, data: Data, cenario: Cenario): NivelFuncao {
-  if (cenario.funcao !== null && data >= INICIO_DAS_PREMISSAS) return cenario.funcao
+export function funcaoEm(s: Situacao, data: Data): NivelFuncao {
   return s.funcao.inicio === null || s.funcao.inicio <= data ? s.funcao.nivel : 0
 }
 
@@ -54,7 +45,6 @@ function pontosDeEspecializacao(s: Situacao, data: Data, cenario: Cenario): numb
   const { limite, milesimos } = valorEm(parametros.especializacao, data, cenario)
   const titulos = new Set<Titulo>(s.titulos.filter((t) => t.inicio === null || t.inicio <= data).map((t) => t.titulo))
   if (s.cargo === 'analista') titulos.add('graduacao1')
-  if (cenario.mestrado && data >= INICIO_DAS_PREMISSAS) titulos.add('mestrado')
   return Math.min(
     limite,
     [...titulos].reduce((total, t) => total + milesimos[t], 0),
@@ -74,7 +64,7 @@ export function fatoresEm(s: Situacao, data: Data, cenario: Cenario): Fatores {
   if (maiorVencimento === undefined) throw new RangeError('Tabela de vencimentos incompleta')
   return {
     padrao: padraoEm(s.progressao, data).atual,
-    funcao: funcaoEm(s, data, cenario),
+    funcao: funcaoEm(s, data),
     especializacao: pontosDeEspecializacao(s, data, cenario),
     maiorVencimento,
   }
