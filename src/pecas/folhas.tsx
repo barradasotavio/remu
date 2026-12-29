@@ -4,7 +4,6 @@ import { XIcon } from '@phosphor-icons/react'
 import { useRef, useState, type ReactNode } from 'react'
 import { umClique } from '../comum/clique'
 import { estiloDoBotao, REDONDO } from './botoes'
-import { DETALHE } from './estilos'
 
 /** Guarda o último conteúdo para a animação de saída. */
 function useUltimo<T>(atual: T | null): T | null {
@@ -66,7 +65,7 @@ export function Confirmar({ pedido, fechar }: { pedido: Confirmacao | null; fech
             <>
               <div className="grid gap-1 px-2 pb-2.5">
                 <AlertDialog.Title className="font-semibold">{p.titulo}</AlertDialog.Title>
-                {p.texto !== undefined && <AlertDialog.Description className={DETALHE}>{p.texto}</AlertDialog.Description>}
+                {p.texto !== undefined && <AlertDialog.Description className="text-detail text-muted-foreground">{p.texto}</AlertDialog.Description>}
               </div>
               <button type="button" className={estiloDoBotao({ largo: true, perigo: true })} onClick={p.confirmar}>{p.acao}</button>
               <AlertDialog.Close className={estiloDoBotao({ largo: true })}>{p.cancelar}</AlertDialog.Close>

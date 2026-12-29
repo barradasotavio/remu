@@ -4,8 +4,9 @@ import { Switch } from '@base-ui/react/switch'
 import { CaretUpDownIcon, CheckIcon } from '@phosphor-icons/react'
 import { useId, type ReactElement, type ReactNode } from 'react'
 import { cn } from '../comum/classes'
-import { CAMPO, DETALHE, FLUTUANTE, FOCO_NA_LINHA, LINHA, NUMERO } from './estilos'
-import { alta, Grupo } from './listas'
+import { BaseDaLinha, BaseDoCampo, CampoDeTexto, Flutuante } from './bases'
+import { Grupo } from './listas'
+import { Detalhe, Numero } from './textos'
 
 interface Opcao<V> {
   readonly valor: V
@@ -26,11 +27,10 @@ interface PropsEscolha<V> {
 const RotuloDaOpcao = ({ rotulo, detalhe }: { rotulo: string; detalhe?: string | undefined }) => (
   <span className="grid flex-1 gap-0.5 peer-checked:*:first:font-semibold">
     <span>{rotulo}</span>
-    {detalhe !== undefined && <span className={DETALHE}>{detalhe}</span>}
+    {detalhe !== undefined && <Detalhe>{detalhe}</Detalhe>}
   </span>
 )
-const OPCAO = cn(LINHA, FOCO_NA_LINHA, 'flex-nowrap')
-const AO_LADO = cn('text-muted-foreground', NUMERO)
+const AoLado = ({ children }: { children: string }) => <span className="text-muted-foreground"><Numero>{children}</Numero></span>
 
 /** Lista de opções em que só uma vale. */
 export function Opcoes<V>({ rotulo, opcoes, valor, mudar }: PropsEscolha<V>) {
@@ -38,12 +38,12 @@ export function Opcoes<V>({ rotulo, opcoes, valor, mudar }: PropsEscolha<V>) {
   return (
     <Grupo legenda={rotulo}>
       {opcoes.map((o) => (
-        <label key={o.rotulo} className={OPCAO} data-alta={alta(o.detalhe !== undefined)}>
+        <BaseDaLinha key={o.rotulo} foco semQuebra alta={o.detalhe !== undefined} render={<label />}>
           <input className="peer sr-only" type="radio" name={nome} checked={valor === o.valor} onChange={() => { mudar(o.valor) }} />
           <RotuloDaOpcao rotulo={o.rotulo} detalhe={o.detalhe} />
-          {o.valorAoLado !== undefined && <span className={AO_LADO}>{o.valorAoLado}</span>}
+          {o.valorAoLado !== undefined && <AoLado>{o.valorAoLado}</AoLado>}
           <CheckIcon className="shrink-0 text-primary peer-not-checked:invisible" weight="bold" aria-hidden />
-        </label>
+        </BaseDaLinha>
       ))}
     </Grupo>
   )
@@ -54,12 +54,12 @@ export function Marcacoes<V>({ rotulo, opcoes, marcada, mudar }: { rotulo: strin
   return (
     <Grupo legenda={rotulo}>
       {opcoes.map((o) => (
-        <label key={o.rotulo} className={OPCAO}>
+        <BaseDaLinha key={o.rotulo} foco semQuebra render={<label />}>
           <input className="peer sr-only" type="checkbox" checked={marcada(o.valor)} onChange={(e) => { mudar(o.valor, e.target.checked) }} />
           <span className="grid size-6 shrink-0 place-items-center rounded-md border-2 border-input text-detail text-transparent spacing-rem peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground"><CheckIcon weight="bold" aria-hidden /></span>
           <RotuloDaOpcao rotulo={o.rotulo} />
-          {o.valorAoLado !== undefined && <span className={AO_LADO}>{o.valorAoLado}</span>}
-        </label>
+          {o.valorAoLado !== undefined && <AoLado>{o.valorAoLado}</AoLado>}
+        </BaseDaLinha>
       ))}
     </Grupo>
   )
@@ -172,7 +172,7 @@ export function Deslizante({ rotulo, valor, mudar, minimo, maximo, escrever, des
           <Slider.Thumb className="size-7 rounded-full bg-thumb shadow-md ring ring-input spacing-rem has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary" getAriaValueText={(_, v) => escrever(v)} />
         </Slider.Track>
       </Slider.Control>
-      <Slider.Value className={cn(FIM_DO_AJUSTE, 'font-semibold', NUMERO)}>{() => escrever(valor)}</Slider.Value>
+      <Slider.Value className={cn(FIM_DO_AJUSTE, 'font-semibold')}>{() => <Numero>{escrever(valor)}</Numero>}</Slider.Value>
     </Slider.Root>
   )
 }
@@ -180,10 +180,10 @@ export function Deslizante({ rotulo, valor, mudar, minimo, maximo, escrever, des
 export function Chave({ titulo, detalhe, ligada, mudar, desativada = false }: { titulo: string; detalhe?: string; ligada: boolean; mudar: (v: boolean) => void; desativada?: boolean }) {
   const id = useId()
   return (
-    <div className={OPCAO} data-alta={alta(detalhe !== undefined)}>
+    <BaseDaLinha foco semQuebra alta={detalhe !== undefined}>
       <label className="grid flex-1 gap-0.5" htmlFor={id}>
         <span id={`${id}-t`}>{titulo}</span>
-        {detalhe !== undefined && <span className={DETALHE} id={`${id}-d`}>{detalhe}</span>}
+        {detalhe !== undefined && <Detalhe id={`${id}-d`}>{detalhe}</Detalhe>}
       </label>
       <Switch.Root
         id={id}
@@ -198,7 +198,7 @@ export function Chave({ titulo, detalhe, ligada, mudar, desativada = false }: { 
       >
         <Switch.Thumb className="block h-6 w-8 spacing-rem rounded-full bg-thumb shadow-sm transition-transform duration-200 data-checked:translate-x-4 motion-reduce:transition-none" />
       </Switch.Root>
-    </div>
+    </BaseDaLinha>
   )
 }
 
@@ -221,7 +221,7 @@ export function Menu<V extends string | number>({ id, rotulo, opcoes, valor, mud
       </Select.Trigger>
       <Select.Portal>
         <Select.Positioner className="z-30" alignItemWithTrigger={false} sideOffset={4} align="end">
-          <Select.Popup className={cn(FLUTUANTE, 'flex min-w-(--anchor-width) flex-col overflow-hidden')}>
+          <Flutuante render={<Select.Popup className="min-w-(--anchor-width)" />}>
             <Select.List className="max-h-96 min-w-44 overflow-y-auto overscroll-contain p-1.5 outline-none spacing-rem">
               {itens.map((i) => (
                 <Select.Item key={i.value} value={i.value} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl py-1.5 pr-3.5 pl-2 outline-none data-highlighted:bg-secondary">
@@ -230,15 +230,12 @@ export function Menu<V extends string | number>({ id, rotulo, opcoes, valor, mud
                 </Select.Item>
               ))}
             </Select.List>
-          </Select.Popup>
+          </Flutuante>
         </Select.Positioner>
       </Select.Portal>
     </Select.Root>
   )
 }
-
-export const ROTULO_DO_CAMPO = cn('grid grow basis-22 gap-0.5 spacing-rem')
-export const PAR = cn('ml-auto flex items-center justify-end gap-2 grande:flex-wrap')
 
 /** Rótulo à esquerda e campo à direita, dentro de um grupo. */
 export function LinhaDeCampo({ rotulo, dica, valor, mudar, unidade = 'R$', exemplo = '0,00', invalido = false, desativado = false }: {
@@ -253,33 +250,35 @@ export function LinhaDeCampo({ rotulo, dica, valor, mudar, unidade = 'R$', exemp
 }) {
   const id = useId()
   return (
-    <div className={cn(LINHA, 'has-disabled:text-muted-foreground')} data-alta={alta(true)}>
-      <label className={ROTULO_DO_CAMPO} htmlFor={id}>
-        <span>{rotulo}<span className="sr-only">{unidade === '%' ? ', em %' : ', em reais'}</span></span>
-        {dica !== undefined && <span className={DETALHE}>{dica}</span>}
-      </label>
-      <span className={PAR}>
-        {unidade === 'R$' && <span className="shrink-0 text-muted-foreground" aria-hidden>R$</span>}
-        <span className="w-30 spacing-rem">
-          <input id={id} className={cn(CAMPO, 'min-h-11 px-3 text-end tabular-nums')} inputMode="decimal" autoComplete="off" maxLength={14} placeholder={exemplo} aria-invalid={invalido} disabled={desativado} value={valor} onChange={(e) => { mudar(e.target.value) }} />
-        </span>
-        {unidade === '%' && <span className="shrink-0 text-muted-foreground" aria-hidden>%</span>}
+    <BaseDoCampo
+      id={id}
+      rotulo={
+        <>
+          <span>{rotulo}<span className="sr-only">{unidade === '%' ? ', em %' : ', em reais'}</span></span>
+          {dica !== undefined && <Detalhe>{dica}</Detalhe>}
+        </>
+      }
+    >
+      {unidade === 'R$' && <span className="shrink-0 text-muted-foreground" aria-hidden>R$</span>}
+      <span className="w-30 spacing-rem">
+        <CampoDeTexto id={id} aoFim numerico inputMode="decimal" autoComplete="off" maxLength={14} placeholder={exemplo} aria-invalid={invalido} disabled={desativado} value={valor} onChange={(e) => { mudar(e.target.value) }} />
       </span>
-    </div>
+      {unidade === '%' && <span className="shrink-0 text-muted-foreground" aria-hidden>%</span>}
+    </BaseDoCampo>
   )
 }
 
 /** Linha com um controle à direita. */
 export function LinhaDeControle({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <div className={cn(LINHA, FOCO_NA_LINHA, 'py-1')}>
+    <BaseDaLinha foco baixa>
       <span className="grow basis-32 spacing-rem" aria-hidden>{titulo}</span>
       {children}
-    </div>
+    </BaseDaLinha>
   )
 }
 
 /** Endereço para copiar: um toque seleciona tudo. */
 export const Endereco = ({ rotulo, endereco }: { rotulo: string; endereco: string }) => (
-  <input className={cn(CAMPO, 'min-h-11 px-3 text-muted-foreground')} readOnly aria-label={rotulo} value={endereco} onFocus={(e) => { e.target.select() }} />
+  <CampoDeTexto apagado readOnly aria-label={rotulo} value={endereco} onFocus={(e) => { e.target.select() }} />
 )

@@ -3,8 +3,9 @@ import type { ReactNode } from 'react'
 import { cn } from '../comum/classes'
 import { reais } from '../comum/formato'
 import type { Centavos } from '../motor/index'
+import { BaseDaLinha } from './bases'
 import { REDONDO } from './botoes'
-import { DETALHE, FOCO_NA_LINHA, LINHA, NUMERO } from './estilos'
+import { Detalhe, Numero } from './textos'
 
 /** Bloco de linhas. `legenda`: nome do conjunto de opções, só para o leitor de tela. */
 export function Grupo({ children, legenda }: { children: ReactNode; legenda?: string }) {
@@ -37,26 +38,24 @@ interface Textos {
   readonly detalhe?: string | undefined
 }
 const temDetalhe = (detalhe: string | undefined) => detalhe !== undefined && detalhe !== ''
-/** Marca, para o `Grupo`, a linha de altura dupla. */
-export const alta = (sim: boolean) => (sim ? '' : undefined)
 
 const Rotulo = ({ titulo, detalhe }: Textos) => (
   <span className="grid grow basis-32 gap-0.5 spacing-rem">
     <span>{titulo}</span>
-    {temDetalhe(detalhe) && <span className={DETALHE}>{detalhe}</span>}
+    {temDetalhe(detalhe) && <Detalhe>{detalhe}</Detalhe>}
   </span>
 )
 const Valor = ({ children, total = false }: { children: ReactNode; total?: boolean }) => (
-  <span className={cn('ml-auto text-end', NUMERO, !total && 'text-muted-foreground')}>{children}</span>
+  <span className={cn('ml-auto text-end', !total && 'text-muted-foreground')}><Numero>{children}</Numero></span>
 )
 const Seta = () => <CaretRightIcon className="shrink-0 text-muted-foreground" weight="bold" aria-hidden />
 
 export function Linha({ titulo, detalhe, total = false, children }: Textos & { total?: boolean; children?: ReactNode }) {
   return (
-    <div className={cn(LINHA, total && 'font-semibold')} data-alta={alta(temDetalhe(detalhe))}>
+    <BaseDaLinha alta={temDetalhe(detalhe)} render={<div className={cn(total && 'font-semibold')} />}>
       <Rotulo titulo={titulo} detalhe={detalhe} />
       {children !== undefined && <Valor total={total}>{children}</Valor>}
-    </div>
+    </BaseDaLinha>
   )
 }
 
@@ -70,52 +69,56 @@ export function LinhaDeBotao({ titulo, detalhe, tom, seta = false, abreFolha = f
   children?: ReactNode
 }) {
   return (
-    <button
-      type="button"
-      className={cn(LINHA, 'active:brightness-90', tom === 'acao' && 'text-primary', tom === 'perigo' && 'text-destructive')}
-      data-alta={alta(temDetalhe(detalhe))}
-      disabled={desativada}
-      aria-haspopup={abreFolha ? 'dialog' : undefined}
-      onClick={aoTocar}
+    <BaseDaLinha
+      alta={temDetalhe(detalhe)}
+      render={
+        <button
+          type="button"
+          className={cn('active:brightness-90', tom === 'acao' && 'text-primary', tom === 'perigo' && 'text-destructive')}
+          disabled={desativada}
+          aria-haspopup={abreFolha ? 'dialog' : undefined}
+          onClick={aoTocar}
+        />
+      }
     >
       <Rotulo titulo={titulo} detalhe={detalhe} />
       {children !== undefined && <Valor>{children}</Valor>}
       {seta && <Seta />}
-    </button>
+    </BaseDaLinha>
   )
 }
 
 /** Pergunta e resposta, que quebram entre si sem levar a seta para outra linha. `falta`: a pergunta ainda espera resposta. */
 export function LinhaDeResposta({ id, pergunta, resposta, falta, aoTocar }: { id: string; pergunta: string; resposta: string; falta: boolean; aoTocar: () => void }) {
   return (
-    <button id={id} type="button" className={cn(LINHA, 'flex-nowrap active:brightness-90')} onClick={aoTocar}>
+    <BaseDaLinha semQuebra render={<button id={id} type="button" className="active:brightness-90" onClick={aoTocar} />}>
       <span className="flex flex-1 flex-wrap justify-between gap-x-3 gap-y-0.5">
         <span>{pergunta}</span>{' '}
         <span className={cn('ml-auto text-end grande:ml-0 grande:text-start', falta ? 'text-primary' : 'text-muted-foreground')}>{resposta}</span>
       </span>
       <Seta />
-    </button>
+    </BaseDaLinha>
   )
 }
 
 /** Abre outro site, em outra aba. */
 export const LinhaDeLink = ({ titulo, detalhe, endereco }: Textos & { endereco: string }) => (
-  <a className={LINHA} data-alta={alta(temDetalhe(detalhe))} href={endereco} target="_blank" rel="noopener noreferrer">
+  <BaseDaLinha alta={temDetalhe(detalhe)} render={<a href={endereco} target="_blank" rel="noopener noreferrer" />}>
     <Rotulo titulo={<span className="text-primary">{titulo}</span>} detalhe={detalhe} />
-  </a>
+  </BaseDaLinha>
 )
 
 /** Número pequeno, com botões de menos e mais. */
 export function LinhaDeContagem({ titulo, valor, minimo, maximo, mudar, menos, mais }: { titulo: string; valor: number; minimo: number; maximo: number; mudar: (n: number) => void; menos: string; mais: string }) {
   return (
-    <div className={cn(LINHA, FOCO_NA_LINHA)}>
+    <BaseDaLinha foco>
       <Rotulo titulo={titulo} />
       <span className="ml-auto flex items-center justify-end gap-1">
         <button type="button" className={REDONDO} aria-label={menos} disabled={valor <= minimo} onClick={() => { mudar(valor - 1) }}><MinusIcon weight="bold" aria-hidden /></button>
         <output className="min-w-6 text-center text-heading font-semibold spacing-rem" aria-live="polite">{valor}</output>
         <button type="button" className={REDONDO} aria-label={mais} disabled={valor >= maximo} onClick={() => { mudar(valor + 1) }}><PlusIcon weight="bold" aria-hidden /></button>
       </span>
-    </div>
+    </BaseDaLinha>
   )
 }
 
