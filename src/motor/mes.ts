@@ -53,7 +53,7 @@ export function calcularMes(
   let baseDoSindilegis = 0
   if (s.sindilegis) {
     const regra = valorEm(parametros.sindilegis, dia, cenario)
-    // Com função, a folha desconta o imposto duas vezes, a segunda sem a parte do terço.
+    // Com função, a base estimada desconta o imposto duas vezes, a segunda sem a parte do terço.
     const segundoImposto = r.funcao > 0 ? tributarRenda(remuneracao).imposto : 0
     baseDoSindilegis = naoNegativo(remuneracao - contribuicao - complementar - t.imposto - segundoImposto)
     sindilegis = Math.min(regra.maximo, Math.max(regra.minimo, aplicar(baseDoSindilegis, regra.percentual)))

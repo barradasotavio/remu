@@ -35,7 +35,7 @@ Antes de 2013, a carreira tinha outros padrões, e GR, GAL e pré-escolar tinham
 
 - **Consultor Legislativo:** até 17/02/2026, o acréscimo incidia sobre a GR: 98% em 2013, 78% em 2014 e 59% desde 2015. As condições são as de hoje.
 - **AE:** depende dos títulos de cada pessoa e da data em que cada um passou a contar.
-- **Teto em separado:** a folha normal de julho de 2026 ainda usou a soma. Uma folha complementar devolveu a diferença do mês inteiro.
+- **Teto em separado:** vale para julho de 2026 inteiro.
 
 ## Fontes por tema
 
@@ -103,6 +103,6 @@ IPCA mensal, para descontar a inflação do crescimento do salário, opção apr
 
 - **Sindilegis:** datas em que os limites mudaram entre 2016 e 2025.
 - **Pró-Saúde:** mensalidades da transição, de janeiro a junho de 2023, e valores de filho não estudante antes de 2025.
-- **Corte pelo teto antes de abril de 2026:** a soma de cargo e função foi conferida só em abril, maio e junho de 2026. Para trás, mostre como estimativa.
+- **Corte pelo teto antes de abril de 2026:** falta confirmar que o teto incidia sobre a soma de cargo e função. Mostre como estimativa.
 - **Auxílios reajustados no meio do mês:** as portarias não dizem se o pagamento foi proporcional.
 - **Vantagens pessoais (VPNI):** variam por pessoa, que precisaria informá-las.

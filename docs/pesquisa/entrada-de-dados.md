@@ -19,7 +19,7 @@ O porquê das [telas](../contratos/telas.md): decisões do mantenedor, evidênci
 - **13º e férias:** ele pediu que entrassem na primeira versão e deixou a forma a cargo da pesquisa. Aprovou calcular sem perguntar antes: o 13º tem calendário fixo, e o mês das férias define mais quando o dinheiro entra do que o valor.
 - **Primeira versão:** cobre hoje e o futuro. Mês trabalhado em parte, faltas, jornada incompleta e horas extras, que a planilha de origem calcula, ficam para a [issue 3](https://github.com/barradasotavio/remu/issues/3), porque valem para um só mês e não podem afetar a simulação do futuro. A [sessão noturna](normativos-da-folha.md#sessão-noturna) fica para a [issue 4](https://github.com/barradasotavio/remu/issues/4).
 - **Mês mostrado:** ele quer ver a mudança mais próxima, como a de fevereiro, e não só dezembro. Por isso o resultado é de um mês, com o gráfico em anos ou meses.
-- **Data do reajuste:** ele quer saber quanto recebe se a regra mudar no meio do mês. O mês da mudança sai proporcional e a tela explica a conta. Ele dispensou um campo para trocar a data suposta.
+- **Data do reajuste:** a pessoa precisa ver quanto recebe se a regra mudar no meio do mês. O mês da mudança sai proporcional e a tela explica a conta. Ele dispensou um campo para trocar a data suposta.
 - **Passado:** fica para depois. O interesse dele é ver quanto o salário cresceu, com a opção de descontar a inflação. Ele recusou pedir que a pessoa digite o líquido do contracheque para conferir: ninguém faria isso. Fontes disponíveis: [histórico da folha](historico-da-folha.md).
 
 ## Escolhas do agente

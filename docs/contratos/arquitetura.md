@@ -36,7 +36,7 @@ As regras de cálculo, inclusive a representação de valores e o [arredondament
 - Funções puras: recebem situação, competência ou ano, e cenário e devolvem cada rubrica com a memória de cálculo. O lint impede importar React ou interface.
 - Cada regra de cálculo tem vigência, como os valores: o motor escolhe a fórmula pela competência. A primeira versão traz só as regras atuais e futuras, e o [passado](../pesquisa/historico-da-folha.md) entra como regras novas, sem alterar as existentes.
 - Uma única função arredonda e recebe o modo (truncar ou arredondar). Cada rubrica declara o modo de cada etapa em que arredonda.
-- Os testes exigem o valor exato em centavos. A diferença de R$ 0,01 citada nas regras da folha só é tolerada na conferência com contracheques reais, feita fora do repositório.
+- Os testes exigem o valor exato em centavos. A diferença de R$ 0,01 citada nas regras da folha só é tolerada em conferência manual, fora do repositório.
 
 ## Parâmetros
 
