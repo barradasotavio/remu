@@ -1,30 +1,29 @@
 # Entrada de dados
 
-Pesquisa de UX sobre como pedir os dados da pessoa e confirmar o que o simulador deduz. Dezembro de 2026.
+O porquê das [telas](../contratos/telas.md): decisões do mantenedor, evidências, limites e o que falta decidir. Dezembro de 2026.
 
-## Decisão
+## Decisões
 
-O mantenedor aprovou este fluxo como base, em 28/12/2026, a partir do [protótipo 1](https://claude.ai/artifact/TapkypBRUwFE5Qbk5sFDaX) (acesso privado):
+- **Protótipos:** o [primeiro](https://claude.ai/artifact/TapkypBRUwFE5Qbk5sFDaX) definiu o fluxo; o [segundo](https://claude.ai/artifact/7f8G7mkZndHWrr1xur3p7z), o visual (acesso privado). Ajustes de aparência se fazem direto no app.
+- **Consultoria, família, saúde e descontos:** o mantenedor pediu essas perguntas depois de aprovar o visual. Família usa uma lista só porque ele não queria exigir que a pessoa conhecesse as regras de creche e dependentes.
+- **Índice e teto:** com o PL ligado ou no teto, o índice pode não mudar nada. Ele preferiu mostrar isso como é, sem desativar o controle.
+- **13º e férias:** ele pediu que entrassem na primeira versão e deixou a forma a cargo da pesquisa. Aprovou calcular sem perguntar antes: o 13º tem calendário fixo, e o mês das férias define mais quando o dinheiro entra do que o valor.
+- **Primeira versão:** cobre hoje e o futuro. Mês trabalhado em parte, faltas, jornada incompleta e horas extras, que a planilha de origem calcula, ficam para depois.
+- **Passado:** fica para depois. O interesse dele é ver quanto o salário cresceu, com a opção de descontar a inflação. Ele recusou pedir que a pessoa digite o líquido do contracheque para conferir: ninguém faria isso. Fontes disponíveis: [histórico da folha](historico-da-folha.md).
 
-1. **Três perguntas, uma por tela:** cargo, data de exercício e confirmação do padrão deduzido. Depois delas já aparece o líquido estimado.
-2. **Padrão errado:** a pessoa escolhe o certo e informa quando chegou a ele, ou responde "Não sei".
-3. **Fila de perguntas adiáveis:** função, títulos, previdência, LegisPrev e dependentes. Enquanto não há resposta, o simulador mostra o que está supondo. "Não sei agora" manda a pergunta para o fim da fila.
-4. **Resultado em tela única:** "E se…?", composição do valor e "Alterar" em cada resposta, sem refazer o caminho.
+## Escolhas do agente
 
-Deduções: padrão em [Progressão](../contratos/regras-da-folha.md#progressão) e regime em [Previdência](../contratos/regras-da-folha.md#previdência).
+Entraram nos protótipos sem comentário dele:
 
-| Sem resposta | O simulador supõe |
-|---|---|
-| Função | Nenhuma; para Consultor Legislativo, a FC-3 ([regra](../contratos/regras-da-folha.md#consultor-legislativo)) |
-| Títulos | 1ª graduação para Analista; nenhum para Técnico |
-| Previdência | Regime deduzido da data de exercício |
-| LegisPrev | Não participa |
-| Dependentes | Nenhum |
-| Quando chegou ao padrão, se a pessoa o corrigiu | Próxima progressão sem data |
+- **Três campos na data:** chegar a um ano distante num calendário é lento.
+- **Painel no desktop:** o líquido muda à vista enquanto a pessoa responde.
+- **Apagar sem desfazer:** desfazer guardaria dados que a pessoa mandou apagar.
+- **Contorno tracejado:** distingue os anos sem norma sem depender da cor.
 
-O protótipo 1 ainda supõe previdência limitada ao teto do RGPS para todos. Pró-Saúde, pré-escolar, Sindilegis, consignações, pensão e a especialidade Consultoria ainda não têm pergunta definida.
+## Em aberto
 
-O visual **não** está aprovado; ver [próximo protótipo](#próximo-protótipo).
+- **Função na base do PSSS:** o [contrato](../contratos/regras-da-folha.md#previdência) a trata como opção do servidor, e o protótipo não pergunta. Só afeta quem não é limitado ao teto do RGPS.
+- **Consultoria no link compartilhável:** sem ela, quem recebe o link de um Consultor sem função vê um líquido sem o acréscimo.
 
 ## Evidências
 
@@ -34,51 +33,18 @@ O visual **não** está aprovado; ver [próximo protótipo](#próximo-protótipo
 | Não usar passo a passo no uso repetido | [NN/g, wizards](https://www.nngroup.com/articles/wizards/) |
 | Manter controles e resultado na mesma tela | [NN/g, progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/) |
 | Deduzir o que for possível e adiar o que não é essencial | HIG: [entrada de dados](https://developer.apple.com/design/human-interface-guidelines/entering-data) e [onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding) |
+| Botões de opção para escolhas que se excluem | [HIG, toggles](https://developer.apple.com/design/human-interface-guidelines/toggles) |
 | Aceitar "não sei" quando for resposta válida | [GOV.UK, páginas de pergunta](https://design-system.service.gov.uk/patterns/question-pages/) |
 | Data em três campos, com mês em número ou nome | [GOV.UK, data](https://design-system.service.gov.uk/components/date-input/) |
 | "Alterar" em cada resposta | [GOV.UK, revisão](https://design-system.service.gov.uk/patterns/check-answers/) |
+| Exigir só o essencial e permitir ajustes depois do resultado | [NN/g, calculadoras](https://www.nngroup.com/articles/recommendations-calculator/) |
 | Fila única de dúvidas adiáveis | Experiência do mantenedor em outro projeto próprio |
+| Premissa visível, em linguagem simples e perto do número | [Government Analysis Function](https://analysisfunction.civilservice.gov.uk/policy-store/communicating-quality-uncertainty-and-change/) |
+| Informação necessária fora de dica flutuante | [NN/g, tooltips](https://www.nngroup.com/articles/tooltip-guidelines/) |
 
 ## Limites
 
 - A evidência de que uma pergunta por tela aumenta a conclusão é fraca e vem quase toda de fornecedores de formulários. [Thorndike et al. (2009)](https://www.projectimplicit.net/smyth/Thorndike.etal.09.singlevsmultipleitemsonwebpage.pdf) mediram respostas mais rápidas com vários itens por página.
-- Não encontramos estudos sobre confirmar um valor deduzido. Essa parte é hipótese.
-- As páginas do GOV.UK, da NN/g e da Apple trazem orientação e relatos, não estudos controlados.
-- O protótipo foi percorrido em tamanho de celular e de desktop, com checagem automática de acessibilidade, em cópia local. Falta testar em iPhone real e com outros servidores.
-
-## Próximo protótipo
-
-O protótipo 1 consultou só entrada de dados, onboarding, seletores e indicadores de progresso. O próximo, a pedido do mantenedor, traz uma conferência por componente: o que o guia pede, o que foi feito e o motivo de cada desvio.
-
-Pontos a revisar, ainda não conferidos com o HIG:
-
-- chaves no lugar de caixas de seleção em "E se…?";
-- confirmação ou desfazer em "Apagar respostas";
-- perguntas da fila e "Alterar" em uma folha sobre o resultado;
-- texto que acompanha o tamanho preferido da pessoa;
-- modo escuro;
-- melhor uso do espaço no desktop.
-
-## Valores futuros
-
-O mantenedor aprovou, em 28/12/2026, repetir os valores de 2026 enquanto não houver norma e deixar os índices de reajuste no "E se…?". Pediu também textos melhores do que "projetado". O que segue é hipótese para o próximo protótipo:
-
-| Situação | Texto na tela |
-|---|---|
-| Valor em vigor | Nenhum aviso |
-| Ano sem norma publicada | "Com as regras de 2026" |
-| Reajuste ligado no "E se…?" | "Se o reajuste for sancionado" |
-| Índice escolhido pela pessoa | "Com reajuste de 4% ao ano" |
-
-- **Uma frase por ano**, logo abaixo do líquido, em vez de um selo em cada valor. Ela é tocável e abre o que foi repetido, o que mudou e as fontes.
-- **Na linha do tempo**, os anos sem norma diferem também na forma, como traço pontilhado, e não só na cor.
-- **No "E se…?"**, o reajuste da Câmara começa desligado; o índice é uma escolha entre opções, com "Nenhum" selecionado. Os dois se combinam.
-
-Base: a premissa fica visível, em linguagem simples e perto do número ([Government Analysis Function](https://analysisfunction.civilservice.gov.uk/policy-store/communicating-quality-uncertainty-and-change/)); informação necessária não fica em dica flutuante ([NN/g](https://www.nngroup.com/articles/tooltip-guidelines/)); escolhas que se excluem usam botões de opção ([HIG, toggles](https://developer.apple.com/design/human-interface-guidelines/toggles)). Nenhuma dessas páginas traz teste com usuários.
-
-## Em aberto
-
-O próximo protótipo mostra opções para o mantenedor decidir:
-
-- se haverá uma linha do tempo de 2026 a 2030;
-- sobre quais valores incide o índice de reajuste e como ele se combina com o PL 6.339/2026.
+- Não encontramos estudos sobre confirmar um valor deduzido nem sobre férias e 13º em simuladores. Essas partes são hipótese.
+- As páginas do GOV.UK, da NN/g, da Apple e da Government Analysis Function trazem orientação e relatos, não estudos controlados.
+- O protótipo 2 passou em testes automáticos de fluxo e acessibilidade, em cópia local, em tamanho de celular e de desktop. Falta testar em iPhone real, com VoiceOver e com outros servidores.
