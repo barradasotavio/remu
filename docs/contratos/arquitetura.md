@@ -1,6 +1,6 @@
 # Arquitetura
 
-Stack, organização do código e gates do remu. Confirmada pelo mantenedor em 28/12/2026, antes de existir código: o que está aqui é o alvo da construção.
+Stack, organização do código e gates do remu. Confirmada pelo mantenedor em 28/12/2026. É o alvo da construção: o `package.json` mostra o que já existe.
 
 ## Stack
 
@@ -15,6 +15,8 @@ Stack, organização do código e gates do remu. Confirmada pelo mantenedor em 2
 | Validação | Valibot | Valida parâmetros, dados salvos ou importados e links |
 | Pacotes | pnpm, pacote único | – |
 | Testes | Vitest, fast-check, Playwright e axe | – |
+
+Nos dados salvos, função e títulos têm data de início opcional; sem ela, valem em todo o período calculado. Assim, o passado pode perguntar "desde quando" sem converter o que já foi salvo.
 
 O uso offline (PWA) fica para depois da primeira versão, para ninguém calcular com tabelas antigas em cache.
 
@@ -44,7 +46,7 @@ As regras de cálculo, inclusive a representação de valores e o [arredondament
 
 ## Cenários
 
-Um cenário é uma base comum mais premissas que a pessoa escolhe no "E se…?", sem copiar tabelas. A linha do tempo de 2026 a 2030 está [em aberto](../pesquisa/entrada-de-dados.md#em-aberto).
+Um cenário é uma base comum mais premissas que a pessoa escolhe no "E se…?", sem copiar tabelas. As opções e a linha do tempo estão em [Telas](telas.md#resultado).
 
 ## Links compartilháveis
 
@@ -61,7 +63,7 @@ Cada fluxo passa por pesquisa, hipóteses, protótipo com dados fictícios, vere
 | `pnpm check` | Antes do commit | Lint, tipos e testes, incluindo parâmetros e privacidade | 20 s |
 | `pnpm check:full` | No CI; o deploy depende dele | Tudo acima, fallow, build e poucas jornadas no Chrome com axe | 2 min |
 
-- Os comandos passam a valer quando o `package.json` existir. Os tempos são metas, não medições.
+- Os tempos são metas, não medições.
 - O gate só verifica; a correção automática é um comando separado.
 - A checagem de privacidade barra planilhas, PDFs e CPFs no repositório.
 - Cada regra é testada na camada mais baixa que a cobre. Além dos checks listados aqui, um novo só entra depois que a regra for quebrada uma vez.

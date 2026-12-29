@@ -1,0 +1,52 @@
+[
+  {
+    "inicio": "2026-01-01",
+    "status": "vigente",
+    "fonte": {
+      "tipo": "norma",
+      "texto": "Tabelas da Receita Federal para 2026",
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026"
+    },
+    "valor": {
+      "faixas": [
+        {
+          "ate": 242880,
+          "milesimos": 0,
+          "deduzir": 0
+        },
+        {
+          "ate": 282665,
+          "milesimos": 75,
+          "deduzir": 18216
+        },
+        {
+          "ate": 375105,
+          "milesimos": 150,
+          "deduzir": 39416
+        },
+        {
+          "ate": 466468,
+          "milesimos": 225,
+          "deduzir": 67549
+        },
+        {
+          "ate": null,
+          "milesimos": 275,
+          "deduzir": 90873
+        }
+      ],
+      "porDependente": 18959,
+      "descontoSimplificado": 60720,
+      "redutor": {
+        "integralAte": 500000,
+        "parcialAte": 735000,
+        "maximo": 31289,
+        "constante": 97862,
+        "fator": [
+          133145,
+          1000000
+        ]
+      }
+    }
+  }
+]

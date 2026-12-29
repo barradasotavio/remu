@@ -1,0 +1,22 @@
+[
+  {
+    "inicio": "2026-02-18",
+    "status": "vigente",
+    "fonte": {
+      "tipo": "norma",
+      "texto": "Lei 15.349/2026, art. 6º",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15349.htm"
+    },
+    "valor": {
+      "limite": 300,
+      "milesimos": {
+        "graduacao1": 150,
+        "graduacao2": 60,
+        "especializacao1": 60,
+        "especializacao2": 30,
+        "mestrado": 80,
+        "doutorado": 100
+      }
+    }
+  }
+]

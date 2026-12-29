@@ -1,0 +1,19 @@
+[
+  {
+    "inicio": "2026-04-01",
+    "status": "vigente",
+    "fonte": {
+      "tipo": "norma",
+      "texto": "Limites de 2026; percentual de 0,9% aprovado na assembleia de 2025",
+      "url": "https://sindilegis.org.br/sindilegis-atualiza-valores-da-contribuicao-mensal-com-base-no-ipca-de-2025/"
+    },
+    "valor": {
+      "percentual": [
+        9,
+        1000
+      ],
+      "minimo": 11469,
+      "maximo": 21895
+    }
+  }
+]

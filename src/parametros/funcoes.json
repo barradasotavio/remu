@@ -1,0 +1,39 @@
+[
+  {
+    "inicio": "2025-02-01",
+    "status": "vigente",
+    "fonte": {
+      "tipo": "norma",
+      "texto": "Tabela de funções comissionadas da Câmara",
+      "url": "https://www2.camara.leg.br/transparencia/recursos-humanos/remuneracao/tabelas-de-remuneracao/tabelafuncaocomissionada"
+    },
+    "valor": [
+      506335,
+      694401,
+      969268,
+      1099470,
+      1186269,
+      1364209
+    ]
+  },
+  {
+    "inicio": {
+      "evento": "pl-6339-2026",
+      "data": "2027-02-01"
+    },
+    "status": "pendente de sanção",
+    "fonte": {
+      "tipo": "norma",
+      "texto": "PL 6.339/2026",
+      "url": "https://www25.senado.leg.br/web/atividade/materias/-/materia/177088"
+    },
+    "valor": [
+      806212,
+      1073456,
+      1518864,
+      1875188,
+      2231515,
+      2766003
+    ]
+  }
+]

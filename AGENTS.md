@@ -10,7 +10,8 @@ Código, documentação e commits em português. Commits em Conventional Commits
 
 - Cálculo, tabela ou parâmetro da folha: `docs/contratos/regras-da-folha.md`. Fonte ou dúvida sobre uma regra: `docs/pesquisa/normativos-da-folha.md`. Competência anterior a julho de 2026: `docs/pesquisa/historico-da-folha.md`.
 - Código, dependência, gate, deploy ou processo de um fluxo de UX novo: `docs/contratos/arquitetura.md`.
-- Tela de entrada de dados ou protótipo: `docs/pesquisa/entrada-de-dados.md`.
+- Tela, pergunta ou texto da interface: `docs/contratos/telas.md`. O porquê e o que falta decidir: `docs/pesquisa/entrada-de-dados.md`.
+- Antes de um commit: `pnpm check`.
 - Todo texto de referência que você criar ou alterar (documentação, skill, instrução para agentes, comentário em código) passa, antes do commit, pela revisão de um agente que não o escreveu, com a skill `writing-for-agents`. A revisão termina quando cada apontamento foi aplicado ou recusado com motivo.
 
 ## Agent skills

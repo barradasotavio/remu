@@ -28,7 +28,12 @@ De onde vêm as [regras da folha](../contratos/regras-da-folha.md), o quanto for
 | PSSS e teto do RGPS | [Portaria Interministerial MPS/MF 13/2026](https://www.legisweb.com.br/legislacao/?id=489284) (cópia no LegisWeb) | Norma e folha |
 | LegisPrev | [Lei 12.618/2012](https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12618.htm) | Norma e folha |
 | Imposto de renda | [Tabelas da Receita](https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026) | Norma e folha, menos o redutor |
-| 13º e terço de férias | [Lei 8.112/1990](https://www.planalto.gov.br/ccivil_03/leis/l8112cons.htm), arts. 63 e 76 | Norma e folha |
+| Dependentes no IR | Lei 9.250/1995, art. 35, por [notícia](https://www.legisweb.com.br/noticia/?id=33426) | Fonte secundária; falta a norma |
+| Abono de permanência | [EC 103/2019](https://www2.camara.leg.br/legin/fed/emecon/2019/emendaconstitucional-103-12-novembro-2019-789412-publicacaooriginal-159409-pl.html), arts. 3º, § 3º, e 8º; IR pelo [Tema 424 do STJ](https://tesesesumulas.com.br/tese/stj/424) | Norma para o valor; fonte secundária para o IR; planilha para o corte pelo teto, o terço e o 13º |
+| Vantagens pessoais e LegisPrev facultativa | – | Planilha |
+| 13º e terço de férias | [Lei 8.112/1990](https://www.planalto.gov.br/ccivil_03/leis/l8112cons.htm), arts. 63, 76 e 77 | Norma e folha |
+| Calendário do 13º | [Ato da Mesa 91/2006](https://www2.camara.leg.br/legin/int/atomes/2006/atodamesa-91-29-novembro-2006-547872-normaatualizada-cd-mesa.pdf), art. 3º | Norma e folha |
+| Pagamento do adicional de férias | [Ato da Mesa 119/2013](https://www2.camara.leg.br/legin/int/atomes/2013/atodamesa-119-4-dezembro-2013-777594-publicacaooriginal-142168-cd-mesa.html), art. 1º, e [Portaria 1/1994](https://www2.camara.leg.br/legin/int/portar/1994/portaria-1-6-janeiro-1994-320828-normaatualizada-cd-1secm.pdf), art. 4º | Norma |
 | Teto do 13º e do terço | [Resolução CNJ 13/2006](https://atos.cnj.jus.br/files/compilado19562620241228677057eab7e23.pdf), art. 7º | Norma de outro Poder |
 | IR sobre atrasados | [Lei 7.713/1988](https://www.planalto.gov.br/ccivil_03/leis/l7713.htm), arts. 12-A e 12-B | Norma e folha (mesmo ano) |
 | Reajuste no meio do mês | – | Folha |
@@ -39,7 +44,7 @@ De onde vêm as [regras da folha](../contratos/regras-da-folha.md), o quanto for
 | Dependentes do Pró-Saúde | [Ato da Mesa 75/2006](https://www2.camara.leg.br/legin/int/atomes/2006/atodamesa-75-7-fevereiro-2006-541422-normaatualizada-cd-mesa.pdf), art. 5º | Norma |
 | Pensão sobre 13º e terço | [Tema 192 do STJ](https://tesesesumulas.com.br/tese/stj/192) | Fonte secundária |
 | Coparticipação | [Pró-Saúde](https://prosaude.camara.leg.br/o-pro-saude/conheca-o-plano/participacao-financeira/) | Página oficial |
-| Sindilegis | [Percentual, de 2025](https://sindilegis.org.br/ago-contas-de-2024-e-reajuste-de-contribuicao-do-sindilegis-sao-aprovadas-em-assembleia-geral/), e [limites, de 2026](https://sindilegis.org.br/sindilegis-atualiza-valores-da-contribuicao-mensal-com-base-no-ipca-de-2025/) | Página oficial; a folha não fecha por completo |
+| Sindilegis | [Percentual, de 2025](https://sindilegis.org.br/ago-contas-de-2024-e-reajuste-de-contribuicao-do-sindilegis-sao-aprovadas-em-assembleia-geral/), e [limites, de 2026](https://sindilegis.org.br/sindilegis-atualiza-valores-da-contribuicao-mensal-com-base-no-ipca-de-2025/) | Página oficial; base confirmada só com função |
 | Consignações | [Ato da Mesa 182/2017](https://www2.camara.leg.br/legin/int/atomes/2017/atodamesa-182-16-maio-2017-784816-normaatualizada-cd-mesa.html), atualizado pelo Ato 114/2024 | Norma |
 
 ## Erros da planilha de origem
@@ -69,13 +74,14 @@ O contrato já traz uma regra para cada caso. Aqui ficam os pontos a confirmar c
 - **PSSS de 2027:** depende do INPC. A planilha estima o teto do RGPS em R$ 8.929,84; o simulador não usa esse valor.
 - **Tabela do PL:** arredonda-se a cada parcela de 5%?
 - **Diferenças de R$ 0,01:** origem não identificada em férias e atrasados.
-- **LegisPrev no 13º:** FC integral vista em um único caso.
-- **Sindilegis:** qual base a folha usa e como aplica os limites.
+- **LegisPrev no 13º:** FC integral, com evidência fraca.
+- **Sindilegis:** por que a folha desconta o IR duas vezes da base. A regra só foi confirmada para quem tem função. Falta saber se a causa é a função ou uma mudança em 2026, que valeria para todos. Também falta ver como os limites se aplicam.
 - **Consultor Legislativo:** a lei não define "exercício exclusivo do cargo efetivo". O simulador entende que é o Consultor sem função, o que as folhas sugerem, mas não provam. Falta uma norma ou a confirmação de um Consultor.
 - **Margem consignável:** o ato da Câmara diz 35%; a [Lei 14.509/2022](https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/lei/l14509.htm) falaria em 45%, o que só foi visto em resultado de busca.
 - **Interstício:** a Resolução 28/1998 fala em 18 meses redutíveis em até 182 dias; a Portaria 166/2007, em 12 meses, que é o que a folha confirma dentro da mesma classe. Falta conferir uma mudança de classe.
 - **Teto do 13º e do terço:** a regra de um teto próprio para cada um vem da Resolução CNJ 13/2006, que vale para o Judiciário; segundo o TCE-SC, o TCU a usa como referência.
 - **Pré-escolar:** qual UF vale e a isenção de IR, apoiada em decisões judiciais, não em norma da Câmara. A planilha tem também uma rubrica tributada.
+- **Abono de permanência:** se conta para o teto constitucional. A planilha o deixa fora do corte e o soma ao terço de férias e ao 13º, o que o Tema 1.233 do STJ, visto só em resultado de busca, também indica.
 - **Pensão alimentícia:** a base padrão é a remuneração menos previdência obrigatória e IR; não foi conferida com a folha.
 - **PSSS sobre atrasados:** falta um caso de quem contribui acima do teto do RGPS.
 - **Teto constitucional:** possível reajuste em estudo no STF, sem projeto enviado.

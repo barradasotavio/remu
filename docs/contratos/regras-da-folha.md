@@ -2,12 +2,12 @@
 
 Como o simulador calcula a remuneração dos servidores efetivos da Câmara dos Deputados. Fontes, grau de confirmação e dúvidas: [normativos da folha](../pesquisa/normativos-da-folha.md).
 
-Levantado em 28/12/2026. Sem indicação em contrário, os valores estão **vigentes** nessa data; os demais trazem **projetado** ou **pendente de sanção**. Esses são status dos parâmetros; os textos da tela estão em [valores futuros](../pesquisa/entrada-de-dados.md#valores-futuros). Marcas usadas no texto:
+Levantado em 28/12/2026. Sem indicação em contrário, os valores estão **vigentes** nessa data; os demais trazem **projetado** ou **pendente de sanção**. Esses são status dos parâmetros; os textos da tela estão em [Telas](telas.md#resultado). Marcas usadas no texto:
 
 - **[planilha]**: só consta na planilha de origem. Implemente assim, como parâmetro fácil de trocar.
 - **[dedução]**: regra deduzida pelo mantenedor ou de norma parecida, sem confirmação da folha. Implemente assim, como parâmetro fácil de trocar.
 
-**Remuneração do cargo** é a soma de vencimento, GDAE, GAL, AE e VPI. **Remuneração** é a do cargo mais a FC.
+**Remuneração do cargo** é a soma de vencimento, GDAE, GAL, AE, VPI e vantagens pessoais. **Remuneração** é a do cargo mais a FC. Antes do mês de exercício não há folha; o próprio mês de entrada sai cheio, simplificação da primeira versão.
 
 ## Remuneração
 
@@ -19,6 +19,7 @@ Levantado em 28/12/2026. Sem indicação em contrário, os valores estão **vige
 | GAL de Consultor Legislativo | Acréscimo × maior vencimento do cargo, somado à GAL comum; ver [Consultor Legislativo](#consultor-legislativo) |
 | Adicional de especialização (AE) | Soma dos percentuais, até 30%, × maior vencimento do cargo |
 | VPI | R$ 59,87 |
+| Vantagens pessoais (quintos incorporados, anuênio e outras VPNI) | Valor mensal informado pela pessoa, sem reajuste nos cenários **[planilha]** |
 | Função comissionada (FC) | Tabela por nível |
 
 ### Consultor Legislativo
@@ -81,6 +82,7 @@ O simulador inclui a 1ª graduação para todo Analista, como faz a planilha de 
 ### Reajuste do PL 6.339/2026 (pendente de sanção)
 
 - Prazo de sanção: 12/01/2027. Antes de tratar qualquer valor como vigente, confira se houve sanção ou veto, total ou parcial.
+- O simulador supõe a publicação em 12/01/2027, o fim do prazo de sanção **[dedução]**.
 - Vencimentos: 5% na publicação da lei e mais 5% em 1º/01/2028, 2029 e 2030.
 - Funções: novos valores a partir de 1º/02/2027.
 - Suposição: arredondar a tabela ao centavo a cada parcela.
@@ -121,7 +123,7 @@ O pagamento pode sair meses depois, com atrasados. O simulador separa competênc
 
 ## Previdência
 
-Base: remuneração do cargo. A FC entra por opção do servidor, feita em separado para PSSS e LegisPrev. Auxílios e terço de férias ficam fora.
+Base: remuneração do cargo. A FC entra por opção do servidor, feita em separado para PSSS e LegisPrev. No PSSS, o simulador deixa a FC fora da base até o mantenedor decidir se pergunta **[dedução]**. Auxílios e terço de férias ficam fora.
 
 **Regime:** exercício a partir de 07/05/2013, PSSS sobre `mín(base, teto do RGPS)`. Antes disso, PSSS sobre `mín(base, teto constitucional)`, com cargo e função limitados **juntos** se a FC estiver na base **[planilha]**. Peça confirmação: quem veio de outro cargo público pode ter mantido o regime anterior, e quem entrou antes pode ter migrado.
 
@@ -149,6 +151,12 @@ Base: remuneração do cargo. A FC entra por opção do servidor, feita em separ
 
 Com FC na base, cargo e função são limitados **juntos** **[planilha]**. Isso difere do teto da remuneração, que é separado.
 
+**LegisPrev facultativa:** valor mensal informado pela pessoa, além da contribuição básica. Deduz do IR como ela **[planilha]**. Só existe para quem é limitado ao teto do RGPS.
+
+### Abono de permanência
+
+Igual ao PSSS do mês, para quem já pode se aposentar e continua trabalhando (EC 103/2019, arts. 3º, § 3º, e 8º). No 13º, igual ao PSSS do 13º **[planilha]**. Fica fora do corte pelo teto **[planilha]** e da base de previdência; entra onde a fórmula o cita.
+
 ## Imposto de renda de 2026
 
 | Base até | Alíquota | Parcela a deduzir |
@@ -159,17 +167,18 @@ Com FC na base, cargo e função são limitados **juntos** **[planilha]**. Isso 
 | 4.664,68 | 22,5% | 675,49 |
 | acima | 27,5% | 908,73 |
 
-- Renda: remuneração depois do corte, mais o terço de férias. Auxílios ficam fora.
-- Dedução: o maior valor entre (a) a **soma** de PSSS, LegisPrev, pensão e R$ 189,59 por dependente e (b) R$ 607,20.
+- Renda: remuneração depois do corte, mais o abono de permanência e o terço de férias. Auxílios ficam fora.
+- Dedução: o maior valor entre (a) a **soma** de PSSS, LegisPrev básica e facultativa, pensão e R$ 189,59 por dependente e (b) R$ 607,20.
+- Dependentes: podem contar filhos e enteados até o mês anterior ao de completar 22 anos, ou 25 se estudantes, e sem limite se inválidos; cônjuge, pais e irmão inválido. Ex-cônjuge não conta. A pessoa confirma cada um **[dedução]**.
 - Redutor, sobre a renda **antes** das deduções: até R$ 5.000,00, `mín(imposto, 312,89)`; de R$ 5.000,01 a R$ 7.350,00, `mín(imposto, 978,62 − 0,133145 × renda)`; acima disso, zero. Vale também para o 13º.
 
 ## Férias e 13º
 
-- **Terço de férias:** 1/3 da remuneração depois do corte, com FC. Soma-se à renda do mês para o IR.
-- **13º:** `mín(remuneração do cargo, teto constitucional) × avos do cargo/12 + mín(FC, teto constitucional) × avos da função/12`, com os valores de **dezembro**. O corte vem antes dos avos **[dedução]**. Um avo por mês com pelo menos 15 dias de exercício, no cargo ou na função.
-- **Adiantamento do 13º:** `40% × (mín(remuneração do cargo, teto constitucional) + FC)`, sem tributos. Usa a remuneração do mês em que é pago: janeiro, como na folha de 2026, em parâmetro fácil de trocar. Na parcela final, desconta-se o valor recebido, e a diferença para a remuneração de dezembro se acerta ali. A planilha não aplica avos nem teto à FC nesse cálculo **[planilha]**.
-- **Tributos do 13º:** PSSS, LegisPrev e IR são apurados só sobre o 13º, em separado do salário do mês.
-- **LegisPrev no 13º:** usa a FC integral, mesmo com avos de função. Evidência fraca; ver [dúvidas](../pesquisa/normativos-da-folha.md#dúvidas-em-aberto).
+- **Terço de férias:** 1/3 da soma de remuneração depois do corte, com FC, e abono de permanência **[planilha]**. Soma-se à renda do mês para o IR. É pago até o mês anterior ao início das férias, inteiro no primeiro período se elas forem divididas; o simulador usa a remuneração do mês do pagamento **[dedução]**. O primeiro período exige 12 meses de exercício; sem data de exercício, o simulador supõe que já se completaram.
+- **13º:** `mín(remuneração do cargo, teto constitucional) × avos do cargo/12 + mín(FC, teto constitucional) × avos da função/12`, com a remuneração da folha de **dezembro**, proporcional se algo muda nesse mês **[dedução]**. O corte vem antes dos avos **[dedução]**. Um avo por mês com pelo menos 15 dias de exercício, no cargo ou na função. Sem data de exercício, são 12 avos.
+- **Adiantamento do 13º:** `40% × (mín(remuneração do cargo, teto constitucional) + FC)`, sem tributos. A pensão em percentual incide sobre ele **[dedução]**. Usa a remuneração do mês em que é pago: janeiro. Quem entra em exercício depois desse pagamento recebe tudo em dezembro. Na parcela final, desconta-se o valor recebido, e a diferença para a remuneração de dezembro se acerta ali. A planilha não aplica avos nem teto à FC nesse cálculo **[planilha]**.
+- **Tributos do 13º:** PSSS, LegisPrev e IR são apurados só sobre o 13º, em separado do salário do mês. O abono de permanência do 13º soma-se ao valor recebido e às bases do IR e da pensão do 13º **[planilha]**.
+- **LegisPrev no 13º:** usa a FC integral, mesmo com avos de função; sem nenhum avo, a FC não entra **[dedução]**. Evidência fraca; ver [dúvidas](../pesquisa/normativos-da-folha.md#dúvidas-em-aberto).
 
 ## Auxílios
 
@@ -218,14 +227,19 @@ Coparticipação de 25%, até R$ 1.536,00 por mês **por núcleo familiar**. Ins
 
 ## Outros descontos
 
-- **Sindilegis:** 0,9% × (remuneração depois do corte − PSSS − LegisPrev − IR) **[planilha]**, entre R$ 114,69 e R$ 218,95, limites válidos desde abril de 2026. A folha não confirma essa base; mostre como estimativa.
+- **Sindilegis:** 0,9% × (remuneração depois do corte + abono de permanência − PSSS − LegisPrev básica − IR) **[planilha]**, entre R$ 114,69 e R$ 218,95, limites válidos desde abril de 2026. Com função, a base desconta o IR **duas vezes**, a segunda sem a parte do terço de férias. Atrasados e o IR deles ficam fora da base ([evidência](../pesquisa/normativos-da-folha.md#dúvidas-em-aberto)). Sem função, a folha ainda não confirma a base. Mostre como estimativa.
 - **Consignações facultativas:** até 35% da remuneração, **já incluídos** 5% reservados ao cartão. Somadas às compulsórias, até 70% da remuneração. Auxílios, terço de férias e 13º ficam fora da base, e a coparticipação do Pró-Saúde, fora do limite. Prazo: empréstimo em até 120 meses, exceto financiamento de imóvel residencial; parcelamento de dívida do cartão em até 48.
 - **Faltas [planilha]:** por dia, 1/30 da remuneração, 1/30 do pré-escolar e 1/22 do auxílio-alimentação.
-- **Pensão alimentícia:** a pessoa informa um valor fixo ou um percentual. O percentual incide sobre `remuneração depois do corte + terço de férias − PSSS − IR calculado sem a pensão`, e também sobre o 13º. O valor fixo não se repete no 13º. O IR final deduz a pensão. **[dedução]** A decisão judicial prevalece: avise a pessoa disso.
+- **Pensão alimentícia:** a pessoa informa um valor fixo ou um percentual. O percentual incide sobre `remuneração depois do corte + abono de permanência + terço de férias − PSSS − IR calculado sem a pensão`, e também sobre o 13º. O valor fixo não se repete no 13º. O IR final deduz a pensão. **[dedução]** A decisão judicial prevalece: avise a pessoa disso.
 
 ## Depois de 2026
 
-Sem norma publicada, repita os últimos valores publicados de todos os parâmetros, inclusive vencimentos e funções, com status **projetado**. O que ainda não é norma começa desligado no "E se…?": o PL 6.339/2026, até a sanção, e os índices de reajuste. Sobre quais valores o índice incide é decisão do próximo protótipo.
+Sem norma publicada, repita os últimos valores publicados de todos os parâmetros, inclusive vencimentos e funções, com status **projetado**. O que ainda não é norma começa desligado no "E se…?": o PL 6.339/2026, até a sanção, e os índices de reajuste.
+
+O índice de reajuste é um percentual por ano, aplicado em janeiro **[dedução]**, a partir de 2027. Acumula ano a ano, e a tabela é arredondada ao centavo a cada vez, como no PL:
+
+- Corrige só vencimentos e funções. O teto constitucional fica como está, por decisão do mantenedor. Auxílios, previdência e IR também não mudam **[dedução]**.
+- Com o PL ligado, o PL prevalece: o índice só corrige o que ele não reajusta no ano, ou seja, as funções a partir de 2028.
 
 ## Arredondamento
 
