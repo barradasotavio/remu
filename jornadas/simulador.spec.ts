@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { abrir, conferirTela, escolher, primeiroResultado } from './apoio'
+import { abrir, conferirTela, escolher, marcar, primeiroResultado } from './apoio'
 
 const liquido = '#liquido'
 
@@ -218,7 +218,7 @@ test('o futuro, o 13º e as férias acompanham as premissas', async ({ page }) =
   await page.getByRole('button', { name: /^Adicional de férias/ }).click()
   await expect(page.getByText('junho de 2027', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Fechar' }).click()
-  await page.getByRole('radio', { name: 'Tabela' }).check({ force: true })
+  await marcar(page.getByRole('radio', { name: 'Tabela' }))
   await expect(page.getByRole('row')).toHaveCount(6)
   await conferirTela(page)
 })
@@ -228,7 +228,7 @@ test('o link abre o cenário inteiro no lugar do que houver na aba', async ({ pa
   await page.getByRole('button', { name: /^Função/ }).click()
   await page.getByText('FC-2').click()
   await page.getByRole('button', { name: 'Salvar' }).click()
-  await page.getByRole('radio', { name: /de 2027:/ }).check({ force: true })
+  await marcar(page.getByRole('radio', { name: /de 2027:/ }))
   const valor = (await page.locator(liquido).textContent()) ?? ''
   await page.getByRole('button', { name: 'Compartilhar' }).click()
   await conferirTela(page)
@@ -243,7 +243,7 @@ test('o link abre o cenário inteiro no lugar do que houver na aba', async ({ pa
 
   await page.getByRole('button', { name: 'Fechar' }).click()
   await page.getByRole('button', { name: /^Função/ }).click()
-  await page.getByRole('radio', { name: 'Nenhuma' }).check({ force: true })
+  await marcar(page.getByRole('radio', { name: 'Nenhuma' }))
   await page.getByRole('button', { name: 'Salvar' }).click()
   await expect(page.locator(liquido)).not.toHaveText(valor)
   await page.goto(endereco)
@@ -275,7 +275,7 @@ test('o link abre mesmo com uma resposta em edição', async ({ page }) => {
 
 test('recarregar logo depois de mudar não perde a última mudança', async ({ page }) => {
   await primeiroResultado(page)
-  for (const ano of ['2027', '2029']) await page.getByRole('radio', { name: new RegExp(`de ${ano}:`) }).check({ force: true })
+  for (const ano of ['2027', '2029']) await marcar(page.getByRole('radio', { name: new RegExp(`de ${ano}:`) }))
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Líquido em dezembro de 2029' })).toBeVisible()
 })
@@ -366,16 +366,16 @@ test('dá para ver qualquer mês, pelo título ou pelo gráfico', async ({ page 
   await expect(page.getByRole('button', { name: 'Líquido em setembro de 2028' })).toBeFocused()
   await page.getByText('Meses', { exact: true }).click()
   await expect(page.getByRole('radio', { name: /^Setembro de 2028:/ })).toBeChecked()
-  await page.getByRole('radio', { name: /^Março de 2028:/ }).check({ force: true })
+  await marcar(page.getByRole('radio', { name: /^Março de 2028:/ }))
   await expect(page.getByRole('heading', { name: 'Líquido em março de 2028' })).toBeVisible()
   await conferirTela(page)
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Líquido em março de 2028' })).toBeVisible()
   // Passar por 2026 mantém o mês nas outras barras.
-  await page.getByRole('radio', { name: /de 2026:/ }).check({ force: true })
+  await marcar(page.getByRole('radio', { name: /de 2026:/ }))
   await expect(page.getByRole('radio', { name: /^Março de 2028:/ })).toBeVisible()
   await page.getByText('Meses', { exact: true }).click()
-  await page.getByRole('radio', { name: 'Tabela' }).check({ force: true })
+  await marcar(page.getByRole('radio', { name: 'Tabela' }))
   await expect(page.getByRole('row')).toHaveCount(14)
   await conferirTela(page)
 })
@@ -386,7 +386,7 @@ test('o mês da publicação do reajuste conta só os dias restantes', async ({ 
   await page.getByText('Meses', { exact: true }).click()
   // Têm valor o começo e os meses em que ele muda: janeiro, fevereiro, junho e julho.
   await expect(page.locator('.muitas .valor:not(:empty)')).toHaveCount(5)
-  await page.getByRole('radio', { name: /^Janeiro de 2027:/ }).check({ force: true })
+  await marcar(page.getByRole('radio', { name: /^Janeiro de 2027:/ }))
   await page.getByRole('button', { name: /com o reajuste$/ }).click()
   await expect(page.getByText('O reajuste vale do dia 12 em diante: 19 de 30 dias.')).toBeVisible()
   await conferirTela(page)
@@ -398,13 +398,13 @@ test('o mês da publicação do reajuste conta só os dias restantes', async ({ 
 test('mexer numa opção já ligada não troca o mês, e a progressão no meio do mês é explicada', async ({ page }) => {
   await primeiroResultado(page)
   await page.getByRole('switch', { name: 'Reajuste da Câmara sancionado' }).click()
-  await page.getByRole('radio', { name: /de 2026:/ }).check({ force: true })
+  await marcar(page.getByRole('radio', { name: /de 2026:/ }))
   await page.getByRole('switch', { name: 'Teto constitucional maior' }).click()
-  await page.getByRole('radio', { name: /de 2026:/ }).check({ force: true })
+  await marcar(page.getByRole('radio', { name: /de 2026:/ }))
   await page.getByRole('slider', { name: 'Por ano' }).press('ArrowRight')
   await expect(page.getByRole('heading', { name: 'Líquido em dezembro de 2026' })).toBeVisible()
   await page.getByText('Meses', { exact: true }).click()
-  await page.getByRole('radio', { name: /^Junho de 2027:/ }).check({ force: true })
+  await marcar(page.getByRole('radio', { name: /^Junho de 2027:/ }))
   await page.getByRole('button', { name: /com 2 mudanças$/ }).click()
   await expect(page.getByText('De 5 para 6, com progressão no dia 20: 11 de 30 dias')).toBeVisible()
 })
@@ -413,7 +413,7 @@ test('alternar entre gráfico e tabela não tira nada do lugar', async ({ page }
   await primeiroResultado(page)
   const altura = () => page.locator('.tempo').evaluate((e) => e.getBoundingClientRect().height)
   const antes = await altura()
-  await page.getByRole('radio', { name: 'Tabela' }).check({ force: true })
+  await marcar(page.getByRole('radio', { name: 'Tabela' }))
   await expect(page.getByRole('table')).toBeVisible()
   expect(await altura()).toBe(antes)
   await expect(page.getByRole('radio', { name: /de 2027:/ })).toBeHidden()
@@ -470,7 +470,7 @@ test('fechar uma folha aberta por endereço direto mostra o resultado', async ({
 test('o foco e a tela continuam no lugar depois de salvar', async ({ page }) => {
   await primeiroResultado(page)
   await expect(page.getByRole('heading', { name: 'Líquido em dezembro de 2026' })).toBeFocused()
-  await page.getByRole('radio', { name: 'Tabela' }).check({ force: true })
+  await marcar(page.getByRole('radio', { name: 'Tabela' }))
   const linha = page.getByRole('button', { name: /^Sindilegis/ })
   await linha.click()
   await page.getByText('Sim', { exact: true }).click()
@@ -488,7 +488,7 @@ test('no desktop, o painel aberto não perde respostas dadas ao lado', async ({ 
   await page.getByText('5', { exact: true }).click()
   await page.getByRole('button', { name: 'Continuar' }).click()
   await page.getByRole('button', { name: 'Não sei' }).click()
-  await page.getByRole('radio', { name: /de 2027:/ }).check({ force: true })
+  await marcar(page.getByRole('radio', { name: /de 2027:/ }))
   const funcao = page.getByRole('button', { name: /^Função/ })
 
   await funcao.click()

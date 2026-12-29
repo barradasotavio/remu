@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
 /** O IBGE responde 5% nos dois índices, diferente dos valores guardados no código. */
 const inflacaoFixa = (page: Page) =>
@@ -15,6 +15,12 @@ export async function abrir(page: Page, rota = ''): Promise<void> {
 export async function escolher(page: Page, menu: string, opcao: string): Promise<void> {
   await page.getByRole('combobox', { name: menu, exact: true }).click()
   await page.getByRole('option', { name: opcao, exact: true }).click()
+}
+
+/** Clica no rótulo, porque o botão de opção fica escondido. Assim o clique espera uma folha terminar de fechar. */
+export async function marcar(opcao: Locator): Promise<void> {
+  await opcao.locator('xpath=ancestor::label').click()
+  await expect(opcao).toBeChecked()
 }
 
 /** Analista fictício do contrato: padrão 5, líquido de R$ 29.987,37 em dezembro de 2026. */
