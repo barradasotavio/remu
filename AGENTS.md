@@ -15,6 +15,20 @@ Código, documentação e commits em português, exceto os nomes de tokens e uti
 - Antes de um commit: `pnpm check`.
 - Todo texto de referência que você criar ou alterar (documentação, skill, instrução para agentes, comentário em código) passa, antes do commit, pela revisão de um agente que não o escreveu, com a skill `writing-for-agents`. A revisão termina quando cada apontamento foi aplicado ou recusado com motivo.
 
+## Branches
+
+A `next` é a próxima versão; a `main` é o site publicado.
+
+Comece com `git fetch origin` e uma branch própria a partir de `origin/next`: a branch padrão do repositório é a `main`, que fica para trás, e a `next` pode estar aberta em outra worktree.
+
+Entregue direto na `next`, sem PR, para poupar o CI:
+
+1. Rode `git fetch origin` e integre `origin/next`.
+2. Rode `pnpm check:full` nesta máquina até passar. É a única checagem da `next`, e mudanças que passam separadas podem falhar juntas.
+3. Rode `git push origin HEAD:next`. Se for recusado, volte ao passo 1. Nunca faça force push, em nenhuma variante: apagaria o trabalho de outras sessões.
+
+A `main` só recebe a `next`, por PR e com o sim do mantenedor, porque o merge publica o site. Abra o PR só quando ele pedir a publicação: enquanto estiver aberto, cada push na `next` roda o CI.
+
 ## Agent skills
 
 ### Issue tracker

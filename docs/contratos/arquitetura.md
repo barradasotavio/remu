@@ -86,7 +86,7 @@ Cada fluxo passa por pesquisa, hipóteses, protótipo com dados fictícios, vere
 | Comando | Quando | O que roda | Meta |
 |---|---|---|---|
 | `pnpm check` | Antes do commit | Lint, tipos e testes, incluindo parâmetros e privacidade | 20 s |
-| `pnpm check:full` | No CI, em PRs e na `main`; o push na `main` só publica se ele passar | Tudo acima, fallow, build e poucas jornadas no Chrome com axe | 2 min |
+| `pnpm check:full` | Nesta máquina, antes do push na `next`. No CI, em PRs e em push na `main`, que só publica se o comando passar | Tudo acima, fallow, build e poucas jornadas no Chrome com axe | 2 min |
 
 - Os tempos são metas, não medições.
 - O gate só verifica, sem corrigir.
