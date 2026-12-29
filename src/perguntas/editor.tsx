@@ -81,7 +81,7 @@ export function Editor({ edicao, lugar }: { edicao: Edicao; lugar: 'pagina' | 'p
     <>
       {dentro || anterior !== undefined
         ? <button type="button" className="bt txt volta" onClick={recuar}><CaretLeftIcon className="icone" weight="bold" aria-hidden />Voltar</button>
-        : <span className="lado" />}
+        : <span />}
       {naFila && <span className="sec peq">Pergunta {posicao + 1} de {ordem.length}</span>}
       <button type="button" className="bt txt" onClick={sair}>{naFila ? 'Fechar' : 'Cancelar'}</button>
     </>
