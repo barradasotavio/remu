@@ -1,16 +1,17 @@
-import { escreverValor, lerValor } from '../comum/formato'
-import { lerData, type Data } from '../motor/datas'
+import { escreverMes, lerMesDigitado } from '../comum/digitada'
+import { dataCurta, escreverValor, lerValor } from '../comum/formato'
+import { primeiroDia, type Competencia, type Data } from '../motor/datas'
 import type { Pergunta, Pessoa, Respostas } from '../respostas/modelo'
 
 /** Uma pergunta ou uma etapa que só existe dentro de outra. */
-export type Passo = Pergunta | 'confirma' | 'desde' | 'pessoa'
+export type Passo = Pergunta | 'confirma' | 'desde' | 'pessoa' | 'efeitos'
 
 export interface RascunhoDePessoa extends Omit<Pessoa, 'parentesco' | 'nascimento'> {
   /** Posição na família, ou null para uma pessoa nova. */
   readonly indice: number | null
   readonly parentesco: Pessoa['parentesco'] | null
-  readonly mes: number | null
-  readonly ano: string
+  /** MM/AAAA. */
+  readonly nascimento: string
 }
 
 const CAMPOS_DE_VALOR = ['consignados', 'legisPrevFacultativa', 'associacoes', 'outrosDescontos', 'vantagensPessoais'] as const
@@ -19,29 +20,29 @@ export type CampoDeValor = (typeof CAMPOS_DE_VALOR)[number]
 /** Respostas em edição e o que ainda é só texto digitado. */
 export interface Rascunho {
   readonly r: Respostas
-  readonly exercicio: { readonly dia: string; readonly mes: number | null; readonly ano: string }
+  /** DD/MM/AAAA. */
+  readonly exercicio: string
   readonly padrao: number | null
-  readonly desde: { readonly mes: number | null; readonly ano: number | null }
+  /** MM/AAAA. */
+  readonly desde: string
   readonly outraFuncao: boolean
   readonly pessoa: RascunhoDePessoa | null
-  readonly plano: { readonly tem: boolean; readonly mes: number | null; readonly ano: string; readonly coparticipacao: string }
+  readonly plano: { readonly tem: boolean; readonly nascimento: string; readonly coparticipacao: string }
   readonly pensao: { readonly tipo: 'nao' | 'fixa' | 'percentual'; readonly valor: string; readonly percentual: string }
   readonly valores: Readonly<Record<CampoDeValor, string>>
 }
 
 export function criarRascunho(r: Respostas): Rascunho {
-  const e = r.exercicio === null ? null : lerData(r.exercicio)
   return {
     r,
-    exercicio: { dia: e ? String(e.dia) : '', mes: e?.mes ?? null, ano: e ? String(e.ano) : '' },
+    exercicio: r.exercicio === null ? '' : dataCurta(r.exercicio),
     padrao: null,
-    desde: { mes: null, ano: null },
+    desde: '',
     outraFuncao: false,
     pessoa: null,
     plano: {
       tem: r.proSaude !== null,
-      mes: r.proSaude?.nascimento.mes ?? null,
-      ano: r.proSaude ? String(r.proSaude.nascimento.ano) : '',
+      nascimento: r.proSaude ? escreverMes(r.proSaude.nascimento) : '',
       coparticipacao: escreverValor(r.proSaude?.coparticipacao ?? 0),
     },
     pensao: {
@@ -59,17 +60,15 @@ export function criarRascunho(r: Respostas): Rascunho {
   }
 }
 
-/** Ano com quatro dígitos e mês até hoje, ou null. */
-export function lerNascimento(mes: number | null, ano: string, hoje: Data): { ano: number; mes: number } | null {
-  if (mes === null || !/^\d{4}$/.test(ano.trim())) return null
-  const a = Number(ano)
-  const atual = lerData(hoje)
-  return a >= 1900 && (a < atual.ano || (a === atual.ano && mes <= atual.mes)) ? { ano: a, mes } : null
+/** Mês de 1900 até hoje, ou null. */
+export function lerNascimento(texto: string, hoje: Data): Competencia | null {
+  const c = lerMesDigitado(texto)
+  return c && c.ano >= 1900 && primeiroDia(c) <= hoje ? c : null
 }
 
 /** Leva para as respostas o que já dá para ler, para o líquido mudar durante a digitação. */
 export function comTextosLidos(d: Rascunho, hoje: Data): Rascunho {
-  const nascimento = lerNascimento(d.plano.mes, d.plano.ano, hoje)
+  const nascimento = lerNascimento(d.plano.nascimento, hoje)
   const valor = lerValor(d.pensao.valor) ?? 0
   const centesimos = lerValor(d.pensao.percentual) ?? 0
   const lidos = Object.fromEntries(CAMPOS_DE_VALOR.map((c) => [c, lerValor(d.valores[c]) ?? d.r[c]])) as Record<CampoDeValor, number>

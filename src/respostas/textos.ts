@@ -1,4 +1,4 @@
-import { mesEAno, percentual, reais, dataPorExtenso } from '../comum/formato'
+import { mesEAno, percentual, reais, dataCurta } from '../comum/formato'
 import { lerData, type Data } from '../motor/datas'
 import { familiaNoMes, idadeEm } from '../motor/familia'
 import { padraoEm, SEM_MUDANCAS } from '../motor/index'
@@ -34,7 +34,7 @@ export const PARENTESCOS: Readonly<Record<Pessoa['parentesco'], string>> = {
 const anos = (n: number) => (n < 1 ? 'menos de 1 ano' : n === 1 ? '1 ano' : `${n} anos`)
 export const pessoaComIdade = (p: Pessoa, hoje: Data): string => `${PARENTESCOS[p.parentesco]}, ${anos(idadeEm(p.nascimento, lerData(hoje)))}`
 export const mensalidadeDoPlano = (r: Respostas, hoje: Data): number => familiaNoMes(situacaoDe(r, hoje), lerData(hoje), SEM_MUDANCAS).proSaude
-export const nomeDaFuncao = (nivel: number): string => (nivel === 0 ? 'Nenhuma' : `FC-${nivel}`)
+const nomeDaFuncao = (nivel: number): string => (nivel === 0 ? 'Nenhuma' : `FC-${nivel}`)
 
 export const NOMES: Readonly<Record<Pergunta, string>> = {
   cargo: 'Cargo',
@@ -43,7 +43,7 @@ export const NOMES: Readonly<Record<Pergunta, string>> = {
   consultoria: 'Consultoria Legislativa',
   funcao: 'Função',
   titulos: 'Títulos',
-  regime: 'Previdência',
+  regime: 'Teto do INSS',
   legisprev: 'LegisPrev',
   familia: 'Família',
   'pro-saude': 'Pró-Saúde',
@@ -54,40 +54,45 @@ export const NOMES: Readonly<Record<Pergunta, string>> = {
   vantagens: 'Vantagens pessoais',
 }
 
+export const GRUPOS: readonly (readonly [string, readonly Pergunta[]])[] = [
+  ['Carreira', ['cargo', 'exercicio', 'padrao', 'consultoria', 'funcao', 'titulos', 'abono', 'vantagens']],
+  ['Previdência', ['regime', 'legisprev']],
+  ['Saúde e família', ['pro-saude', 'familia']],
+  ['Descontos', ['sindilegis', 'pensao', 'descontos']],
+]
+
 const consultoria = (r: Respostas): string => {
   if (r.consultoria === null) return 'Não'
   if (r.funcao.nivel > 0) return `Sim, com a FC-${r.funcao.nivel}`
   return { 'na-camara': 'Sim, sem função', 'cargo-em-comissao': 'Sim, em cargo em comissão', 'outro-orgao': 'Sim, em outro órgão' }[r.consultoria]
 }
 
-/** A resposta em palavras. Vale também para o valor suposto antes da resposta. */
+/** A resposta em palavras. */
 export function resposta(p: Pergunta, r: Respostas, hoje: Data): string {
   switch (p) {
     case 'cargo':
       return r.cargo === 'tecnico' ? 'Técnico Legislativo' : 'Analista Legislativo'
     case 'exercicio':
-      return r.exercicio === null ? 'Não informada' : dataPorExtenso(r.exercicio)
+      return r.exercicio === null ? 'Não informada' : dataCurta(r.exercicio)
     case 'padrao': {
       if (r.progressao === null) return 'Não informado'
       const { atual, proximo } = padraoEm(r.progressao, hoje)
-      if (atual === 10) return '10, o último da carreira'
-      return `${atual}, próximo ${proximo === null ? 'sem data' : `em ${mesEAno(lerData(proximo))}`}`
+      if (atual === 10) return '10, o último'
+      return proximo === null ? `${atual}, sem data` : `${atual}, até ${mesEAno(lerData(proximo))}`
     }
     case 'consultoria':
       return consultoria(r)
     case 'funcao':
       return nomeDaFuncao(r.funcao.nivel)
-    case 'titulos': {
-      const lista = titulosDe(r)
-      return TITULOS.filter((t) => lista.includes(t.titulo)).map((t) => t.nome).join(', ') || 'Nenhum'
-    }
+    case 'titulos':
+      return somaDosTitulos(r) === 0 ? 'Nenhum' : `Adicional de ${percentual(Math.min(LIMITE_DE_TITULOS, somaDosTitulos(r)))}`
     case 'regime':
-      return limitadoAoRgps(r) ? 'Limitada ao teto do INSS' : 'Sem o limite do teto do INSS'
+      return limitadoAoRgps(r) ? 'Limitada' : 'Sem limite'
     case 'legisprev':
       if (r.legisPrev.milesimos === 0) return 'Não participa'
       return percentual(r.legisPrev.milesimos) + (r.legisPrev.comFuncao && r.funcao.nivel > 0 ? ', com a função' : '')
     case 'familia':
-      return r.familia.map((x) => pessoaComIdade(x, hoje)).join('; ') || 'Ninguém'
+      return r.familia.length === 0 ? 'Ninguém' : r.familia.length === 1 ? '1 pessoa' : `${r.familia.length} pessoas`
     case 'pro-saude':
       if (r.proSaude === null) return 'Não participa'
       return `${reais(mensalidadeDoPlano(r, hoje))} por mês${r.proSaude.coparticipacao > 0 ? ', mais coparticipação' : ''}`

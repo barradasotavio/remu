@@ -83,9 +83,8 @@ describe('13º', () => {
     expect(valorDe(folha, 'imposto-de-renda')).toBe(11044)
   })
 
-  it('função do cenário vale o ano todo', () => {
+  it('função futura conta avos desde o início', () => {
     const s = tecnico({ funcao: { nivel: 2, inicio: '2027-07-10' } })
-    expect(calcularDecimoTerceiro(s, 2027, cenario({ funcao: 3 })).avosDaFuncao).toBe(12)
     expect(calcularDecimoTerceiro(s, 2027, SEM_MUDANCAS).avosDaFuncao).toBe(6)
   })
 

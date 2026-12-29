@@ -1,9 +1,14 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
+
+/** O IBGE responde 5% nos dois índices, diferente dos valores guardados no código. */
+const inflacaoFixa = (page: Page) =>
+  page.route('https://servicodados.ibge.gov.br/**', (r) => r.fulfill({ json: [{ resultados: [{ series: [{ serie: { 202611: '5.00' } }] }] }], headers: { 'access-control-allow-origin': '*' } }))
 
 /** Relógio fixo: os servidores fictícios têm datas relativas a este dia. */
 export async function abrir(page: Page, rota = ''): Promise<void> {
   await page.clock.setFixedTime(new Date('2026-12-28T12:00:00-03:00'))
+  await inflacaoFixa(page)
   await page.goto(`./${rota}`)
 }
 
@@ -12,14 +17,18 @@ export async function escolher(page: Page, menu: string, opcao: string): Promise
   await page.getByRole('option', { name: opcao, exact: true }).click()
 }
 
+/** Clica no rótulo, porque o botão de opção fica escondido. Assim o clique espera uma folha terminar de fechar. */
+export async function marcar(opcao: Locator): Promise<void> {
+  await opcao.locator('xpath=ancestor::label').click()
+  await expect(opcao).toBeChecked()
+}
+
 /** Analista fictício do contrato: padrão 5, líquido de R$ 29.987,37 em dezembro de 2026. */
 export async function primeiroResultado(page: Page): Promise<void> {
   await abrir(page)
   await page.getByText('Analista Legislativo').click()
   await page.getByRole('button', { name: 'Continuar' }).click()
-  await page.getByLabel('Dia').fill('20')
-  await escolher(page, 'Mês', 'junho')
-  await page.getByLabel('Ano').fill('2022')
+  await page.getByRole('textbox', { name: 'Dia, mês e ano' }).fill('20/06/2022')
   await page.getByRole('button', { name: 'Continuar' }).click()
   await page.getByRole('button', { name: 'Sim, padrão 5' }).click()
   await expect(page.locator('#liquido')).toHaveText('R$ 29.987,37')

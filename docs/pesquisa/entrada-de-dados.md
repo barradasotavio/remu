@@ -6,24 +6,32 @@ O porquê das [telas](../contratos/telas.md): decisões do mantenedor, evidênci
 
 - **Protótipos:** o [primeiro](https://claude.ai/artifact/TapkypBRUwFE5Qbk5sFDaX) definiu o fluxo; o [segundo](https://claude.ai/artifact/7f8G7mkZndHWrr1xur3p7z), o visual (acesso privado). Ajustes de aparência se fazem direto no app.
 - **Consultoria, família, saúde e descontos:** o mantenedor pediu essas perguntas depois de aprovar o visual. Família usa uma lista só porque ele não queria exigir que a pessoa conhecesse as regras de creche e dependentes.
-- **Índice e teto:** com o PL ligado ou no teto, o índice pode não mudar nada. Ele preferiu mostrar isso como é, sem desativar o controle.
+- **Aumento do teto:** ele trocou o reajuste genérico por ano pelo aumento do teto constitucional, em 29/12/2026. O controle continua ativo mesmo quando o aumento não muda o líquido: a frase do mês diz "Igual".
+- **Navegação:** ele pediu para voltar à pergunta anterior, menos folhas sobrepostas e nada surgindo ao ligar uma opção.
+- **Link completo:** ele quis que o link levasse o cenário inteiro, o que dispensou exportar arquivo.
+- **Nada gravado no navegador:** em 29/12/2026, ele preferiu que as respostas existissem só na aba, para que abrir um link não disputasse com dados salvos. Para não perder tudo ao recarregar, ele pediu que o endereço acompanhasse as respostas. O custo é elas ficarem no histórico do navegador.
+- **Pró-Saúde antes da família:** ele pediu a inversão para evitar perguntas redundantes.
+- **Menos texto e mais espaço:** ele achou o texto excessivo e os grupos apertados. Seguimos [layout](https://developer.apple.com/design/human-interface-guidelines/layout) e [texto](https://developer.apple.com/design/human-interface-guidelines/writing) do HIG.
+- **"E se…?" sem mestrado e função:** ele os tirou, porque já se mudam nas respostas.
+- **Teto do INSS e imposto de renda:** ele pediu cenários do que as pessoas costumam simular, com o teto da previdência como exemplo, e uma pesquisa sobre o imposto ([resultado](normativos-da-folha.md#o-que-pode-mudar-depois-de-2026)). As duas correções dependem da inflação. Ele preferiu a inflação oficial dos últimos 12 meses a um controle deslizante.
+- **Datas:** ele achou irritante preencher dia, mês e ano em controles separados. Agora é um campo com calendário, como o seletor compacto da [HIG](https://developer.apple.com/design/human-interface-guidelines/pickers). O calendário começa pelo ano porque nascimento e exercício podem estar décadas atrás.
+- **Diferença no gráfico:** ele achou dispensável uma linha só para ela e quis a frase do mês sempre visível. O valor exato foi para a frase, e o de cada ano ou mês, para a tabela. O gráfico dos anos o arredonda; o dos meses só o representa no tracejado, porque ele achou que o número parecia aumento sobre o mês anterior. Não depende do mouse, conforme o HIG para [gráficos](https://developer.apple.com/design/human-interface-guidelines/charting-data).
 - **13º e férias:** ele pediu que entrassem na primeira versão e deixou a forma a cargo da pesquisa. Aprovou calcular sem perguntar antes: o 13º tem calendário fixo, e o mês das férias define mais quando o dinheiro entra do que o valor.
-- **Primeira versão:** cobre hoje e o futuro. Mês trabalhado em parte, faltas, jornada incompleta e horas extras, que a planilha de origem calcula, ficam para depois.
+- **Primeira versão:** cobre hoje e o futuro. Mês trabalhado em parte, faltas, jornada incompleta e horas extras, que a planilha de origem calcula, ficam para a [issue 3](https://github.com/barradasotavio/remu/issues/3), porque valem para um só mês e não podem afetar a simulação do futuro. A [sessão noturna](normativos-da-folha.md#sessão-noturna) fica para a [issue 4](https://github.com/barradasotavio/remu/issues/4).
+- **Mês mostrado:** ele quer ver a mudança mais próxima, como a de fevereiro, e não só dezembro. Por isso o resultado é de um mês, com o gráfico em anos ou meses.
+- **Data do reajuste:** ele quer saber quanto recebe se a regra mudar no meio do mês. O mês da mudança sai proporcional e a tela explica a conta. Ele dispensou um campo para trocar a data suposta.
 - **Passado:** fica para depois. O interesse dele é ver quanto o salário cresceu, com a opção de descontar a inflação. Ele recusou pedir que a pessoa digite o líquido do contracheque para conferir: ninguém faria isso. Fontes disponíveis: [histórico da folha](historico-da-folha.md).
 
 ## Escolhas do agente
 
 Entraram nos protótipos sem comentário dele:
 
-- **Três campos na data:** chegar a um ano distante num calendário é lento.
 - **Painel no desktop:** o líquido muda à vista enquanto a pessoa responde.
-- **Apagar sem desfazer:** desfazer guardaria dados que a pessoa mandou apagar.
-- **Contorno tracejado:** distingue os anos sem norma sem depender da cor.
+- **Contorno tracejado:** distingue a diferença do "E se…?" sem depender da cor.
 
 ## Em aberto
 
 - **Função na base do PSSS:** o [contrato](../contratos/regras-da-folha.md#previdência) a trata como opção do servidor, e o app não pergunta. Só afeta quem não é limitado ao teto do RGPS.
-- **Consultoria no link compartilhável:** sem ela, quem recebe o link de um Consultor sem função vê um líquido sem o acréscimo.
 
 ## Evidências
 
@@ -35,7 +43,6 @@ Entraram nos protótipos sem comentário dele:
 | Deduzir o que for possível e adiar o que não é essencial | HIG: [entrada de dados](https://developer.apple.com/design/human-interface-guidelines/entering-data) e [onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding) |
 | Botões de opção para escolhas que se excluem | [HIG, toggles](https://developer.apple.com/design/human-interface-guidelines/toggles) |
 | Aceitar "não sei" quando for resposta válida | [GOV.UK, páginas de pergunta](https://design-system.service.gov.uk/patterns/question-pages/) |
-| Data em três campos, com mês em número ou nome | [GOV.UK, data](https://design-system.service.gov.uk/components/date-input/) |
 | "Alterar" em cada resposta | [GOV.UK, revisão](https://design-system.service.gov.uk/patterns/check-answers/) |
 | Exigir só o essencial e permitir ajustes depois do resultado | [NN/g, calculadoras](https://www.nngroup.com/articles/recommendations-calculator/) |
 | Fila única de dúvidas adiáveis | Experiência do mantenedor em outro projeto próprio |

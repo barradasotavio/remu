@@ -1,13 +1,16 @@
 import { Select } from '@base-ui/react/select'
+import { Slider } from '@base-ui/react/slider'
 import { Switch } from '@base-ui/react/switch'
 import { CaretUpDownIcon, CheckIcon } from '@phosphor-icons/react'
-import { useId, type ReactNode } from 'react'
+import { useId, type ReactElement, type ReactNode } from 'react'
 import { cn } from '../comum/classes'
 
 interface Opcao<V> {
   readonly valor: V
   readonly rotulo: string
   readonly detalhe?: string | undefined
+  /** Texto curto à direita, na mesma linha. */
+  readonly valorAoLado?: string
 }
 
 interface PropsEscolha<V> {
@@ -24,12 +27,13 @@ export function Opcoes<V>({ rotulo, opcoes, valor, mudar }: PropsEscolha<V>) {
     <fieldset className="grupo">
       <legend className="vh">{rotulo}</legend>
       {opcoes.map((o) => (
-        <label key={String(o.valor)} className="linha op">
+        <label key={o.rotulo} className="linha op">
           <input className="vh" type="radio" name={nome} checked={valor === o.valor} onChange={() => { mudar(o.valor) }} />
           <span className="rot">
             <span>{o.rotulo}</span>
             {o.detalhe !== undefined && <span className="sec peq">{o.detalhe}</span>}
           </span>
+          {o.valorAoLado !== undefined && <span className="sec num">{o.valorAoLado}</span>}
           <CheckIcon className="visto" weight="bold" aria-hidden />
         </label>
       ))}
@@ -48,18 +52,62 @@ export function SimNao({ rotulo, valor, mudar, sim, nao }: { rotulo: string; val
   )
 }
 
-export function Segmentado<V>({ rotulo, opcoes, valor, mudar }: PropsEscolha<V>) {
+/** Controle segmentado que troca o que a seção mostra. Com ícones, o rótulo fica só para o leitor de tela. */
+export function Segmentos<V>({ rotulo, opcoes, valor, mudar }: Omit<PropsEscolha<V>, 'opcoes'> & { opcoes: readonly { valor: V; rotulo: string; icone?: ReactElement }[] }) {
   const nome = useId()
   return (
-    <fieldset className="seg">
+    <fieldset className={cn('seg', opcoes.some((o) => o.icone !== undefined) && 'so-icones')}>
       <legend className="vh">{rotulo}</legend>
       {opcoes.map((o) => (
         <label key={String(o.valor)}>
           <input className="vh" type="radio" name={nome} checked={valor === o.valor} onChange={() => { mudar(o.valor) }} />
-          {o.rotulo}
+          {o.icone ? <>{o.icone}<span className="vh">{o.rotulo}</span></> : o.rotulo}
         </label>
       ))}
     </fieldset>
+  )
+}
+
+/** Escolha curta em uma linha: rótulo, opções e unidade. */
+export function Segmentado<V>({ rotulo, unidade, opcoes, valor, mudar, desativado = false }: PropsEscolha<V> & { unidade: string; desativado?: boolean }) {
+  const nome = useId()
+  return (
+    <fieldset className="ajuste" disabled={desativado}>
+      <legend className="vh">{`${rotulo}, em ${unidade}`}</legend>
+      <span className="peq" aria-hidden>{rotulo}</span>
+      <div className="seg">
+        {opcoes.map((o) => (
+          <label key={String(o.valor)}>
+            <input className="vh" type="radio" name={nome} checked={valor === o.valor} onChange={() => { mudar(o.valor) }} />
+            {o.rotulo}
+          </label>
+        ))}
+      </div>
+      <span className="peq" aria-hidden>{unidade}</span>
+    </fieldset>
+  )
+}
+
+export function Deslizante({ rotulo, valor, mudar, minimo, maximo, escrever, desativado = false }: {
+  rotulo: string
+  valor: number
+  mudar: (valor: number) => void
+  minimo: number
+  maximo: number
+  escrever: (valor: number) => string
+  desativado?: boolean
+}) {
+  return (
+    <Slider.Root className="ajuste deslizante" value={valor} min={minimo} max={maximo} disabled={desativado} onValueChange={mudar} thumbAlignment="edge">
+      <Slider.Label className="peq">{rotulo}</Slider.Label>
+      <Slider.Control className="controle">
+        <Slider.Track className="pista">
+          <Slider.Indicator className="cheio" />
+          <Slider.Thumb className="botao" getAriaValueText={(_, v) => escrever(v)} />
+        </Slider.Track>
+      </Slider.Control>
+      <Slider.Value className="num">{() => escrever(valor)}</Slider.Value>
+    </Slider.Root>
   )
 }
 
@@ -88,25 +136,25 @@ export function Chave({ titulo, detalhe, ligada, mudar, desativada = false }: { 
   )
 }
 
-/** Lista suspensa. `caixa` a desenha como campo de formulário. */
-export function Menu<V extends string | number>({ id, rotulo, opcoes, valor, mudar, caixa = false, vazio = 'Escolha' }: {
+/** Lista suspensa. */
+export function Menu<V extends string | number>({ id, rotulo, opcoes, valor, mudar, vazio = 'Escolha', desativado = false }: {
   id?: string
   rotulo: string
   opcoes: readonly Opcao<V>[]
   valor: V | null
   mudar: (valor: V) => void
-  caixa?: boolean
   vazio?: string
+  desativado?: boolean
 }) {
   const itens = opcoes.map((o) => ({ value: o.valor, label: o.rotulo }))
   return (
-    <Select.Root items={itens} value={valor} onValueChange={(v) => { if (v !== null) mudar(v) }}>
-      <Select.Trigger id={id} className={cn('menu', caixa && 'caixa')} aria-label={rotulo}>
+    <Select.Root items={itens} value={valor} disabled={desativado} onValueChange={(v) => { if (v !== null) mudar(v) }}>
+      <Select.Trigger id={id} className="menu" aria-label={rotulo}>
         <Select.Value placeholder={vazio} />
         <Select.Icon><CaretUpDownIcon weight="bold" aria-hidden /></Select.Icon>
       </Select.Trigger>
       <Select.Portal>
-        <Select.Positioner className="menu-camada" alignItemWithTrigger={false} sideOffset={4} align={caixa ? 'start' : 'end'}>
+        <Select.Positioner className="menu-camada" alignItemWithTrigger={false} sideOffset={4} align="end">
           <Select.Popup className="menu-lista">
             {itens.map((i) => (
               <Select.Item key={i.value} value={i.value}>
@@ -121,33 +169,29 @@ export function Menu<V extends string | number>({ id, rotulo, opcoes, valor, mud
   )
 }
 
-export function Campo({ rotulo, dica, valor, mudar, largura = '100%', exemplo = '0,00', inteiro = false, limite = 14, invalido = false }: {
+/** Rótulo à esquerda e campo à direita, dentro de um grupo. */
+export function LinhaDeCampo({ rotulo, dica, valor, mudar, unidade = 'R$', exemplo = '0,00', invalido = false, desativado = false }: {
   rotulo: string
   dica?: string | undefined
   valor: string
   mudar: (texto: string) => void
-  largura?: string
+  unidade?: 'R$' | '%'
   exemplo?: string
-  inteiro?: boolean
-  limite?: number
   invalido?: boolean
+  desativado?: boolean
 }) {
   const id = useId()
   return (
-    <div className="campo" style={{ width: largura }}>
-      <label htmlFor={id}>{rotulo}</label>
-      <input
-        id={id}
-        inputMode={inteiro ? 'numeric' : 'decimal'}
-        autoComplete="off"
-        maxLength={limite}
-        placeholder={exemplo}
-        aria-invalid={invalido}
-        aria-describedby={dica === undefined ? undefined : `${id}-d`}
-        value={valor}
-        onChange={(e) => { mudar(e.target.value) }}
-      />
-      {dica !== undefined && <span className="nota" id={`${id}-d`}>{dica}</span>}
+    <div className={cn('linha', invalido && 'erro', desativado && 'desativada')}>
+      <label className="rot" htmlFor={id}>
+        <span>{rotulo}<span className="vh">{unidade === '%' ? ', em %' : ', em reais'}</span></span>
+        {dica !== undefined && <span className="sec peq">{dica}</span>}
+      </label>
+      <span className="par">
+        {unidade === 'R$' && <span className="sec" aria-hidden>R$</span>}
+        <input id={id} className="entrada" inputMode="decimal" autoComplete="off" maxLength={14} placeholder={exemplo} aria-invalid={invalido} disabled={desativado} value={valor} onChange={(e) => { mudar(e.target.value) }} />
+        {unidade === '%' && <span className="sec" aria-hidden>%</span>}
+      </span>
     </div>
   )
 }

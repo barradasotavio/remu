@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { cortar } from '../src/motor/folha'
 import { calcularMes, padraoPeloExercicio, SEM_MUDANCAS, valorDe } from '../src/motor/index'
+import { impostoEm, tetoEm } from '../src/motor/vigencia'
 import { analista, cenario, pessoa, tecnico, valores } from './apoio'
 
 const DEZ = { ano: 2026, mes: 12 }
@@ -135,25 +136,36 @@ describe('cenários', () => {
     expect([funcao(2027, 2, tarde), funcao(2027, 3, tarde)]).toEqual([694401, 1073456])
   })
 
-  it('aplica o índice a vencimentos e funções, mas não ao teto', () => {
-    const c = cenario({ indiceAnual: [4, 100] })
-    expect(vencimento(2028, c)).toBe(1515129)
-    expect(funcao(2027, 1, c)).toBe(722177)
-    const topo = analista({ progressao: { padrao: 10, desde: null } })
-    expect(valorDe(calcularMes(topo, { ano: 2030, mes: 1 }, c), 'corte-do-teto')).toBe(484009)
+  it('com o PL, a função sobe 5% em janeiro de 2028, 2029 e 2030', () => {
+    const fc3 = tecnico({ funcao: { nivel: 3, inicio: null } })
+    const em = (ano: number, mes: number) => valorDe(calcularMes(fc3, { ano, mes }, PL), 'funcao')
+    expect([em(2027, 12), em(2028, 1), em(2029, 1), em(2030, 12)]).toEqual([1518864, 1594807, 1674547, 1758275])
   })
 
-  it('com o PL, o índice só corrige funções a partir de 2028', () => {
-    const c = cenario({ publicacaoDoPl: '2027-01-01', indiceAnual: [4, 100] })
-    expect(vencimento(2030, c)).toBe(vencimento(2030))
-    expect([funcao(2027, 1, c), funcao(2027, 12, c), funcao(2028, 1, c)]).toEqual([694401, 1073456, 1116394])
+  it('aumenta o teto em janeiro, só pelos anos escolhidos', () => {
+    const c = cenario({ aumentoDoTeto: { fracao: [5, 100], anos: 2 } })
+    expect(['2026-12-31', '2027-01-01', '2028-12-01', '2029-01-01', '2030-12-01'].map((d) => tetoEm(d, c))).toEqual([4636619, 4868450, 5111873, 5111873, 5111873])
+    const topo = analista({ progressao: { padrao: 10, desde: null }, titulos: [{ titulo: 'doutorado', inicio: null }, { titulo: 'especializacao1', inicio: null }] })
+    const corte = (x: typeof c) => valorDe(calcularMes(topo, JAN, x), 'corte-do-teto')
+    expect(corte(SEM_MUDANCAS) - corte(c)).toBe(Math.min(corte(SEM_MUDANCAS), 4868450 - 4636619))
+    expect(corte(SEM_MUDANCAS)).toBeGreaterThan(0)
   })
+})
 
-  it('mestrado e função nova valem a partir de 2027', () => {
-    const c = cenario({ mestrado: true, funcao: 4 })
-    const [antes, depois] = [DEZ, JAN].map((m) => calcularMes(analista(), m, c))
-    expect([antes && valorDe(antes, 'funcao'), depois && valorDe(depois, 'funcao')]).toEqual([0, 1099470])
-    expect(depois && valorDe(depois, 'especializacao')).toBe(439111)
+describe('correção pela inflação', () => {
+  const cinco = [5, 100] as const
+  it('o teto do RGPS e as faixas do PSSS sobem juntos a cada ano', () => {
+    const f = (ano: number, c = cenario({ correcaoDoRgps: cinco })) => calcularMes(tecnico(), { ano, mes: 12 }, c)
+    expect([valorDe(f(2026), 'psss'), valorDe(f(2027), 'psss'), valorDe(f(2028), 'psss')]).toEqual([98807, 103749, 108937])
+    // 8,5% de 423,78, a alta do teto de 8.475,55 para 8.899,33.
+    expect(valorDe(f(2027, SEM_MUDANCAS), 'legisprev') - valorDe(f(2027), 'legisprev')).toBe(3602)
+  })
+  it('o imposto mantém a faixa isenta e aumenta a parcela a deduzir', () => {
+    const imposto = (ano: number, c = SEM_MUDANCAS) => valorDe(calcularMes(analista(), { ano, mes: 12 }, c), 'imposto-de-renda')
+    const c = cenario({ correcaoDoImposto: cinco })
+    // 5% de 2.826,65, 3.751,05 e 4.664,68, vezes 7,5%, 7,5% e 5%.
+    expect([imposto(2026) - imposto(2026, c), imposto(2027) - imposto(2027, c)]).toEqual([0, 3633])
+    expect(impostoEm('2027-01-01', c).faixas.map((x) => x.ate)).toEqual([242880, 296798, 393860, 489791, null])
   })
 })
 

@@ -1,9 +1,10 @@
 import {
-  calcularAno, calcularDecimoTerceiro, calcularFerias, calcularMes, padraoEm, primeiroMesDeFerias, PUBLICACAO_SUPOSTA_DO_PL,
+  calcularAno, calcularDecimoTerceiro, calcularFerias, calcularMes, padraoEm, primeiroMesDeFerias, PUBLICACAO_SUPOSTA_DO_PL, SEM_MUDANCAS,
   type AdicionalDeFerias, type Cenario, type DecimoTerceiro, type Folha, type Situacao,
 } from '../motor/index'
-import { somarAnos, type Data } from '../motor/datas'
-import type { Ano, EscolhasDoCenario, Pergunta, Respostas } from './modelo'
+import { INDICES_GUARDADOS, type Indices } from '../comum/inflacao'
+import { criarData, somarAnos, type Competencia, type Data } from '../motor/datas'
+import { type Ano, type EscolhasDoCenario, type Pergunta, type Respostas } from './modelo'
 
 const INICIO_DO_LIMITE_DO_RGPS: Data = '2013-05-07'
 
@@ -29,7 +30,7 @@ export function seAplica(p: Pergunta, r: Respostas, hoje: Data): boolean {
 export const pendentes = (fila: readonly Pergunta[], r: Respostas, hoje: Data): Pergunta[] => fila.filter((p) => seAplica(p, r, hoje))
 
 /** Consultor em exercício na Câmara e fora de cargo em comissão. O motor só paga o acréscimo sem função. */
-export const podeTerAcrescimo = (r: Respostas): boolean => r.cargo === 'analista' && r.consultoria === 'na-camara'
+const podeTerAcrescimo = (r: Respostas): boolean => r.cargo === 'analista' && r.consultoria === 'na-camara'
 
 /** Respostas que deixaram de se aplicar ficam guardadas, mas fora da conta. */
 export function situacaoDe(r: Respostas, hoje: Data): Situacao {
@@ -58,14 +59,21 @@ export function situacaoDe(r: Respostas, hoje: Data): Situacao {
   }
 }
 
-export const cenarioDe = (c: EscolhasDoCenario): Cenario => ({
+const cenarioDe = (c: EscolhasDoCenario, { inpc, ipca }: Indices): Cenario => ({
   publicacaoDoPl: c.pl ? PUBLICACAO_SUPOSTA_DO_PL : null,
-  indiceAnual: c.indice === 0 ? null : [c.indice, 100],
-  mestrado: c.mestrado,
-  funcao: c.funcao,
+  aumentoDoTeto: c.teto.ligado ? { fracao: [c.teto.percentual, 100], anos: c.teto.anos } : null,
+  correcaoDoRgps: c.inflacao.inss ? [inpc.centesimos, 10_000] : null,
+  correcaoDoImposto: c.inflacao.imposto ? [ipca.centesimos, 10_000] : null,
 })
 
-export const temMudanca = (c: EscolhasDoCenario): boolean => c.pl || c.indice > 0 || c.mestrado || c.funcao !== null
+const ligadas = (c: EscolhasDoCenario): boolean[] => [c.pl, c.teto.ligado, c.inflacao.inss, c.inflacao.imposto]
+export const temMudanca = (c: EscolhasDoCenario): boolean => ligadas(c).some(Boolean)
+
+/** Se alguma opção passou de desligada a ligada. */
+export const ligouAlgo = (antes: EscolhasDoCenario, depois: EscolhasDoCenario): boolean => ligadas(depois).some((x, i) => x && !ligadas(antes)[i])
+
+/** Primeiro mês em que tudo o que foi ligado já vale por inteiro: com o reajuste, fevereiro, quando as funções mudam. */
+export const primeiroMesComMudanca = (c: EscolhasDoCenario): { readonly ano: Ano; readonly mes: number } => ({ ano: 2027, mes: c.pl ? 2 : 1 })
 
 /** Tudo o que a tela mostra a partir das mesmas respostas e premissas. */
 export interface Simulacao {
@@ -73,16 +81,18 @@ export interface Simulacao {
   readonly cenario: Cenario
   readonly respostas: Respostas
 }
-export const simular = (respostas: Respostas, escolhas: EscolhasDoCenario, hoje: Data): Simulacao => ({
+export const simular = (respostas: Respostas, escolhas: EscolhasDoCenario, hoje: Data, indices: Indices = INDICES_GUARDADOS): Simulacao => ({
   respostas,
   situacao: situacaoDe(respostas, hoje),
-  cenario: cenarioDe(escolhas),
+  cenario: cenarioDe(escolhas, indices),
 })
 
-/** Folha de dezembro, a referência de cada ano. */
-export const folhaDoAno = ({ situacao, cenario }: Simulacao, ano: number): Folha => calcularMes(situacao, { ano, mes: 12 }, cenario)
-/** Padrão na maior parte de dezembro, o mês do líquido mostrado. */
-export const padraoNoAno = ({ situacao }: Simulacao, ano: number): number => padraoEm(situacao.progressao, `${ano}-12-16`).atual
+/** A mesma pessoa, com as regras de hoje. */
+export const semMudancas = (s: Simulacao): Simulacao => ({ ...s, cenario: SEM_MUDANCAS })
+
+export const folhaDoMes = ({ situacao, cenario }: Simulacao, c: Competencia): Folha => calcularMes(situacao, c, cenario)
+/** Padrão na maior parte do mês. */
+export const padraoNoMes = ({ situacao }: Simulacao, { ano, mes }: Competencia): number => padraoEm(situacao.progressao, criarData(ano, mes, 16)).atual
 
 export const decimoDoAno = ({ situacao, cenario, respostas }: Simulacao, ano: Ano): DecimoTerceiro =>
   calcularDecimoTerceiro(situacao, ano, cenario, ano === 2026 ? respostas.mesesNaFuncaoEm2026 : null)

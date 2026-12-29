@@ -54,16 +54,19 @@ export interface Situacao {
   readonly outrosDescontos: Centavos
 }
 
-/** Premissas do "E se…?". Mestrado e função valem a partir de 1º de janeiro de 2027. */
+/** Premissas do "E se…?". */
 export interface Cenario {
   /** Data de publicação da lei do PL 6.339/2026, ou null enquanto não há sanção. */
   readonly publicacaoDoPl: Data | null
-  readonly indiceAnual: Fracao | null
-  readonly mestrado: boolean
-  readonly funcao: NivelFuncao | null
+  /** Aumento do teto constitucional em janeiro de cada um dos primeiros `anos`, de 2027 em diante. */
+  readonly aumentoDoTeto: { readonly fracao: Fracao; readonly anos: number } | null
+  /** Correção anual do teto do RGPS e das faixas do PSSS, de janeiro de 2027 em diante. */
+  readonly correcaoDoRgps: Fracao | null
+  /** Correção anual das faixas do imposto pelo PL 2924/2026, de janeiro de 2027 em diante. */
+  readonly correcaoDoImposto: Fracao | null
 }
 
-export const SEM_MUDANCAS: Cenario = { publicacaoDoPl: null, indiceAnual: null, mestrado: false, funcao: null }
+export const SEM_MUDANCAS: Cenario = { publicacaoDoPl: null, aumentoDoTeto: null, correcaoDoRgps: null, correcaoDoImposto: null }
 
 export type Codigo =
   | 'vencimento'

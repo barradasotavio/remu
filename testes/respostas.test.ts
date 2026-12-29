@@ -1,12 +1,12 @@
+import { mascarar } from '../src/comum/digitada'
 import { describe, expect, it } from 'vitest'
-import { escreverArquivo, lerArquivo } from '../src/compartilhar/arquivo'
-import { aplicarLink, escreverLink, lerLink } from '../src/compartilhar/link'
+import { escreverLink, lerLink } from '../src/compartilhar/link'
 import { escreverValor, lerValor } from '../src/comum/formato'
 import { lerDesde, lerExercicio } from '../src/perguntas/definicoes'
 import { comTextosLidos, criarRascunho, lerNascimento } from '../src/perguntas/rascunho'
 import { CENARIO_VAZIO, FILA, RESPOSTAS_VAZIAS, type Dados, type Respostas } from '../src/respostas/modelo'
-import { fraseDoAno } from '../src/resultado/frases'
-import { folhaDoAno, mesDasFeriasEm, padraoNoAno, pendentes, simular } from '../src/respostas/situacao'
+import { fraseDoMes } from '../src/resultado/frases'
+import { folhaDoMes, mesDasFeriasEm, padraoNoMes, pendentes, primeiroMesComMudanca, simular } from '../src/respostas/situacao'
 
 const HOJE = '2026-12-28'
 const respostas = (r: Partial<Respostas> = {}): Respostas => ({
@@ -16,8 +16,8 @@ const respostas = (r: Partial<Respostas> = {}): Respostas => ({
   progressao: { padrao: 1, desde: '2022-06-20' },
   ...r,
 })
-const dados = (d: Partial<Dados> = {}): Dados => ({ respostas: respostas(), fila: [...FILA], cenario: CENARIO_VAZIO, ano: 2026, ...d })
-const liquido = (r: Respostas, ano = 2026) => folhaDoAno(simular(r, CENARIO_VAZIO, HOJE), ano).liquido
+const dados = (d: Partial<Dados> = {}): Dados => ({ respostas: respostas(), fila: [...FILA], cenario: CENARIO_VAZIO, ano: 2026, mes: 12, ...d })
+const liquido = (r: Respostas, ano = 2026) => folhaDoMes(simular(r, CENARIO_VAZIO, HOJE), { ano, mes: 12 }).liquido
 
 describe('valores digitados', () => {
   it.each([['', 0], ['1.250,00', 125000], ['1250', 125000], ['R$ 12,5', 1250], ['1.25', null], ['12,345', null], ['-5', null], ['abc', null]])('%s', (texto, valor) => {
@@ -29,11 +29,23 @@ describe('valores digitados', () => {
 })
 
 describe('datas digitadas', () => {
-  const exercicio = (dia: string, mes: number, ano: string) => lerExercicio({ dia, mes, ano }, HOJE)
+  const digitar = (teclas: string, precisao: 'dia' | 'mes') => Array.from(teclas).reduce((t, x) => mascarar(t, t + x, precisao, true), '')
+  it('põe as barras sozinha e aceita as que a pessoa digita', () => {
+    expect([digitar('27052019', 'dia'), digitar('27/5/2019', 'dia'), digitar('5/2/2019', 'dia'), digitar('72019', 'mes'), digitar('1/2020', 'mes'), digitar('112020', 'mes')]).toEqual(['27/05/2019', '27/05/2019', '05/02/2019', '07/2019', '01/2020', '11/2020'])
+    expect([mascarar('', '27.5.2019', 'dia', true), mascarar('', '2019-05-27', 'dia', true), mascarar('', '2019-05-27', 'mes', true)]).toEqual(['27/05/2019', '27/05/2019', '05/2019'])
+  })
+  it('colar sobre uma data troca tudo, e uma data completa serve ao campo de mês', () => {
+    expect(['27.05.2019', '27-05-2019', '27052019'].map((t) => mascarar('20/06/2022', t, 'dia', true))).toEqual(['27/05/2019', '27/05/2019', '27/05/2019'])
+    expect(mascarar('', '10/7/1985', 'mes', true)).toBe('07/1985')
+  })
+  it('deixa apagar e corrigir no meio', () => {
+    expect(mascarar('20/06/2022', '120/06/2022', 'dia', false)).toBe('20/06/2022')
+    expect([mascarar('27/', '27', 'dia', true), mascarar('27/05/2019', '27/0/2019', 'dia', false), mascarar('27/0/2019', '27/06/2019', 'dia', false)]).toEqual(['27', '27/0/2019', '27/06/2019'])
+  })
   it('recusa dia inexistente e data futura', () => {
-    expect(exercicio('29', 2, '2024')).toBe('2024-02-29')
-    expect(exercicio('29', 2, '2023')).toMatchObject({ campo: 'dia' })
-    expect(exercicio('29', 12, '2026')).toHaveProperty('texto')
+    expect(lerExercicio('29/02/2024', HOJE)).toBe('2024-02-29')
+    expect(lerExercicio('29/02/2023', HOJE)).toEqual({ texto: 'Fevereiro de 2023 tem 28 dias. Confira o dia.' })
+    expect(lerExercicio('29/12/2026', HOJE)).toHaveProperty('texto')
   })
   it('a data do padrão vale até um ano atrás', () => {
     expect(lerDesde(5, 3, 2026, HOJE)).toBe('2026-03-01')
@@ -43,8 +55,8 @@ describe('datas digitadas', () => {
     expect(lerDesde(5, 1, 2027, HOJE)).toHaveProperty('texto')
   })
   it('nascimento não pode ser futuro', () => {
-    expect(lerNascimento(12, '2026', HOJE)).toEqual({ ano: 2026, mes: 12 })
-    expect([lerNascimento(1, '2027', HOJE), lerNascimento(1, '85', HOJE), lerNascimento(null, '1985', HOJE)]).toEqual([null, null, null])
+    expect(lerNascimento('12/2026', HOJE)).toEqual({ ano: 2026, mes: 12 })
+    expect(['01/2027', '01/85', '13/1985', '1985'].map((t) => lerNascimento(t, HOJE))).toEqual([null, null, null, null])
   })
 })
 
@@ -69,20 +81,26 @@ describe('respostas', () => {
     expect([2026, 2027, 2028].map((a) => mesDasFeriasEm(s, a))).toEqual([null, null, 3])
   })
 
-  it('o padrão mostrado é o que o líquido de dezembro paga', () => {
-    const noAno = (desde: string) => padraoNoAno(simular(respostas({ progressao: { padrao: 5, desde } }), CENARIO_VAZIO, HOJE), 2026)
+  it('o padrão mostrado é o da maior parte do mês', () => {
+    const noAno = (desde: string) => padraoNoMes(simular(respostas({ progressao: { padrao: 5, desde } }), CENARIO_VAZIO, HOJE), { ano: 2026, mes: 12 })
     expect([noAno('2025-12-31'), noAno('2025-12-05')]).toEqual([5, 6])
   })
 
-  it('a frase do ano diz em que o líquido se apoia', () => {
-    const frase = (ano: number, pl: boolean, indice: 0 | 4) => fraseDoAno(ano, { ...CENARIO_VAZIO, pl, indice })
-    expect([frase(2026, true, 4), frase(2027, false, 0), frase(2027, true, 0), frase(2027, false, 4), frase(2027, true, 4)]).toEqual([
-      '',
-      'Com as regras de 2026',
-      'Se o reajuste for sancionado',
-      'Com reajuste de 4% ao ano',
-      'Se o reajuste for sancionado, com 4% ao ano no restante',
+  it('a frase do mês diz em que o líquido se apoia e quanto muda', () => {
+    const teto = { ligado: true, percentual: 5, anos: 4 }
+    const frase = (ano: number, c: Partial<typeof CENARIO_VAZIO>, diferenca = 0) => fraseDoMes(ano, { ...CENARIO_VAZIO, ...c }, diferenca)
+    expect([frase(2026, { pl: true }), frase(2027, {}), frase(2027, { pl: true }, 345401), frase(2027, { teto }, -14287), frase(2027, { teto }), frase(2027, { pl: true, teto }, 100)]).toEqual([
+      'Com as regras de hoje',
+      'Com as regras de hoje',
+      '+R$ 3.454,01 com o reajuste',
+      '−R$ 142,87 com o teto constitucional maior',
+      'Igual com o teto constitucional maior',
+      '+R$ 1,00 com 2 mudanças',
     ])
+  })
+
+  it('o reajuste leva ao mês em que a função também muda', () => {
+    expect([primeiroMesComMudanca(CENARIO_VAZIO), primeiroMesComMudanca({ ...CENARIO_VAZIO, pl: true })]).toEqual([{ ano: 2027, mes: 1 }, { ano: 2027, mes: 2 }])
   })
 
   it('o rascunho lê o que já dá para ler', () => {
@@ -106,43 +124,44 @@ describe('link', () => {
       consignados: 67890,
       limitadoAoRgps: true,
     }),
-    cenario: { pl: true, indice: 4, mestrado: false, funcao: 3 },
+    cenario: { pl: true, teto: { ligado: true, percentual: 7, anos: 2 }, inflacao: { inss: true, imposto: false } },
     ano: 2028,
+    mes: 2,
   })
-  const texto = escreverLink(completo, HOJE)
+  const ler = (texto: string) => lerLink(new URLSearchParams(texto))
+  const texto = escreverLink(completo)
+  const codificar = (x: unknown) => `v=2&d=${btoa(JSON.stringify(x)).replace(/=+$/, '')}`
 
-  it('leva só os campos decididos', () => {
-    expect(texto).toBe('v=1&ano=2028&cargo=analista&padrao=7&fc=2&ae=390&legisprev=85&legisprevfc=1&pl=1&indice=4&mestrado=0&novafc=3')
-  })
-
-  it('reproduz o líquido do ano, sem família e descontos', () => {
-    const link = lerLink(new URLSearchParams(texto))
-    if (!link) throw new Error('link recusado')
-    const { respostas: r, cenario } = aplicarLink(link)
-    const simples = { ...completo.respostas, familia: [], pensao: null, proSaude: null, consignados: 0 }
-    expect(folhaDoAno(simular(r, cenario, HOJE), 2028).liquido).toBe(folhaDoAno(simular(simples, completo.cenario, HOJE), 2028).liquido)
+  it('leva tudo o que a pessoa respondeu e escolheu', () => {
+    expect(ler(texto)).toEqual(completo)
+    expect(ler(escreverLink(dados({ fila: ['pensao', 'funcao'] })))).toEqual(dados({ fila: ['pensao', 'funcao'] }))
   })
 
-  it('funciona com o mestrado já reconhecido e a premissa ligada', () => {
-    const d = dados({ respostas: respostas({ titulos: [{ titulo: 'mestrado', inicio: null }] }), cenario: { ...CENARIO_VAZIO, mestrado: true } })
-    expect(lerLink(new URLSearchParams(escreverLink(d, HOJE)))).toMatchObject({ ae: 230, mestrado: false })
+  it('continua lendo um link já enviado', () => {
+    // Se falhar, um valor inicial ou a ordem da fila mudou: o link precisa de nova versão.
+    const enviado = codificar({ r: { cargo: 'tecnico', progressao: { padrao: 8, desde: null } }, f: [1, 11], c: { pl: true }, a: 2028 })
+    expect(ler(enviado)).toEqual({
+      respostas: {
+        cargo: 'tecnico', exercicio: null, progressao: { padrao: 8, desde: null }, consultoria: null, funcao: { nivel: 0, inicio: null }, titulos: [],
+        limitadoAoRgps: null, legisPrev: { milesimos: 0, comFuncao: true }, familia: [], uf: 'DF', proSaude: null, sindilegis: false, pensao: null,
+        consignados: 0, associacoes: 0, outrosDescontos: 0, legisPrevFacultativa: 0, abono: false, vantagensPessoais: 0, mesDasFerias: null, mesesNaFuncaoEm2026: null,
+      },
+      fila: ['funcao', 'vantagens'],
+      cenario: { pl: true, teto: { ligado: false, percentual: 5, anos: 4 }, inflacao: { inss: false, imposto: false } },
+      ano: 2028,
+      mes: 12,
+    })
   })
 
-  it('não leva o LegisPrev que deixou de se aplicar', () => {
-    const d = dados({ respostas: respostas({ limitadoAoRgps: false, legisPrev: { milesimos: 85, comFuncao: true } }) })
-    expect(lerLink(new URLSearchParams(escreverLink(d, HOJE)))).toMatchObject({ legisprev: 0, legisprevfc: false })
+  const base = { r: { cargo: 'tecnico', progressao: { padrao: 8, desde: null } }, f: [], c: {}, a: 2026 }
+  it('aceita o caso de base dos inválidos', () => {
+    expect(ler(codificar(base))).not.toBeNull()
   })
-
-  it.each(['', 'v=2', texto.replace('padrao=7', 'padrao=11'), texto.replace('ae=390', 'ae=151'), `${texto}&nome=x`, texto.replace('cargo=analista', 'cargo=x')])('recusa "%s"', (t) => {
-    expect(lerLink(new URLSearchParams(t))).toBeNull()
-  })
-})
-
-describe('arquivo', () => {
-  it('importa o que exportou', () => {
-    expect(lerArquivo(escreverArquivo(dados({ ano: 2029 })))).toEqual(dados({ ano: 2029 }))
-  })
-  it.each(['', '{}', '[]', escreverArquivo(dados()).replace('"DF"', '"XX"'), escreverArquivo(dados({ respostas: respostas({ progressao: { padrao: 12, desde: null } }) })), escreverArquivo(dados({ respostas: RESPOSTAS_VAZIAS }))])('recusa arquivo inválido', (t) => {
-    expect(lerArquivo(t)).toBeNull()
+  it.each([
+    '', 'v=1&ano=2026', 'v=2&d=%', texto.slice(0, -9), `${texto}&nome=x`,
+    codificar({ ...base, r: {} }), codificar({ ...base, r: { ...base.r, nome: 'x' } }), codificar({ ...base, r: { ...base.r, uf: 'XX' } }),
+    codificar({ ...base, r: { ...base.r, progressao: { padrao: 12, desde: null } } }), codificar({ ...base, f: [99] }), codificar({ ...base, a: 2050 }), codificar({ ...base, m: 6 }), codificar({ ...base, a: 2027, m: 13 }),
+  ])('recusa "%s"', (t) => {
+    expect(ler(t)).toBeNull()
   })
 })

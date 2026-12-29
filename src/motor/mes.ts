@@ -6,7 +6,7 @@ import { cortar, credito, desconto, fechar } from './folha'
 import { fatoresEm, remuneracaoDoCargo, remuneracaoDoMes } from './remuneracao'
 import type { Cenario, Folha, Situacao } from './tipos'
 import { legisPrev, psss, tributar, type Tributacao } from './tributos'
-import { exigirCobertura, valorEm } from './vigencia'
+import { exigirCobertura, impostoEm, previdenciaEm, tetoEm, valorEm } from './vigencia'
 
 /** Folha normal de um mês. O 13º tem folha própria. Vazia antes do exercício; o mês de entrada sai cheio. */
 export function calcularMes(
@@ -18,9 +18,9 @@ export function calcularMes(
   exigirCobertura(c)
   if (s.exercicio !== null && s.exercicio > ultimoDia(c)) return fechar([])
   const dia = primeiroDia(c)
-  const teto = valorEm(parametros.teto, dia, cenario)
-  const previdencia = valorEm(parametros.previdencia, dia, cenario)
-  const tabela = valorEm(parametros.impostoDeRenda, dia, cenario)
+  const teto = tetoEm(dia, cenario)
+  const previdencia = previdenciaEm(dia, cenario)
+  const tabela = impostoEm(dia, cenario)
   const familia = familiaNoMes(s, c, cenario)
 
   const r = remuneracaoDoMes(s, c, cenario)
