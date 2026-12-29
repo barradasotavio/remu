@@ -1,0 +1,18 @@
+[
+  {
+    "inicio": "2016-12-19",
+    "status": "vigente",
+    "fonte": {
+      "tipo": "norma",
+      "texto": "Ato da Mesa 91/2006, art. 3º",
+      "url": "https://www2.camara.leg.br/legin/int/atomes/2006/atodamesa-91-29-novembro-2006-547872-normaatualizada-cd-mesa.pdf"
+    },
+    "valor": {
+      "mesDoAdiantamento": 1,
+      "adiantamento": [
+        40,
+        100
+      ]
+    }
+  }
+]

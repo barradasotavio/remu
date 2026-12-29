@@ -1,0 +1,25 @@
+[
+  {
+    "inicio": "2026-02-18",
+    "status": "vigente",
+    "fonte": {
+      "tipo": "norma",
+      "texto": "Lei 11.335/2006, art. 5º, e Lei 15.349/2026. Dedução: GDAE de 40% até sair o ato da Mesa e fator 0,125 para todo Consultor sem função",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15349.htm"
+    },
+    "valor": {
+      "gdae": [
+        40,
+        100
+      ],
+      "gal": [
+        74,
+        100
+      ],
+      "acrescimoConsultor": [
+        125,
+        1000
+      ]
+    }
+  }
+]

@@ -1,0 +1,130 @@
+[
+  {
+    "inicio": "2025-11-01",
+    "status": "vigente",
+    "fonte": {
+      "tipo": "norma",
+      "texto": "Anexo da Resolução 2/2025 do Pró-Saúde",
+      "url": "https://www2.camara.leg.br/legin/int/resolu/2025/resolucao-2-29-outubro-2025-798248-anexo-cd-pros.pdf"
+    },
+    "dimensao": "titular",
+    "valor": [
+      {
+        "ate": 18,
+        "valor": 33200
+      },
+      {
+        "ate": 23,
+        "valor": 36520
+      },
+      {
+        "ate": 28,
+        "valor": 39840
+      },
+      {
+        "ate": 33,
+        "valor": 43160
+      },
+      {
+        "ate": 38,
+        "valor": 49800
+      },
+      {
+        "ate": 43,
+        "valor": 56440
+      },
+      {
+        "ate": 48,
+        "valor": 63080
+      },
+      {
+        "ate": 53,
+        "valor": 69720
+      },
+      {
+        "ate": 58,
+        "valor": 76360
+      },
+      {
+        "ate": null,
+        "valor": 83000
+      }
+    ]
+  },
+  {
+    "inicio": "2025-11-01",
+    "status": "vigente",
+    "fonte": {
+      "tipo": "norma",
+      "texto": "Anexo da Resolução 2/2025 do Pró-Saúde",
+      "url": "https://www2.camara.leg.br/legin/int/resolu/2025/resolucao-2-29-outubro-2025-798248-anexo-cd-pros.pdf"
+    },
+    "dimensao": "pais-nao-dependentes",
+    "valor": [
+      {
+        "ate": 18,
+        "valor": 270570
+      },
+      {
+        "ate": 23,
+        "valor": 297627
+      },
+      {
+        "ate": 28,
+        "valor": 324684
+      },
+      {
+        "ate": 33,
+        "valor": 351740
+      },
+      {
+        "ate": 38,
+        "valor": 405854
+      },
+      {
+        "ate": 43,
+        "valor": 459968
+      },
+      {
+        "ate": 48,
+        "valor": 514082
+      },
+      {
+        "ate": 53,
+        "valor": 568196
+      },
+      {
+        "ate": 58,
+        "valor": 622310
+      },
+      {
+        "ate": null,
+        "valor": 676424
+      }
+    ]
+  },
+  {
+    "inicio": "2026-05-01",
+    "status": "vigente",
+    "fonte": {
+      "tipo": "norma",
+      "texto": "Notícia do Pró-Saúde sobre filhos não estudantes",
+      "url": "https://prosaude.camara.leg.br/noticias/reajuste-das-mensalidades-dos-filhos-nao-estudantes-e-do-grupo-de-ex-parlamentares-2/"
+    },
+    "dimensao": "filho-nao-estudante",
+    "valor": [
+      {
+        "ate": 23,
+        "valor": 84978
+      },
+      {
+        "ate": 28,
+        "valor": 89827
+      },
+      {
+        "ate": 32,
+        "valor": 94123
+      }
+    ]
+  }
+]

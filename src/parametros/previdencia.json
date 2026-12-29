@@ -1,0 +1,48 @@
+[
+  {
+    "inicio": "2026-01-01",
+    "status": "vigente",
+    "fonte": {
+      "tipo": "norma",
+      "texto": "Portaria Interministerial MPS/MF 13/2026",
+      "url": "https://www.legisweb.com.br/legislacao/?id=489284"
+    },
+    "valor": {
+      "tetoRgps": 847555,
+      "faixas": [
+        {
+          "ate": 162100,
+          "milesimos": 75
+        },
+        {
+          "ate": 290284,
+          "milesimos": 90
+        },
+        {
+          "ate": 435427,
+          "milesimos": 120
+        },
+        {
+          "ate": 847555,
+          "milesimos": 140
+        },
+        {
+          "ate": 1451430,
+          "milesimos": 145
+        },
+        {
+          "ate": 2902857,
+          "milesimos": 165
+        },
+        {
+          "ate": 5660573,
+          "milesimos": 190
+        },
+        {
+          "ate": null,
+          "milesimos": 220
+        }
+      ]
+    }
+  }
+]

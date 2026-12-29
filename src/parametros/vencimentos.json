@@ -1,0 +1,110 @@
+[
+  {
+    "inicio": "2026-02-18",
+    "status": "vigente",
+    "fonte": {
+      "tipo": "norma",
+      "texto": "Lei 15.349/2026",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15349.htm"
+    },
+    "valor": {
+      "tabela": {
+        "analista": [
+          1400822,
+          1449851,
+          1500596,
+          1553116,
+          1607475,
+          1663737,
+          1721968,
+          1782237,
+          1844615,
+          1909177
+        ],
+        "tecnico": [
+          882518,
+          927904,
+          975387,
+          1040588,
+          1109158,
+          1181253,
+          1257037,
+          1336678,
+          1438800,
+          1546433
+        ]
+      }
+    }
+  },
+  {
+    "inicio": {
+      "evento": "pl-6339-2026"
+    },
+    "status": "pendente de sanção",
+    "fonte": {
+      "tipo": "norma",
+      "texto": "PL 6.339/2026",
+      "url": "https://www25.senado.leg.br/web/atividade/materias/-/materia/177088"
+    },
+    "valor": {
+      "reajuste": [
+        105,
+        100
+      ]
+    }
+  },
+  {
+    "inicio": {
+      "evento": "pl-6339-2026",
+      "data": "2028-01-01"
+    },
+    "status": "pendente de sanção",
+    "fonte": {
+      "tipo": "norma",
+      "texto": "PL 6.339/2026",
+      "url": "https://www25.senado.leg.br/web/atividade/materias/-/materia/177088"
+    },
+    "valor": {
+      "reajuste": [
+        105,
+        100
+      ]
+    }
+  },
+  {
+    "inicio": {
+      "evento": "pl-6339-2026",
+      "data": "2029-01-01"
+    },
+    "status": "pendente de sanção",
+    "fonte": {
+      "tipo": "norma",
+      "texto": "PL 6.339/2026",
+      "url": "https://www25.senado.leg.br/web/atividade/materias/-/materia/177088"
+    },
+    "valor": {
+      "reajuste": [
+        105,
+        100
+      ]
+    }
+  },
+  {
+    "inicio": {
+      "evento": "pl-6339-2026",
+      "data": "2030-01-01"
+    },
+    "status": "pendente de sanção",
+    "fonte": {
+      "tipo": "norma",
+      "texto": "PL 6.339/2026",
+      "url": "https://www25.senado.leg.br/web/atividade/materias/-/materia/177088"
+    },
+    "valor": {
+      "reajuste": [
+        105,
+        100
+      ]
+    }
+  }
+]

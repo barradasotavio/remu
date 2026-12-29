@@ -1,0 +1,40 @@
+[
+  {
+    "inicio": "2026-03-01",
+    "status": "vigente",
+    "fonte": {
+      "tipo": "norma",
+      "texto": "Portaria 21/2013, anexo da Portaria 37/2026",
+      "url": "https://www2.camara.leg.br/legin/int/portar/2013/portaria-21-18-fevereiro-2013-775406-normaatualizada-cd-dg.pdf"
+    },
+    "valor": {
+      "DF": 136492,
+      "MG": 128450,
+      "RJ": 128450,
+      "SP": 128450,
+      "PR": 117522,
+      "RS": 117522,
+      "SC": 117522,
+      "BA": 106594,
+      "CE": 106594,
+      "ES": 106594,
+      "GO": 106594,
+      "MS": 106594,
+      "MT": 106594,
+      "AC": 95667,
+      "AL": 95667,
+      "AM": 95667,
+      "AP": 95667,
+      "MA": 95667,
+      "PA": 95667,
+      "PB": 95667,
+      "PE": 95667,
+      "PI": 95667,
+      "RN": 95667,
+      "RO": 95667,
+      "RR": 95667,
+      "SE": 95667,
+      "TO": 95667
+    }
+  }
+]
