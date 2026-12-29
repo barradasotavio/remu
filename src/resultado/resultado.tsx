@@ -1,4 +1,4 @@
-import { ExportIcon, InfoIcon } from '@phosphor-icons/react'
+import { ExportIcon } from '@phosphor-icons/react'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Navigate, NavigationType, useBlocker, useLocation, useNavigate, useParams } from 'react-router'
 import { FolhaDoLink } from '../compartilhar/folhas'
@@ -8,8 +8,12 @@ import { useHoje } from '../comum/hoje'
 import { useInflacao } from '../comum/inflacao'
 import { useRolagem, useTela } from '../comum/tela'
 import { Barra } from '../pecas/barra'
+import { Botao } from '../pecas/botoes'
 import { EscolhaDeMes } from '../pecas/data'
+import { Convite, Destaque } from '../pecas/destaque'
 import { Confirmar, Folha } from '../pecas/folhas'
+import { PaginaDoResultado } from '../pecas/pagina'
+import { Destacado } from '../pecas/textos'
 import { DEFINICOES } from '../perguntas/definicoes'
 import { ehPergunta, mudou, passoAtual, useEdicao } from '../perguntas/edicao'
 import { Editor, SEM_PREVIA } from '../perguntas/editor'
@@ -137,28 +141,18 @@ export function Resultado() {
   const [proxima] = faltam
 
   const topo = (
-    <section className="heroi">
-      <h1 id="titulo" tabIndex={-1}>
-        <EscolhaDeMes rotulo="Mês do líquido" valor={quando} mudar={verMes} de="2026-12-01" ate="2030-12-31">Líquido em {mesEAno(quando)}</EscolhaDeMes>
-      </h1>
-      <p className="liquido num" id="liquido" aria-live="polite">{reais(folha.liquido)}</p>
-      <p className="sec">
-        {[NOME_DO_CARGO[viva.situacao.cargo], `padrão ${padraoNoMes(viva, quando)}`, nivel > 0 && `FC-${nivel}`].filter((x) => x !== false).join(', ')}
-      </p>
-      <button type="button" className="frase" aria-haspopup="dialog" onClick={() => { abrir('calculo') }}>
-        <span className="num">{frase}</span>
-        <InfoIcon className="icone" weight="bold" aria-hidden />
-      </button>
-    </section>
+    <Destaque
+      titulo={<EscolhaDeMes rotulo="Mês do líquido" valor={quando} mudar={verMes} de="2026-12-01" ate="2030-12-31">Líquido em {mesEAno(quando)}</EscolhaDeMes>}
+      valor={reais(folha.liquido)}
+      detalhe={[NOME_DO_CARGO[viva.situacao.cargo], `padrão ${padraoNoMes(viva, quando)}`, nivel > 0 && `FC-${nivel}`].filter((x) => x !== false).join(', ')}
+      frase={frase}
+      aoTocar={() => { abrir('calculo') }}
+    />
   )
   const cartao = proxima && (
-    <section className="grupo fila" onClickCapture={umClique} aria-labelledby="t-fila">
-      <div>
-        <p className="nota">{faltam.length === 1 ? 'Falta 1 resposta' : `Faltam ${faltam.length} respostas`}</p>
-        <h2 id="t-fila">{DEFINICOES[proxima].titulo(criarRascunho(respostas), hoje)}</h2>
-      </div>
-      <button type="button" className="bt pri largo" onClick={() => { editar('fila', proxima) }}>Responder</button>
-    </section>
+    <Convite nota={faltam.length === 1 ? 'Falta 1 resposta' : `Faltam ${faltam.length} respostas`} titulo={DEFINICOES[proxima].titulo(criarRascunho(respostas), hoje)} aoClicar={umClique}>
+      <Botao tipo="principal" largo aoTocar={() => { editar('fila', proxima) }}>Responder</Botao>
+    </Convite>
   )
   const tempo = <LinhaDoTempo simulacao={viva} informarData={() => { editar('alterar', 'desde') }} />
   const ese = <ESe simulacao={salva} />
@@ -172,20 +166,10 @@ export function Resultado() {
     <>
       {naTelaToda
         ? <Editor edicao={edicao} lugar="pagina" />
-        : <Barra inicio={passou ? <span className="meio num">{reais(folha.liquido)} em {mesCurto(quando)}</span> : <span className="meio">Simulador</span>} fim={<button type="button" className="bt txt partilha" aria-haspopup="dialog" onClick={() => { abrir('compartilhar') }}><ExportIcon className="icone" weight="bold" aria-hidden />Compartilhar</button>} />}
-      {regular ? (
-        <main className="res">
-          <div className="col">{topo}{tempo}{extras}{composicao}</div>
-          <div className="col">
-            {edicao
-              ? <section className="painel" aria-labelledby="titulo-da-pergunta"><Editor edicao={edicao} lugar="painel" /></section>
-              : <>{cartao}{ese}{lista}</>}
-          </div>
-        </main>
-      ) : (
-        // Escondido, e não desmontado, para voltar do jeito que estava.
-        <main className="res" hidden={naTelaToda}>{topo}{tempo}{cartao}{ese}{extras}{composicao}{lista}</main>
-      )}
+        : <Barra inicio={<Destacado>{passou ? `${reais(folha.liquido)} em ${mesCurto(quando)}` : 'Simulador'}</Destacado>} fim={<Botao tipo="texto" rente="fim" icone={<ExportIcon weight="bold" aria-hidden />} abreFolha aoTocar={() => { abrir('compartilhar') }}>Compartilhar</Botao>} />}
+      {regular
+        ? <PaginaDoResultado lateral={edicao ? <section aria-labelledby="titulo-da-pergunta"><Editor edicao={edicao} lugar="painel" /></section> : <>{cartao}{ese}{lista}</>}>{topo}{tempo}{extras}{composicao}</PaginaDoResultado>
+        : <PaginaDoResultado escondida={naTelaToda}>{topo}{tempo}{cartao}{ese}{extras}{composicao}{lista}</PaginaDoResultado>}
       <Folha fechar={voltar} focoAoFechar={focoAoFechar}>{conteudoDaFolha(rota, salva, ano, mes)}</Folha>
       <Confirmar
         pedido={bloqueio.state === 'blocked' && !soUmaEtapa ? {

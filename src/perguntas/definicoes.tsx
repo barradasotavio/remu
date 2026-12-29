@@ -1,4 +1,3 @@
-import { CaretRightIcon, CheckIcon } from '@phosphor-icons/react'
 import type { ComponentType } from 'react'
 import { escreverMes, lerDiaDigitado, lerMesDigitado } from '../comum/digitada'
 import { lerValor, maiuscula, mesEAno, percentual, reais } from '../comum/formato'
@@ -7,9 +6,10 @@ import { mensalidade, podeNoImposto, podeNoPreEscolar, padraoEm, padraoPeloExerc
 import { remuneracaoNoDia, valorDaFuncao } from '../motor/remuneracao'
 import { valorEm } from '../motor/vigencia'
 import { parametros, type Titulo } from '../parametros/index'
-import { Chave, LinhaDeCampo, LinhaDeControle, Menu, Opcoes, SimNao } from '../pecas/controles'
+import { Botao } from '../pecas/botoes'
+import { Chave, EscolhaDeNumero, LinhaDeCampo, LinhaDeControle, Marcacoes, Menu, Opcoes, SimNao } from '../pecas/controles'
 import { CampoDeData } from '../pecas/data'
-import { Linha } from '../pecas/listas'
+import { Grupo, Linha, LinhaDeBotao, NotaDoGrupo } from '../pecas/listas'
 import { LIMITE_DA_FAMILIA, type Pergunta, type Pessoa, type Respostas } from '../respostas/modelo'
 import { limitadoAoRgps, situacaoDe } from '../respostas/situacao'
 import { LIMITE_DE_TITULOS, mensalidadeDoPlano, milesimosDo, PARENTESCOS, pessoaComIdade, somaDosTitulos, TITULOS } from '../respostas/textos'
@@ -168,11 +168,11 @@ export const DEFINICOES: Readonly<Record<Passo, Definicao>> = {
       while (somarAnos(data, anos + 1) <= hoje) anos++
       return (
         <div>
-          <div className="grupo">
+          <Grupo>
             <Linha titulo="Tempo de exercício">{anos === 0 ? 'Menos de 1 ano' : anos === 1 ? '1 ano' : `${anos} anos`}</Linha>
             <Linha titulo="Próxima progressão">{proximo ? mesEAno(lerData(proximo)) : 'Nenhuma, é o último padrão'}</Linha>
-          </div>
-          <p className="nota rodape">Suspensão e algumas licenças reiniciam a contagem.</p>
+          </Grupo>
+          <NotaDoGrupo>Suspensão e algumas licenças reiniciam a contagem.</NotaDoGrupo>
         </div>
       )
     },
@@ -188,22 +188,12 @@ export const DEFINICOES: Readonly<Record<Passo, Definicao>> = {
     descricao: () => 'No contracheque, ele aparece em “Nível/Ref”.',
     pronta: (d) => d.padrao !== null,
     Corpo: ({ d, mudar }) => (
-      <fieldset className="classes">
-        <legend className="vh">Padrão</legend>
-        {([['Classe A', [1, 2, 3, 4]], ['Classe B', [5, 6, 7, 8]], ['Classe Especial', [9, 10]]] as const).map(([classe, padroes]) => (
-          <div key={classe} role="group" aria-label={classe}>
-            <p className="classe" aria-hidden>{classe}</p>
-            <div className="padroes">
-              {padroes.map((n) => (
-                <label key={n}>
-                  <input className="vh" type="radio" name="padrao" checked={d.padrao === n} onChange={() => { mudar({ padrao: n }) }} />
-                  {n}
-                </label>
-              ))}
-            </div>
-          </div>
-        ))}
-      </fieldset>
+      <EscolhaDeNumero
+        rotulo="Padrão"
+        valor={d.padrao}
+        mudar={(padrao) => { mudar({ padrao }) }}
+        blocos={[{ nome: 'Classe A', numeros: [1, 2, 3, 4] }, { nome: 'Classe B', numeros: [5, 6, 7, 8] }, { nome: 'Classe Especial', numeros: [9, 10] }]}
+      />
     ),
     concluir: (d, hoje) =>
       d.padrao === 10
@@ -293,34 +283,23 @@ export const DEFINICOES: Readonly<Record<Passo, Definicao>> = {
     descricao: (d) => (d.r.cargo === 'analista' ? 'A 1ª graduação já está incluída.' : ''),
     Corpo: ({ d, mudar }) => {
       const soma = somaDosTitulos(d.r)
-      const tem = (t: Titulo) => d.r.titulos.some((x) => x.titulo === t)
       return (
         <div>
-          <fieldset className="grupo">
-            <legend className="vh">Títulos</legend>
-            {TITULOS.filter((t) => t.titulo !== 'graduacao1' || d.r.cargo !== 'analista').map(({ titulo, nome }) => (
-              <label key={titulo} className="linha op">
-                <input
-                  className="vh"
-                  type="checkbox"
-                  checked={tem(titulo)}
-                  onChange={(e) => {
-                    const outros = d.r.titulos.filter((x) => x.titulo !== titulo)
-                    mudar(comR(d, { titulos: e.target.checked ? [...outros, { titulo, inicio: null }] : outros }))
-                  }}
-                />
-                <span className="caixinha"><CheckIcon weight="bold" aria-hidden /></span>
-                <span className="rot"><span>{nome}</span></span>
-                <span className="sec num">{percentual(milesimosDo(titulo))}</span>
-              </label>
-            ))}
-          </fieldset>
-          <p className="nota rodape" role="status">
+          <Marcacoes<Titulo>
+            rotulo="Títulos"
+            opcoes={TITULOS.filter((t) => t.titulo !== 'graduacao1' || d.r.cargo !== 'analista').map(({ titulo, nome }) => ({ valor: titulo, rotulo: nome, valorAoLado: percentual(milesimosDo(titulo)) }))}
+            marcada={(titulo) => d.r.titulos.some((x) => x.titulo === titulo)}
+            mudar={(titulo, marcar) => {
+              const outros = d.r.titulos.filter((x) => x.titulo !== titulo)
+              mudar(comR(d, { titulos: marcar ? [...outros, { titulo, inicio: null }] : outros }))
+            }}
+          />
+          <NotaDoGrupo status>
             {soma > LIMITE_DE_TITULOS
               ? `Os títulos somam ${percentual(soma)}, mas o adicional para em ${percentual(LIMITE_DE_TITULOS)}.`
               : `Adicional de ${percentual(soma)}, de um limite de ${percentual(LIMITE_DE_TITULOS)}.`}
-          </p>
-          <p className="nota rodape">Certificações e treinamentos ainda não contam.</p>
+          </NotaDoGrupo>
+          <NotaDoGrupo>Certificações e treinamentos ainda não contam.</NotaDoGrupo>
         </div>
       )
     },
@@ -354,14 +333,14 @@ export const DEFINICOES: Readonly<Record<Passo, Definicao>> = {
             mudar={(milesimos) => { mudar(comR(d, { legisPrev: { ...legisPrev, milesimos } })) }}
             opcoes={([0, 75, 80, 85] as const).map((n) => ({ valor: n, rotulo: n === 0 ? 'Não participo' : percentual(n) }))}
           />
-          <div className="grupo">
+          <Grupo>
             <Chave
               titulo={funcao.nivel > 0 ? `Incluir a FC-${funcao.nivel} na base` : 'Incluir a função na base'}
               desativada={!ativa}
               ligada={ativa && legisPrev.comFuncao}
               mudar={(comFuncao) => { mudar(comR(d, { legisPrev: { ...legisPrev, comFuncao } })) }}
             />
-          </div>
+          </Grupo>
         </>
       )
     },
@@ -377,11 +356,11 @@ export const DEFINICOES: Readonly<Record<Passo, Definicao>> = {
       return (
         <>
           <SimNao rotulo="Pró-Saúde" valor={tem} mudar={(v) => { muda({ tem: v }) }} />
-          <div className="grupo">
+          <Grupo>
             <Nascimento rotulo="Seu nascimento" hoje={hoje} anoProvavel={1985} desativado={!tem} valor={d.plano.nascimento} invalido={erro?.campo === 'nascimento'} mudar={(nascimento) => { muda({ nascimento }) }} />
             <LinhaDeCampo rotulo="Coparticipação" dica="Média por mês" desativado={!tem} valor={d.plano.coparticipacao} invalido={erro?.campo === 'coparticipacao'} mudar={(coparticipacao) => { muda({ coparticipacao }) }} />
             <Linha titulo="Mensalidade" detalhe={daFamilia === 0 ? undefined : `Com ${daFamilia === 1 ? '1 pessoa' : `${daFamilia} pessoas`} da família`}>{d.r.proSaude ? reais(mensalidadeDoPlano(d.r, hoje)) : '–'}</Linha>
-          </div>
+          </Grupo>
         </>
       )
     },
@@ -401,21 +380,18 @@ export const DEFINICOES: Readonly<Record<Passo, Definicao>> = {
     descricao: (d) => (d.r.proSaude ? 'Para creche, imposto de renda e plano de saúde.' : 'Para creche e imposto de renda.'),
     Corpo: ({ d, hoje, mudar, ir }) => (
       <>
-        <div className="grupo">
+        <Grupo>
           {d.r.familia.map((p, i) => (
-            <button key={i} type="button" className="linha toca" onClick={() => { ir('pessoa', { pessoa: editar(p, i) }) }}>
-              <span className="rot"><span>{pessoaComIdade(p, hoje)}</span><span className="sec peq">{efeitos(p, d.r, hoje)}</span></span>
-              <CaretRightIcon className="icone sec" weight="bold" aria-hidden />
-            </button>
+            <LinhaDeBotao key={i} titulo={pessoaComIdade(p, hoje)} detalhe={efeitos(p, d.r, hoje)} seta aoTocar={() => { ir('pessoa', { pessoa: editar(p, i) }) }} />
           ))}
-          <button type="button" className="linha toca acao" disabled={d.r.familia.length >= LIMITE_DA_FAMILIA} onClick={() => { ir('pessoa', { pessoa: novaPessoa }) }}>Adicionar pessoa</button>
-        </div>
+          <LinhaDeBotao titulo="Adicionar pessoa" tom="acao" desativada={d.r.familia.length >= LIMITE_DA_FAMILIA} aoTocar={() => { ir('pessoa', { pessoa: novaPessoa }) }} />
+        </Grupo>
         {d.r.familia.some((p) => p.preEscolar && podeNoPreEscolar(p, lerData(hoje))) && (
-          <div className="grupo">
+          <Grupo>
             <LinhaDeControle titulo="Estado da creche">
               <Menu rotulo="Estado da creche" opcoes={SIGLAS.map((valor) => ({ valor, rotulo: UFS[valor] }))} valor={d.r.uf} mudar={(uf) => { mudar(comR(d, { uf })) }} />
             </LinhaDeControle>
-          </div>
+          </Grupo>
         )}
       </>
     ),
@@ -437,9 +413,9 @@ export const DEFINICOES: Readonly<Record<Passo, Definicao>> = {
             }}
             opcoes={(Object.keys(PARENTESCOS) as Pessoa['parentesco'][]).filter((p) => p !== 'ex-conjuge' || d.r.proSaude !== null || x.parentesco === p).map((valor) => ({ valor, rotulo: PARENTESCOS[valor] }))}
           />
-          <div className="grupo"><Nascimento rotulo="Nascimento" hoje={hoje} valor={x.nascimento} invalido={erro !== null} mudar={(nascimento) => { muda({ nascimento }) }} /></div>
+          <Grupo><Nascimento rotulo="Nascimento" hoje={hoje} valor={x.nascimento} invalido={erro !== null} mudar={(nascimento) => { muda({ nascimento }) }} /></Grupo>
           {x.indice !== null && (
-            <button type="button" className="bt apagar largo" onClick={() => { voltar({ ...comR(d, { familia: d.r.familia.filter((_, i) => i !== x.indice) }), pessoa: null }) }}>Remover pessoa</button>
+            <Botao perigo largo aoTocar={() => { voltar({ ...comR(d, { familia: d.r.familia.filter((_, i) => i !== x.indice) }), pessoa: null }) }}>Remover pessoa</Botao>
           )}
         </>
       )
@@ -461,7 +437,7 @@ export const DEFINICOES: Readonly<Record<Passo, Definicao>> = {
       const c = lerData(hoje)
       const preco = mensalidade(p, c, SEM_MUDANCAS)
       return (
-        <div className="grupo">
+        <Grupo>
           {podeNoPreEscolar(p, c) && <Chave titulo="Recebo auxílio-creche" detalhe="Só um dos pais recebe" ligada={x.preEscolar} mudar={(preEscolar) => { muda({ preEscolar }) }} />}
           {p.parentesco === 'filho' && 2030 - p.nascimento.ano >= 21 && (
             <>
@@ -475,7 +451,7 @@ export const DEFINICOES: Readonly<Record<Passo, Definicao>> = {
           )}
           {d.r.proSaude && <Chave titulo="No meu Pró-Saúde" detalhe={preco > 0 ? `${reais(preco)} por mês` : 'Sem direito a partir dos 33 anos'} ligada={x.proSaude} mudar={(proSaude) => { muda({ proSaude }) }} />}
           {!d.r.proSaude && !PODE_DEPENDER.includes(p.parentesco) && <Linha titulo="Sem efeito na folha" />}
-        </div>
+        </Grupo>
       )
     },
     concluir: (d, hoje) => {
@@ -515,10 +491,10 @@ export const DEFINICOES: Readonly<Record<Passo, Definicao>> = {
               { valor: 'percentual', rotulo: 'Sim, um percentual', detalhe: 'Depois da previdência e do imposto' },
             ]}
           />
-          <div className="grupo">
+          <Grupo>
             <LinhaDeCampo rotulo="Valor por mês" desativado={tipo !== 'fixa'} valor={valor} invalido={erro !== null && tipo === 'fixa'} mudar={(v) => { muda({ valor: v }) }} />
             <LinhaDeCampo rotulo="Percentual" unidade="%" exemplo="20" desativado={tipo !== 'percentual'} valor={pct} invalido={erro !== null && tipo === 'percentual'} mudar={(v) => { muda({ percentual: v }) }} />
-          </div>
+          </Grupo>
         </>
       )
     },
@@ -535,12 +511,12 @@ export const DEFINICOES: Readonly<Record<Passo, Definicao>> = {
     titulo: () => 'Há outros descontos fixos na sua folha?',
     descricao: () => 'Valores por mês, como no contracheque.',
     Corpo: (props) => (
-      <div className="grupo">
+      <Grupo>
         <CampoEmReais {...props} campo="consignados" rotulo="Empréstimos consignados" />
         {limitadoAoRgps(props.d.r) && <CampoEmReais {...props} campo="legisPrevFacultativa" rotulo="LegisPrev facultativa" dica="Além da básica" />}
         <CampoEmReais {...props} campo="associacoes" rotulo="Ascade e outras associações" />
         <CampoEmReais {...props} campo="outrosDescontos" rotulo="Outros" dica="Seguros e planos privados" />
-      </div>
+      </Grupo>
     ),
     concluir: (d) => valoresValidos(d, ['consignados', 'legisPrevFacultativa', 'associacoes', 'outrosDescontos']),
   },
@@ -554,7 +530,7 @@ export const DEFINICOES: Readonly<Record<Passo, Definicao>> = {
   vantagens: {
     titulo: () => 'Você recebe vantagens pessoais antigas?',
     descricao: () => 'Quintos, anuênio e rubricas com “VPNI”.',
-    Corpo: (props) => <div className="grupo"><CampoEmReais {...props} campo="vantagensPessoais" rotulo="Soma por mês" /></div>,
+    Corpo: (props) => <Grupo><CampoEmReais {...props} campo="vantagensPessoais" rotulo="Soma por mês" /></Grupo>,
     concluir: (d) => valoresValidos(d, ['vantagensPessoais']),
   },
 }

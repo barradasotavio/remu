@@ -5,7 +5,7 @@ import type { Competencia } from '../motor/datas'
 import type { Codigo, Folha } from '../motor/index'
 import { valorDe } from '../motor/index'
 import { FolhaDeLeitura } from '../pecas/folhas'
-import { Parcelas, type Parcela } from '../pecas/listas'
+import { Grupo, LinhaDeBotao, Parcelas, Secao, type Parcela } from '../pecas/listas'
 
 const REMUNERACAO: readonly (readonly [Codigo, string])[] = [
   ['vencimento', 'Vencimento'],
@@ -51,8 +51,8 @@ function Rubricas({ folha, completa, children }: { folha: Folha; completa: boole
     ],
   ]
   return completa
-    ? <div className="pilha">{blocos.map((itens, i) => <div key={i} className="grupo"><Parcelas itens={itens} /></div>)}</div>
-    : <div className="grupo"><Parcelas itens={blocos.flat()} />{children}</div>
+    ? <div className="grid gap-5">{blocos.map((itens, i) => <Grupo key={i}><Parcelas itens={itens} /></Grupo>)}</div>
+    : <Grupo><Parcelas itens={blocos.flat()} />{children}</Grupo>
 }
 
 export const FolhaDasRubricas = ({ folha, quando }: { folha: Folha; quando: Competencia }) => (
@@ -65,12 +65,10 @@ export const FolhaDasRubricas = ({ folha, quando }: { folha: Folha; quando: Comp
 export function Composicao({ folha, quando, abrir }: { folha: Folha; quando: Competencia; abrir: (folha: string) => void }) {
   const { regular } = useTela()
   return (
-    <section aria-labelledby="t-comp">
-      <h2 className="tit" id="t-comp">Composição em {mesEAno(quando)}</h2>
+    <Secao nivel="h2" id="t-comp" titulo={`Composição em ${mesEAno(quando)}`} nota="Estimativa com GDAE de 40%.">
       <Rubricas folha={folha} completa={regular}>
-        <button type="button" className="linha toca acao" aria-haspopup="dialog" onClick={() => { abrir('rubricas') }}>Mostrar cada rubrica</button>
+        <LinhaDeBotao titulo="Mostrar cada rubrica" tom="acao" abreFolha aoTocar={() => { abrir('rubricas') }} />
       </Rubricas>
-      <p className="nota rodape">Estimativa com GDAE de 40%.</p>
-    </section>
+    </Secao>
   )
 }

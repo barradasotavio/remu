@@ -1,11 +1,13 @@
 import { ChartBarIcon, TableIcon } from '@phosphor-icons/react'
-import { useState, type CSSProperties } from 'react'
-import { cn } from '../comum/classes'
+import { useState } from 'react'
 import { emMil, maiuscula, mesCurto, mesEAno, nomeDoMes, numero, reais } from '../comum/formato'
 import { useTela } from '../comum/tela'
 import type { Competencia } from '../motor/datas'
 import type { Centavos } from '../motor/index'
+import { Botao } from '../pecas/botoes'
 import { Opcoes, Segmentos } from '../pecas/controles'
+import { AvisoDoGrafico, Barras, CartaoDoGrafico, Face, Rolagem, Tabela, Troca } from '../pecas/grafico'
+import { Nota } from '../pecas/textos'
 import { useLoja } from '../respostas/loja'
 import { ANOS, type Ano } from '../respostas/modelo'
 import { folhaDoMes, semMudancas, type Simulacao } from '../respostas/situacao'
@@ -13,8 +15,6 @@ import { diferencaEmReais, fraseDoMes, nomeDasMudancas } from './frases'
 
 /** Em centavos: abaixo disso, a diferença arredonda para zero no gráfico. */
 const MENOR_VISIVEL = 5000
-/** Altura mínima para o tracejado aparecer. O que falta sai da barra: o topo fica no valor certo. */
-const MENOR_TRECHO = '6px'
 const comSinal = (c: Centavos, escrever: (c: Centavos) => string) => (c > 0 ? '+' : '−') + escrever(Math.abs(c))
 
 interface Ponto {
@@ -34,26 +34,12 @@ export const anoDosMeses = (ano: Ano): Ano => (ano === 2026 ? 2027 : ano)
 /** Dezembro de 2026 abre 2027: é a base para ver o que muda primeiro. */
 const mesesDe = (ano: number): Competencia[] => [...(ano === 2027 ? [{ ano: 2026, mes: 12 }] : []), ...Array.from({ length: 12 }, (_, i) => ({ ano, mes: i + 1 }))]
 
-function Tabela({ dados }: { dados: readonly Ponto[] }) {
-  return (
-    <table>
-      <thead>
-        <tr><th scope="col">Mês</th><th scope="col">Líquido (R$)</th><th scope="col">Diferença (R$)</th></tr>
-      </thead>
-      <tbody>
-        {dados.map((d) => (
-          <tr key={mesEAno(d.quando)}>
-            <th scope="row" aria-label={mesEAno(d.quando)}>{mesCurto(d.quando)}</th>
-            <td data-l="Líquido">{numero(d.liquido)}</td>
-            <td data-l="Diferença">{d.diferenca === 0 ? '–' : comSinal(d.diferenca, numero)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  )
-}
-
-const visivel = (sim: boolean) => (sim ? undefined : 'oculto')
+const TabelaDe = ({ dados }: { dados: readonly Ponto[] }) => (
+  <Tabela
+    colunas={['Mês', 'Líquido', 'Diferença']}
+    linhas={dados.map((d) => ({ nome: mesEAno(d.quando), curto: mesCurto(d.quando), valores: [numero(d.liquido), d.diferenca === 0 ? '–' : comSinal(d.diferenca, numero)] }))}
+  />
+)
 
 export function LinhaDoTempo({ simulacao, informarData }: { simulacao: Simulacao; informarData: () => void }) {
   const { ano, mes, verMes } = useLoja()
@@ -72,96 +58,77 @@ export function LinhaDoTempo({ simulacao, informarData }: { simulacao: Simulacao
   const grafico = (dados: readonly Ponto[], nome: string, curto: (q: Competencia) => string) =>
     grande
       ? <Opcoes rotulo={nome} valor={dados.find((d) => mesmo(d.quando, { ano, mes }))?.quando ?? null} mudar={verMes} opcoes={dados.map((d) => ({ valor: d.quando, rotulo: maiuscula(mesEAno(d.quando)), detalhe: [reais(d.liquido), d.diferenca !== 0 && `(${diferencaEmReais(d.diferenca)})`].filter((t) => t !== false).join(' ') }))} />
-      : <Barras dados={dados} nome={nome} curto={curto} />
+      : <GraficoDe dados={dados} nome={nome} curto={curto} />
 
   return (
-    <section className="grupo tempo" aria-labelledby="t-tempo">
-      <div className="cab">
-        <div>
-          <h2 id="t-tempo">{porMes ? `Líquido em ${aberto}` : 'Líquido até 2030'}</h2>
-          {/* As duas notas dividem o lugar, para a troca não mudar a altura. */}
-          <p className="nota troca">
-            <span className={visivel(!tabela && !grande)}>Em milhares de reais, sem 13º e férias</span>
-            <span className={visivel(tabela || grande)}>Sem 13º e férias</span>
-          </p>
-        </div>
-        <div className="controles">
+    <CartaoDoGrafico
+      titulo={porMes ? `Líquido em ${aberto}` : 'Líquido até 2030'}
+      nota={
+        <Troca>
+          <Face visivel={!tabela && !grande}><Nota>Em milhares de reais, sem 13º e férias</Nota></Face>
+          <Face visivel={tabela || grande}><Nota>Sem 13º e férias</Nota></Face>
+        </Troca>
+      }
+      controles={
+        <>
           <Segmentos rotulo="Período" valor={porMes} mudar={setPorMes} opcoes={[{ valor: false, rotulo: 'Anos' }, { valor: true, rotulo: 'Meses' }]} />
-          <Segmentos rotulo="Ver como" valor={tabela} mudar={setTabela} opcoes={[{ valor: false, rotulo: 'Gráfico', icone: <ChartBarIcon className="icone" aria-hidden /> }, { valor: true, rotulo: 'Tabela', icone: <TableIcon className="icone" aria-hidden /> }]} />
-        </div>
-      </div>
-      {/* Tudo ocupa o mesmo lugar, para nada mudar de posição ao alternar. A lista e a tabela de meses do texto ampliado só entram quando pedidas, por serem longas. */}
-      <div className="troca">
-        <div className={visivel(!porMes && tabela)}><Tabela dados={anos} /></div>
-        <div className={visivel(!porMes && !tabela)}>{grafico(anos, 'Escolha o ano', mesCurto)}</div>
+          <Segmentos rotulo="Ver como" valor={tabela} mudar={setTabela} opcoes={[{ valor: false, rotulo: 'Gráfico', icone: <ChartBarIcon aria-hidden /> }, { valor: true, rotulo: 'Tabela', icone: <TableIcon aria-hidden /> }]} />
+        </>
+      }
+    >
+      <Troca>
+        <Face visivel={!porMes && tabela}><TabelaDe dados={anos} /></Face>
+        <Face visivel={!porMes && !tabela}>{grafico(anos, 'Escolha o ano', mesCurto)}</Face>
+        {/* A lista e a tabela de meses do texto ampliado só entram quando pedidas, por serem longas. */}
         {(!grande || porMes) && (
           <>
-            {/* Treze linhas não cabem na altura do gráfico: elas rolam dentro dela, e o fim esmaecido mostra que há mais. */}
-            <div className={cn('tabela-longa', visivel(porMes && tabela))}>
-              <div role="region" aria-label={`Líquido em ${aberto}, tabela`} tabIndex={0}><Tabela dados={doAno} /></div>
-            </div>
-            <div className={visivel(porMes && !tabela)}>{grafico(doAno, 'Escolha o mês', (q) => nomeDoMes(q.mes).charAt(0).toUpperCase())}</div>
+            <Face visivel={porMes && tabela}><Rolagem rotulo={`Líquido em ${aberto}, tabela`}><TabelaDe dados={doAno} /></Rolagem></Face>
+            <Face visivel={porMes && !tabela}>{grafico(doAno, 'Escolha o mês', (q) => nomeDoMes(q.mes).charAt(0).toUpperCase())}</Face>
           </>
         )}
-      </div>
+      </Troca>
       {semData && (
-        <div className="aviso peq">
-          <span>Sem a data da progressão, o padrão fica em {progressao.padrao}.</span>
-          <button type="button" className="bt txt" onClick={informarData}>Informar a data</button>
-        </div>
+        <AvisoDoGrafico acao={<Botao tipo="texto" rente="dois-lados" aoTocar={informarData}>Informar a data</Botao>}>
+          Sem a data da progressão, o padrão fica em {progressao.padrao}.
+        </AvisoDoGrafico>
       )}
-    </section>
+    </CartaoDoGrafico>
   )
 }
 
-/** Cada barra é também a opção do ano ou do mês. Nos meses, só tem valor a primeira barra e a que difere da anterior no número mostrado. */
-function Barras({ dados, nome, curto }: { dados: readonly Ponto[]; nome: string; curto: (q: Competencia) => string }) {
+/** Nos meses, só tem valor a primeira barra e a que difere da anterior no número mostrado. */
+function GraficoDe({ dados, nome, curto }: { dados: readonly Ponto[]; nome: string; curto: (q: Competencia) => string }) {
   const { cenario, ano, mes, verMes } = useLoja()
   const { regular } = useTela()
   const maximo = Math.max(1, ...dados.flatMap((d) => [d.liquido, d.base]))
-  const altura = (valor: number) => `${(Math.max(0, valor) / maximo) * 100}%`
   const muitas = dados.length > 5
   const comValor = dados.map((d, i) => {
     const anterior = dados[i - 1]
     return !muitas || anterior === undefined || emMil(d.liquido) !== emMil(anterior.liquido)
   })
-  const [ganha, perde] = [dados.some((d) => d.diferenca >= MENOR_VISIVEL), dados.some((d) => d.diferenca <= -MENOR_VISIVEL)]
   // No celular, dois rótulos seguidos não cabem lado a lado: o segundo sobe.
   const emDoisNiveis = muitas && !regular
   const altos = comValor.reduce<boolean[]>((ate, x, i) => [...ate, emDoisNiveis && x && comValor[i - 1] === true && ate[i - 1] !== true], [])
+  const aparece = (d: Ponto) => Math.abs(d.diferenca) >= MENOR_VISIVEL
   return (
-    <fieldset className={muitas ? 'anos muitas' : 'anos'}>
-      <legend className="vh">{nome}</legend>
-      <div className="colunas" style={{ gridTemplateColumns: `repeat(${dados.length}, minmax(0, 1fr))` }}>
-        {dados.map((d, i) => {
-          const escolhida = mesmo(d.quando, { ano, mes })
-          const comTexto = comValor[i] === true
-          const comTrecho = Math.abs(d.diferenca) >= MENOR_VISIVEL
-          const trecho = `max(${altura(Math.abs(d.diferenca))}, ${MENOR_TRECHO})`
-          return (
-            <label key={mesEAno(d.quando)} className="ano">
-              <input
-                className="vh"
-                type="radio"
-                name={nome}
-                checked={escolhida}
-                onChange={() => { verMes(d.quando) }}
-                aria-label={`${maiuscula(mesEAno(d.quando))}: ${reais(d.liquido)}. ${fraseDoMes(d.quando.ano, cenario, d.diferenca)}`}
-              />
-              {/* Nos meses, o rótulo aparece quando o valor muda, e a diferença ali pareceria o aumento sobre o mês anterior. */}
-              <span className="mais num" aria-hidden>{muitas || Math.abs(d.diferenca) < MENOR_VISIVEL ? '' : comSinal(d.diferenca, emMil)}</span>
-              <span className={cn('valor num', altos[i] === true && 'alto')} style={{ '--vao': 1 - Math.max(d.liquido, d.base) / maximo } as CSSProperties} aria-hidden>{comTexto ? emMil(d.liquido) : ''}</span>
-              <span className="trilho" aria-hidden>
-                <span className="barra-ano" style={{ height: comTrecho ? `calc(${altura(Math.max(d.liquido, d.base))} - ${trecho})` : altura(d.liquido) }} />
-                {comTrecho && <span className={d.diferenca > 0 ? 'trecho ganho' : 'trecho'} style={{ height: trecho }} />}
-              </span>
-              <span className="rot-ano" aria-hidden>{curto(d.quando)}</span>
-            </label>
-          )
-        })}
-      </div>
-      {/* O lugar da legenda fica reservado, para ligar uma opção não mudar a altura. */}
-      <p className={cn('legenda', visivel(ganha || perde))} aria-hidden><span className={cn('amostra', ganha && 'ganho')} />Diferença com {nomeDasMudancas(cenario)}</p>
-    </fieldset>
+    <Barras
+      nome={nome}
+      finas={muitas}
+      legenda={`Diferença com ${nomeDasMudancas(cenario)}`}
+      legendaVisivel={dados.some(aparece)}
+      escolher={(i) => { const d = dados[i]; if (d) verMes(d.quando) }}
+      barras={dados.map((d, i) => ({
+        chave: mesEAno(d.quando),
+        nome: `${maiuscula(mesEAno(d.quando))}: ${reais(d.liquido)}. ${fraseDoMes(d.quando.ano, cenario, d.diferenca)}`,
+        curto: curto(d.quando),
+        valor: comValor[i] ? emMil(d.liquido) : '',
+        // Nos meses, a diferença pareceria o aumento sobre o mês anterior.
+        diferenca: muitas || !aparece(d) ? '' : comSinal(d.diferenca, emMil),
+        alto: altos[i] === true,
+        marcada: mesmo(d.quando, { ano, mes }),
+        altura: Math.max(0, aparece(d) ? Math.max(d.liquido, d.base) : d.liquido) / maximo,
+        trecho: aparece(d) ? d.diferenca / maximo : 0,
+      }))}
+    />
   )
 }

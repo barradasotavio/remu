@@ -4,6 +4,10 @@ import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type Reac
 import { cn } from '../comum/classes'
 import { escreverDia, escreverMes, lerDiaDigitado, lerMesDigitado, mascarar, type Precisao } from '../comum/digitada'
 import { maiuscula, mesEAno, MESES } from '../comum/formato'
+import { REDONDO } from './botoes'
+import { PAR, ROTULO_DO_CAMPO } from './controles'
+import { CAMPO, DETALHE, FLUTUANTE, LINHA } from './estilos'
+import { alta } from './listas'
 import { criarData, diasNoMes, lerData, ultimoDia, type Competencia, type Data } from '../motor/datas'
 
 interface PropsDeData {
@@ -23,6 +27,14 @@ interface PropsDeData {
   readonly desativado?: boolean
 }
 
+const CALENDARIO = cn(FLUTUANTE, 'flex w-xs flex-col overflow-hidden p-3 grande:overflow-y-auto')
+const TITULO = cn('flex min-h-11 flex-1 items-center justify-center gap-1.5 text-center font-semibold')
+const COLUNAS = {
+  3: cn('grid-cols-3 gap-1 overflow-y-auto grande:grid-cols-1'),
+  4: cn('max-h-80 grid-cols-4 gap-1 overflow-y-auto grande:grid-cols-3'),
+  7: cn('grid-cols-7 overflow-y-auto'),
+}
+
 /** Data para digitar no campo ou escolher no calendário. */
 export function CampoDeData(p: PropsDeData) {
   const id = useId()
@@ -30,10 +42,10 @@ export function CampoDeData(p: PropsDeData) {
   const popup = useRef<HTMLDivElement>(null)
   const { rotulo, dica, precisao, valor, mudar, emLinha = false, invalido = false, desativado = false } = p
   const campo = (
-    <span className="data">
+    <span className={cn('relative block grande:w-full', emLinha && 'w-36 spacing-rem')}>
       <input
         id={id}
-        className={emLinha ? 'entrada' : undefined}
+        className={cn(CAMPO, 'pr-12 tabular-nums', emLinha ? 'min-h-11 pl-3 text-end' : 'min-h-12 pl-3.5')}
         inputMode="numeric"
         autoComplete="off"
         placeholder={precisao === 'dia' ? 'dd/mm/aaaa' : 'mm/aaaa'}
@@ -55,10 +67,10 @@ export function CampoDeData(p: PropsDeData) {
         }}
       />
       <Popover.Root open={aberto} onOpenChange={setAberto}>
-        <Popover.Trigger className="abre-calendario" disabled={desativado} aria-label={`${rotulo}: escolher no calendário`}><CalendarBlankIcon className="icone" aria-hidden /></Popover.Trigger>
+        <Popover.Trigger className="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-xl text-heading text-primary disabled:cursor-default disabled:text-inherit disabled:opacity-45" disabled={desativado} aria-label={`${rotulo}: escolher no calendário`}><CalendarBlankIcon aria-hidden /></Popover.Trigger>
         <Popover.Portal>
-          <Popover.Positioner className="menu-camada" sideOffset={6} align="end" collisionPadding={12}>
-            <Popover.Popup ref={popup} className="menu-lista calendario" aria-label={rotulo} initialFocus={() => popup.current?.querySelector<HTMLElement>('.grade [tabindex="0"]') ?? true}>
+          <Popover.Positioner className="z-30" sideOffset={6} align="end" collisionPadding={12}>
+            <Popover.Popup ref={popup} className={CALENDARIO} aria-label={rotulo} initialFocus={() => popup.current?.querySelector<HTMLElement>('[data-grade] [tabindex="0"]') ?? true}>
               <Calendario {...p} escolher={(texto) => { mudar(texto); setAberto(false) }} />
             </Popover.Popup>
           </Popover.Positioner>
@@ -69,16 +81,16 @@ export function CampoDeData(p: PropsDeData) {
   const textos = (
     <>
       <span>{rotulo}</span>
-      {dica !== undefined && <span className="sec peq" id={`${id}-d`}>{dica}</span>}
+      {dica !== undefined && <span className={DETALHE} id={`${id}-d`}>{dica}</span>}
     </>
   )
   return emLinha ? (
-    <div className={cn('linha', invalido && 'erro', desativado && 'desativada')}>
-      <label className="rot" htmlFor={id}>{textos}</label>
-      <span className="par">{campo}</span>
+    <div className={cn(LINHA, 'has-disabled:text-muted-foreground')} data-alta={alta(true)}>
+      <label className={ROTULO_DO_CAMPO} htmlFor={id}>{textos}</label>
+      <span className={cn(PAR, 'grande:w-full')}>{campo}</span>
     </div>
   ) : (
-    <div className={cn('campo campo-de-data', invalido && 'erro')}><label htmlFor={id}>{textos}</label>{campo}</div>
+    <div className="grid w-60 max-w-full gap-1.5 text-detail spacing-rem grande:w-full"><label htmlFor={id}>{textos}</label>{campo}</div>
   )
 }
 
@@ -88,10 +100,10 @@ export function EscolhaDeMes({ children, rotulo, valor, mudar, de, ate }: { chil
   const popup = useRef<HTMLDivElement>(null)
   return (
     <Popover.Root open={aberto} onOpenChange={setAberto}>
-      <Popover.Trigger className="escolha-de-mes"><span>{children}</span><CaretDownIcon className="icone" weight="bold" aria-hidden /></Popover.Trigger>
+      <Popover.Trigger className="-mt-2 -mb-1.5 inline-flex min-h-11 items-center gap-1.5 rounded-lg text-start"><span>{children}</span><CaretDownIcon className="shrink-0 text-primary" weight="bold" aria-hidden /></Popover.Trigger>
       <Popover.Portal>
-        <Popover.Positioner className="menu-camada" sideOffset={4} align="start" collisionPadding={12}>
-          <Popover.Popup ref={popup} className="menu-lista calendario" aria-label={rotulo} initialFocus={() => popup.current?.querySelector<HTMLElement>('.grade [tabindex="0"]') ?? true}>
+        <Popover.Positioner className="z-30" sideOffset={4} align="start" collisionPadding={12}>
+          <Popover.Popup ref={popup} className={CALENDARIO} aria-label={rotulo} initialFocus={() => popup.current?.querySelector<HTMLElement>('[data-grade] [tabindex="0"]') ?? true}>
             <Calendario precisao="mes" valor={escreverMes(valor)} de={de} ate={ate} escolher={(texto) => { const c = lerMesDigitado(texto); if (c) mudar(c); setAberto(false) }} />
           </Popover.Popup>
         </Popover.Positioner>
@@ -117,20 +129,20 @@ function Calendario({ precisao, valor, de, ate, anoProvavel, escolher }: Pick<Pr
   }
   const setaFora = (n: number) => { const x = somar(n); return visao === 'mes' ? x.ano < inicio.ano || x.ano > fim.ano : mesFora(x) }
   const seta = (n: 1 | -1) => (
-    <button type="button" className="bt redondo" aria-disabled={setaFora(n)} aria-label={`${visao === 'mes' ? 'Ano' : 'Mês'} ${n > 0 ? 'seguinte' : 'anterior'}`} onClick={() => { if (!setaFora(n)) setC(somar(n)) }}>
+    <button type="button" className={cn(REDONDO, 'bg-transparent text-primary aria-disabled:cursor-default aria-disabled:text-muted-foreground aria-disabled:opacity-45')} aria-disabled={setaFora(n)} aria-label={`${visao === 'mes' ? 'Ano' : 'Mês'} ${n > 0 ? 'seguinte' : 'anterior'}`} onClick={() => { if (!setaFora(n)) setC(somar(n)) }}>
       {n > 0 ? <CaretRightIcon weight="bold" aria-hidden /> : <CaretLeftIcon weight="bold" aria-hidden />}
     </button>
   )
   const doMes = dentro !== null && dentro.ano === c.ano
   return (
     <>
-      <div className="cab-calendario">
-        {visao === 'ano' ? <p className="titulo">Escolha o ano</p> : (
+      <div className="mb-2 flex min-h-11 items-center justify-between">
+        {visao === 'ano' ? <p className={TITULO}>Escolha o ano</p> : (
           <>
             {seta(-1)}
-            <button type="button" className="bt txt titulo" onClick={() => { setVisao('ano') }}>
+            <button type="button" className={cn(TITULO, 'active:brightness-90')} onClick={() => { setVisao('ano') }}>
               <span aria-live="polite">{visao === 'mes' ? c.ano : maiuscula(mesEAno(c))}</span>
-              <CaretDownIcon className="icone" weight="bold" aria-hidden /><span className="vh">, trocar o ano</span>
+              <CaretDownIcon weight="bold" aria-hidden /><span className="sr-only">, trocar o ano</span>
             </button>
             {seta(1)}
           </>
@@ -169,7 +181,7 @@ function Calendario({ precisao, valor, de, ate, anoProvavel, escolher }: Pick<Pr
 }
 
 /** Botões em colunas; as setas do teclado andam entre eles, e só um recebe o Tab. */
-function Grade({ rotulo, colunas, vazias = 0, topo, children }: { rotulo: string; colunas: number; vazias?: number; topo?: readonly string[]; children: ReactNode }) {
+function Grade({ rotulo, colunas, vazias = 0, topo, children }: { rotulo: string; colunas: keyof typeof COLUNAS; vazias?: number; topo?: readonly string[]; children: ReactNode }) {
   const caixa = useRef<HTMLDivElement>(null)
   const ativas = () => [...(caixa.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? [])]
   // Uma célula por vez no Tab: a marcada, a sugerida ou a primeira disponível.
@@ -200,8 +212,8 @@ function Grade({ rotulo, colunas, vazias = 0, topo, children }: { rotulo: string
     alvo.focus()
   }
   return (
-    <div ref={caixa} className="grade" data-colunas={colunas} role="group" aria-label={rotulo} onKeyDown={andar}>
-      {topo?.map((t, i) => <span key={i} className="semana" aria-hidden>{t}</span>)}
+    <div ref={caixa} className={cn('relative grid overscroll-contain', COLUNAS[colunas])} data-grade role="group" aria-label={rotulo} onKeyDown={andar}>
+      {topo?.map((t, i) => <span key={i} className="py-1 text-center text-note text-muted-foreground" aria-hidden>{t}</span>)}
       {vazias > 0 && <span style={{ gridColumn: `span ${vazias}` }} aria-hidden />}
       {children}
     </div>
@@ -209,5 +221,15 @@ function Grade({ rotulo, colunas, vazias = 0, topo, children }: { rotulo: string
 }
 
 const Celula = ({ nome, marcada, foco, fora = false, aoEscolher, children }: { nome?: string; marcada: boolean; foco: boolean; fora?: boolean; aoEscolher: () => void; children: ReactNode }) => (
-  <button type="button" aria-label={nome} aria-pressed={marcada} data-foco={foco} disabled={fora} onClick={aoEscolher}>{children}</button>
+  <button
+    type="button"
+    className="min-h-11 rounded-xl tabular-nums hover:enabled:bg-secondary focus-visible:-outline-offset-3 disabled:cursor-default disabled:text-muted-foreground disabled:opacity-45 aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:text-primary-foreground aria-pressed:focus-visible:outline-foreground"
+    aria-label={nome}
+    aria-pressed={marcada}
+    data-foco={foco}
+    disabled={fora}
+    onClick={aoEscolher}
+  >
+    {children}
+  </button>
 )

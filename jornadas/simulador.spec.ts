@@ -159,6 +159,19 @@ test('a data também se escolhe no calendário, com clique ou teclado', async ({
   await expect(page.getByRole('textbox')).toHaveValue('28/06/2022')
 })
 
+test('em tela baixa, o calendário de dias rola até o fim do mês', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 500 })
+  await abrir(page)
+  await page.getByText('Analista Legislativo').click()
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await page.getByRole('textbox').fill('20/05/2022')
+  await page.getByRole('button', { name: 'escolher no calendário' }).click()
+  await page.getByRole('button', { name: '20 de maio de 2022', exact: true }).hover()
+  // Rola com a roda: o clique do Playwright rolaria até o dia sozinho, mesmo que a pessoa não conseguisse.
+  await page.mouse.wheel(0, 500)
+  await expect(page.getByRole('button', { name: '31 de maio de 2022', exact: true })).toBeInViewport({ ratio: 0.9 })
+})
+
 test('Pró-Saúde e família entram na conta', async ({ page }) => {
   await primeiroResultado(page)
   await page.getByRole('button', { name: /^Pró-Saúde/ }).click()
@@ -385,7 +398,7 @@ test('o mês da publicação do reajuste conta só os dias restantes', async ({ 
   await page.getByRole('switch', { name: 'Reajuste da Câmara sancionado' }).click()
   await page.getByText('Meses', { exact: true }).click()
   // Têm valor o começo e os meses em que ele muda: janeiro, fevereiro, junho e julho.
-  await expect(page.locator('.muitas .valor:not(:empty)')).toHaveCount(5)
+  await expect(page.getByRole('group', { name: 'Escolha o mês' }).locator('[data-valor]:not(:empty)')).toHaveCount(5)
   await marcar(page.getByRole('radio', { name: /^Janeiro de 2027:/ }))
   await page.getByRole('button', { name: /com o reajuste$/ }).click()
   await expect(page.getByText('O reajuste vale do dia 12 em diante: 19 de 30 dias.')).toBeVisible()
@@ -411,7 +424,7 @@ test('mexer numa opção já ligada não troca o mês, e a progressão no meio d
 
 test('alternar entre gráfico e tabela não tira nada do lugar', async ({ page }) => {
   await primeiroResultado(page)
-  const altura = () => page.locator('.tempo').evaluate((e) => e.getBoundingClientRect().height)
+  const altura = () => page.getByRole('region', { name: /^Líquido (até|em) \d{4}$/ }).evaluate((e) => e.getBoundingClientRect().height)
   const antes = await altura()
   await marcar(page.getByRole('radio', { name: 'Tabela' }))
   await expect(page.getByRole('table')).toBeVisible()

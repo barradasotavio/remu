@@ -1,8 +1,9 @@
-import { CaretLeftIcon } from '@phosphor-icons/react'
 import { useLocation, useNavigate } from 'react-router'
 import { umClique } from '../comum/clique'
 import { useHoje } from '../comum/hoje'
-import { Barra } from '../pecas/barra'
+import { Botao, BotaoVoltar } from '../pecas/botoes'
+import { Pagina, Painel } from '../pecas/pagina'
+import { Detalhe } from '../pecas/textos'
 import { useLoja } from '../respostas/loja'
 import { FILA } from '../respostas/modelo'
 import { pendentes } from '../respostas/situacao'
@@ -79,36 +80,29 @@ export function Editor({ edicao, lugar }: { edicao: Edicao; lugar: 'pagina' | 'p
 
   const topo = (
     <>
-      {dentro || anterior !== undefined
-        ? <button type="button" className="bt txt volta" onClick={recuar}><CaretLeftIcon className="icone" weight="bold" aria-hidden />Voltar</button>
-        : <span />}
-      {naFila && <span className="sec peq">Pergunta {posicao + 1} de {ordem.length}</span>}
-      <button type="button" className="bt txt" onClick={sair}>{naFila ? 'Fechar' : 'Cancelar'}</button>
+      {dentro || anterior !== undefined ? <BotaoVoltar aoTocar={recuar} /> : <span />}
+      {naFila && <Detalhe>Pergunta {posicao + 1} de {ordem.length}</Detalhe>}
+      <Botao tipo="texto" aoTocar={sair}>{naFila ? 'Fechar' : 'Cancelar'}</Botao>
     </>
   )
+  const acoes = (
+    <>
+      <Botao tipo="principal" largo enviar desativado={!pronta}>{principal}</Botao>
+      {naFila && !dentro && ehPergunta(primeira) && fila.includes(primeira) && (
+        <Botao tipo="texto" largo aoTocar={() => { adiar(primeira); seguir() }}>Não sei agora</Botao>
+      )}
+      {outro && (outro.visivel?.(edicao.d) ?? true) && (
+        <Botao tipo="texto" largo aoTocar={() => { aplicar(outro.concluir(edicao.d, hoje)) }}>{outro.rotulo}</Botao>
+      )}
+    </>
+  )
+  const enviar = () => { if (pronta) aplicar(definicao.concluir?.(edicao.d, hoje) ?? { tipo: 'fim', d: edicao.d }) }
+  const pergunta = <Pergunta edicao={edicao} lugar={lugar} funcaoSuposta={fila.includes('funcao')} />
   return (
     <div onClickCapture={umClique}>
-      {lugar === 'pagina' ? <Barra inicio={topo} /> : <div className="topo">{topo}</div>}
-      <form
-        className={lugar === 'pagina' ? 'inicio' : 'pilha'}
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (pronta) aplicar(definicao.concluir?.(edicao.d, hoje) ?? { tipo: 'fim', d: edicao.d })
-        }}
-      >
-        {lugar === 'pagina'
-          ? <main><Pergunta edicao={edicao} lugar={lugar} funcaoSuposta={fila.includes('funcao')} /></main>
-          : <Pergunta edicao={edicao} lugar={lugar} funcaoSuposta={fila.includes('funcao')} />}
-        <div className="pes">
-          <button type="submit" className="bt pri largo" disabled={!pronta}>{principal}</button>
-          {naFila && !dentro && ehPergunta(primeira) && fila.includes(primeira) && (
-            <button type="button" className="bt txt largo" onClick={() => { adiar(primeira); seguir() }}>Não sei agora</button>
-          )}
-          {outro && (outro.visivel?.(edicao.d) ?? true) && (
-            <button type="button" className="bt txt largo" onClick={() => { aplicar(outro.concluir(edicao.d, hoje)) }}>{outro.rotulo}</button>
-          )}
-        </div>
-      </form>
+      {lugar === 'pagina'
+        ? <Pagina barra={{ inicio: topo }} enviar={enviar} acoes={acoes}>{pergunta}</Pagina>
+        : <Painel topo={topo} enviar={enviar} acoes={acoes}>{pergunta}</Painel>}
     </div>
   )
 }

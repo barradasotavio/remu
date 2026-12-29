@@ -3,6 +3,8 @@ import { Drawer } from '@base-ui/react/drawer'
 import { XIcon } from '@phosphor-icons/react'
 import { useRef, useState, type ReactNode } from 'react'
 import { umClique } from '../comum/clique'
+import { estiloDoBotao, REDONDO } from './botoes'
+import { DETALHE } from './estilos'
 
 /** Guarda o último conteúdo para a animação de saída. */
 function useUltimo<T>(atual: T | null): T | null {
@@ -18,10 +20,10 @@ export function Folha({ children, fechar, focoAoFechar }: { children: ReactNode;
   return (
     <Drawer.Root open={children !== null} onOpenChange={(aberta) => { if (!aberta) fechar() }}>
       <Drawer.Portal>
-        <Drawer.Backdrop className="veu" />
-        <Drawer.Viewport className="palco">
-          <Drawer.Popup ref={popup} className="folha elevado" finalFocus={focoAoFechar} initialFocus={() => popup.current?.querySelector<HTMLElement>('[data-titulo]') ?? true}>
-            <div className="conteudo">{conteudo}</div>
+        <Drawer.Backdrop className="fixed inset-0 z-10 bg-overlay motion-overlay" />
+        <Drawer.Viewport className="fixed inset-0 z-10 flex items-end justify-center pt-6 regular:items-center regular:pt-0">
+          <Drawer.Popup ref={popup} className="flex max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-t-4xl bg-sheet outline-none elevated motion-drawer regular:max-h-sheet regular:max-w-xl regular:rounded-3xl" finalFocus={focoAoFechar} initialFocus={() => popup.current?.querySelector<HTMLElement>('[data-titulo]') ?? true}>
+            <div className="flex min-h-0 flex-col">{conteudo}</div>
           </Drawer.Popup>
         </Drawer.Viewport>
       </Drawer.Portal>
@@ -29,20 +31,15 @@ export function Folha({ children, fechar, focoAoFechar }: { children: ReactNode;
   )
 }
 
-const TituloDaFolha = ({ children, className = 'tit-folha' }: { children: ReactNode; className?: string }) => (
-  <Drawer.Title className={className} tabIndex={-1} data-titulo>{children}</Drawer.Title>
-)
-
 /** Folha com título e botão de fechar. */
 export function FolhaDeLeitura({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <>
-      <div className="topo">
-        <span />
-        <Drawer.Close onClickCapture={umClique} className="bt redondo" aria-label="Fechar"><XIcon weight="bold" aria-hidden /></Drawer.Close>
+      <div className="flex shrink-0 justify-end px-4 pt-3.5 pb-2">
+        <Drawer.Close onClickCapture={umClique} className={REDONDO} aria-label="Fechar"><XIcon weight="bold" aria-hidden /></Drawer.Close>
       </div>
-      <Drawer.Content className="corpo">
-        <TituloDaFolha>{titulo}</TituloDaFolha>
+      <Drawer.Content className="grid auto-rows-max content-start gap-8 overflow-y-auto overscroll-contain px-5 pt-2.5 pb-safe-7">
+        <Drawer.Title className="text-title font-bold outline-none" tabIndex={-1} data-titulo>{titulo}</Drawer.Title>
         {children}
       </Drawer.Content>
     </>
@@ -63,16 +60,16 @@ export function Confirmar({ pedido, fechar }: { pedido: Confirmacao | null; fech
   return (
     <AlertDialog.Root open={pedido !== null} onOpenChange={(aberto) => { if (!aberto) fechar() }}>
       <AlertDialog.Portal>
-        <AlertDialog.Backdrop className="veu alto" />
-        <AlertDialog.Popup className="acoes">
+        <AlertDialog.Backdrop className="fixed inset-0 z-20 bg-overlay motion-overlay" />
+        <AlertDialog.Popup className="fixed inset-x-2 bottom-safe-2 z-20 mx-auto grid max-h-11/12 max-w-md gap-2 overflow-y-auto rounded-4xl bg-popover px-4 pt-5 pb-4 outline-none motion-dialog regular:inset-0 regular:m-auto regular:h-max regular:w-xs regular:rounded-3xl">
           {p !== null && (
             <>
-              <div className="txts">
-                <AlertDialog.Title>{p.titulo}</AlertDialog.Title>
-                {p.texto !== undefined && <AlertDialog.Description className="sec peq">{p.texto}</AlertDialog.Description>}
+              <div className="grid gap-1 px-2 pb-2.5">
+                <AlertDialog.Title className="font-semibold">{p.titulo}</AlertDialog.Title>
+                {p.texto !== undefined && <AlertDialog.Description className={DETALHE}>{p.texto}</AlertDialog.Description>}
               </div>
-              <button type="button" className="bt largo apagar" onClick={p.confirmar}>{p.acao}</button>
-              <AlertDialog.Close className="bt largo">{p.cancelar}</AlertDialog.Close>
+              <button type="button" className={estiloDoBotao({ largo: true, perigo: true })} onClick={p.confirmar}>{p.acao}</button>
+              <AlertDialog.Close className={estiloDoBotao({ largo: true })}>{p.cancelar}</AlertDialog.Close>
             </>
           )}
         </AlertDialog.Popup>

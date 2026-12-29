@@ -1,5 +1,5 @@
-import { CaretRightIcon } from '@phosphor-icons/react'
 import { mesEAno, reais } from '../comum/formato'
+import { Grupo, Linha, LinhaDeBotao, Secao } from '../pecas/listas'
 import type { Ano } from '../respostas/modelo'
 import { decimoDoAno, feriasDoAno, mesDasFeriasEm, type Simulacao } from '../respostas/situacao'
 
@@ -9,28 +9,23 @@ export function Extras({ simulacao, ano, abrir }: { simulacao: Simulacao; ano: A
   const decimo = decimoDoAno(simulacao, ano)
   const ferias = feriasDoAno(simulacao, ano)
   const comMes = mesDasFeriasEm(simulacao, ano) !== null
-  const linha = (folha: string, titulo: string, detalhe: string | null, valor: number) => (
-    <button type="button" className="linha toca" aria-haspopup="dialog" onClick={() => { abrir(folha) }}>
-      <span className="rot"><span>{titulo}</span>{detalhe !== null && <span className="sec peq">{detalhe}</span>}</span>
-      <span className="val num">{reais(valor)}</span>
-      <CaretRightIcon className="icone sec" weight="bold" aria-hidden />
-    </button>
+  const linha = (folha: string, titulo: string, detalhe: string | undefined, valor: number) => (
+    <LinhaDeBotao titulo={titulo} detalhe={detalhe} seta abreFolha aoTocar={() => { abrir(folha) }}>{reais(valor)}</LinhaDeBotao>
   )
   return (
-    <section aria-labelledby="t-extras">
-      <h2 className="tit" id="t-extras">13º e férias em {ano}</h2>
-      <div className="grupo">
+    <Secao nivel="h2" id="t-extras" titulo={`13º e férias em ${ano}`}>
+      <Grupo>
         {linha(
           'decimo-terceiro',
           '13º salário',
-          ano === 2026 && decimo.avosDoCargo < 12 ? `Proporcional a ${quantosMeses(decimo.avosDoCargo)}` : null,
+          ano === 2026 && decimo.avosDoCargo < 12 ? `Proporcional a ${quantosMeses(decimo.avosDoCargo)}` : undefined,
           decimo.folha.liquido,
         )}
         {ferias
-          ? linha('ferias', 'Adicional de férias', comMes ? `Em ${mesEAno(ferias.pagamento)}` : null, ferias.liquido)
-          : <div className="linha"><span className="rot"><span>Adicional de férias</span><span className="sec peq">Depois de 12 meses de exercício</span></span></div>}
-        <button type="button" className="linha toca acao" aria-haspopup="dialog" onClick={() => { abrir('mes-a-mes') }}>Ver {Math.max(2027, ano)} mês a mês</button>
-      </div>
-    </section>
+          ? linha('ferias', 'Adicional de férias', comMes ? `Em ${mesEAno(ferias.pagamento)}` : undefined, ferias.liquido)
+          : <Linha titulo="Adicional de férias" detalhe="Depois de 12 meses de exercício" />}
+        <LinhaDeBotao titulo={`Ver ${Math.max(2027, ano)} mês a mês`} tom="acao" abreFolha aoTocar={() => { abrir('mes-a-mes') }} />
+      </Grupo>
+    </Secao>
   )
 }

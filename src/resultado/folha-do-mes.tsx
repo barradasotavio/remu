@@ -6,7 +6,8 @@ import { padraoEm, type PadraoNaData, PUBLICACAO_SUPOSTA_DO_PL, SEM_MUDANCAS, va
 import { iniciosDe, previdenciaEm, tetoEm } from '../motor/vigencia'
 import { parametros, type Fonte } from '../parametros/index'
 import { FolhaDeLeitura } from '../pecas/folhas'
-import { Linha, Secao } from '../pecas/listas'
+import { Grupo, Linha, LinhaDeLink, Secao } from '../pecas/listas'
+import { Apoio } from '../pecas/textos'
 import { useLoja } from '../respostas/loja'
 import { folhaDoMes, semMudancas, temMudanca, type Simulacao } from '../respostas/situacao'
 import { diferencaEmReais } from './frases'
@@ -50,9 +51,11 @@ function Comparacao({ simulacao, quando }: { simulacao: Simulacao; quando: Compe
   ].filter((x) => x !== false).join(' ')
   return (
     <Secao titulo="Diferença no líquido" nota={porques === '' ? undefined : porques}>
-      <Linha titulo="Com as regras de hoje">{reais(antes.liquido)}</Linha>
-      <Linha titulo="Com o “E se…?”">{reais(folha.liquido)}</Linha>
-      <Linha titulo="Diferença" total>{diferencaEmReais(folha.liquido - antes.liquido)}</Linha>
+      <Grupo>
+        <Linha titulo="Com as regras de hoje">{reais(antes.liquido)}</Linha>
+        <Linha titulo="Com o “E se…?”">{reais(folha.liquido)}</Linha>
+        <Linha titulo="Diferença" total>{diferencaEmReais(folha.liquido - antes.liquido)}</Linha>
+      </Grupo>
     </Secao>
   )
 }
@@ -115,25 +118,25 @@ export function FolhaDoMes({ simulacao, quando }: { simulacao: Simulacao; quando
   ]
   return (
     <FolhaDeLeitura titulo={`Como calculamos ${mesEAno(quando)}`}>
-      <p className="sec">
+      <Apoio>
         {ano === 2026 ? 'Os valores de 2026 já estão em vigor.' : 'Sem norma nova, valem os valores de 2026.'}
         {ano > 2026 && c.pl && ` O reajuste da Câmara é o PL 6.339/2026, com publicação suposta em ${dataPorExtenso(PUBLICACAO_SUPOSTA_DO_PL)}.`}
-      </p>
+      </Apoio>
       {ano > 2026 && (
         <>
           {temMudanca(c) && <Comparacao simulacao={simulacao} quando={quando} />}
-          <Secao titulo="Muda">{muda.length > 0 ? muda.map(([t, d]) => <Linha key={t} titulo={t} detalhe={d} />) : <Linha titulo="Nada" />}</Secao>
-          <Secao titulo="Repete 2026">{repete.map((t) => <Linha key={t} titulo={t} />)}</Secao>
+          <Secao titulo="Muda"><Grupo>{muda.length > 0 ? muda.map(([t, d]) => <Linha key={t} titulo={t} detalhe={d} />) : <Linha titulo="Nada" />}</Grupo></Secao>
+          <Secao titulo="Repete 2026"><Grupo>{repete.map((t) => <Linha key={t} titulo={t} />)}</Grupo></Secao>
         </>
       )}
       <Secao titulo="Fontes">
-        {fontes.map(([tema, fonte]) =>
-          fonte?.url === undefined ? null : (
-            <a key={tema} className="linha" href={fonte.url} target="_blank" rel="noopener noreferrer">
-              <span className="rot"><span className="acao">{tema}</span><span className="sec peq">{fonte.texto}</span></span>
-            </a>
-          ),
-        )}
+        <Grupo>
+          {fontes.map(([tema, fonte]) =>
+            fonte?.url === undefined ? null : (
+              <LinhaDeLink key={tema} titulo={tema} detalhe={fonte.texto} endereco={fonte.url} />
+            ),
+          )}
+        </Grupo>
       </Secao>
     </FolhaDeLeitura>
   )

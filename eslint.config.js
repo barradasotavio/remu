@@ -9,6 +9,9 @@ const MEDIDAS = [
 ]
 const COR_AVULSA = { selector: 'Literal[value=/^#[0-9a-f]{3,8}$|\\b(?:rgba?|hsla?|oklch|light-dark)\\(/i]', message: 'Cor avulsa. Use um token de src/estilo.css.' }
 
+/** O que uma tela pode escrever: só disposição, inclusive com as variantes de largura. */
+const DISPOSICAO = '(?:(?:regular|grande):)*(?:(?:inline-)?(?:grid|flex)|(?:flex|grow|shrink|basis|grid|auto|gap|items|justify|content|self|place|col|row|order|w|min-w|max-w)(?:-.+)?)'
+
 export default tseslint.config(
   { ignores: ['dist/', 'test-results/', 'playwright-report/'] },
   {
@@ -29,6 +32,19 @@ export default tseslint.config(
       'tailwind/no-conflicting-classes': 'error',
       'tailwind/no-restricted-classes': ['error', { restrict: MEDIDAS }],
       'no-restricted-syntax': ['error', COR_AVULSA],
+    },
+  },
+  {
+    files: ['src/*.tsx', 'src/{perguntas,resultado,compartilhar}/**/*.tsx'],
+    rules: {
+      'tailwind/no-restricted-classes': ['error', { restrict: [...MEDIDAS, { pattern: `^(?!${DISPOSICAO}$)`, message: 'Tela só usa classe de disposição. Leve a aparência para uma peça de src/pecas/.' }] }],
+      'no-restricted-syntax': [
+        'error',
+        COR_AVULSA,
+        { selector: 'JSXAttribute[name.name="style"]', message: 'Tela não usa style. Leve a aparência para uma peça de src/pecas/.' },
+        { selector: 'JSXAttribute[name.name="className"] > JSXExpressionContainer > :matches(Identifier, MemberExpression)', message: 'Escreva a classe na própria tela, e não em uma constante, que pode escapar do lint.' },
+        { selector: 'JSXOpeningElement[name.name=/^[A-Z]/] > JSXAttribute[name.name="className"]', message: 'Peça não recebe className. Use uma propriedade com nome.' },
+      ],
     },
   },
   {

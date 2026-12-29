@@ -1,6 +1,6 @@
-import { WarningCircleIcon } from '@phosphor-icons/react'
 import { useEffect, useRef } from 'react'
 import { useHoje } from '../comum/hoje'
+import { Enunciado, Erro } from '../pecas/textos'
 import { DEFINICOES } from './definicoes'
 import { passoAtual, useEdicao, type Edicao } from './edicao'
 
@@ -20,23 +20,18 @@ export function Pergunta({ edicao, lugar, funcaoSuposta }: { edicao: Edicao; lug
     alvo?.focus({ preventScroll: true })
     if (lugar === 'pagina') window.scrollTo(0, 0)
     else {
-      const painel = alvo?.closest('.painel')
+      const painel = alvo?.closest('[data-painel]')
       // Com a página rolada, a barra do topo cobriria o começo do painel.
       if (painel && painel.getBoundingClientRect().top < 60) painel.scrollIntoView({ block: 'start' })
     }
   }, [passo, lugar])
 
   return (
-    <div className="pergunta" ref={caixa}>
-      <div className="cab">
-        {lugar === 'pagina'
-          ? <h1 tabIndex={-1} data-titulo id="titulo-da-pergunta">{titulo}</h1>
-          : <h2 tabIndex={-1} data-titulo id="titulo-da-pergunta">{titulo}</h2>}
-        {descricao !== '' && <p className="sec">{descricao}</p>}
-      </div>
+    <div className="grid content-start gap-7" ref={caixa}>
+      <Enunciado nivel={lugar === 'pagina' ? 'h1' : 'h2'} id="titulo-da-pergunta" titulo={titulo} descricao={descricao} />
       <definicao.Corpo d={edicao.d} base={edicao.base} hoje={hoje} erro={edicao.erro} funcaoSuposta={funcaoSuposta} mudar={mudar} ir={ir} voltar={voltar} />
       <div role="alert">
-        {edicao.erro && <p className="msg"><WarningCircleIcon className="icone" weight="bold" aria-hidden />{edicao.erro.texto}</p>}
+        {edicao.erro && <Erro>{edicao.erro.texto}</Erro>}
       </div>
     </div>
   )
