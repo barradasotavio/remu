@@ -45,10 +45,7 @@ export function mensalidade(p: Pessoa, c: Competencia, cenario: Cenario): Centav
   }
 }
 
-/** Falso para quem não paga mensalidade: ainda não nasceu ou perdeu a condição de dependente. */
-export const podeNoProSaude = (p: Pessoa, c: Competencia, cenario: Cenario): boolean => mensalidade(p, c, cenario) > 0
-
-export interface Familia {
+interface Familia {
   readonly dependentesNoImposto: number
   readonly criancasNoPreEscolar: number
   readonly preEscolar: Centavos

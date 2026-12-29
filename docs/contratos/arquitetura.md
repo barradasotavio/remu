@@ -1,6 +1,6 @@
 # Arquitetura
 
-Stack, organização do código e gates do remu. Confirmada pelo mantenedor em 28/12/2026. É o alvo da construção: o `package.json` mostra o que já existe.
+Stack, organização do código e gates do remu. Confirmada pelo mantenedor em 28/12/2026.
 
 ## Stack
 
@@ -9,7 +9,7 @@ Stack, organização do código e gates do remu. Confirmada pelo mantenedor em 2
 | Interface | React com React Compiler, TypeScript estrito, Vite | Violação das regras do Compiler no lint é erro |
 | Publicação | GitHub Pages por GitHub Actions, em `barradasotavio.github.io/remu` | Só arquivos estáticos; `base` é `/remu/` |
 | Rotas | React Router com hash | O motivo está no [ADR 0001](../adr/0001-site-estatico-sem-servidor.md) |
-| Componentes | shadcn sobre Base UI, Tailwind, ícones Phosphor | Celular primeiro |
+| Componentes | Base UI com peças próprias em `src/pecas/`, Tailwind, ícones Phosphor | Celular primeiro |
 | Gráficos | Recharts | Todo gráfico tem uma tabela equivalente |
 | Estado | Zustand com `localStorage` | A pessoa pode exportar, importar e apagar tudo |
 | Validação | Valibot | Valida parâmetros, dados salvos ou importados e links |
@@ -24,7 +24,9 @@ O uso offline (PWA) fica para depois da primeira versão, para ninguém calcular
 
 - `src/motor/`: cálculo puro.
 - `src/parametros/`: tabelas legais.
-- `src/<área>/`: telas, por domínio.
+- `src/perguntas/`, `src/resultado/`, `src/compartilhar/`: telas.
+- `src/respostas/`: dados salvos e a ponte com o motor.
+- `src/pecas/` e `src/comum/`: o que as telas dividem.
 - `docs/contratos/`: regra em vigor. `docs/pesquisa/`: o porquê, com fontes. `docs/adr/`: decisões difíceis de reverter.
 
 ## Motor
@@ -50,7 +52,9 @@ Um cenário é uma base comum mais premissas que a pessoa escolhe no "E se…?",
 
 ## Links compartilháveis
 
-O link leva só cargo, padrão, função, percentuais e premissas, sempre depois do `#`. Data de exercício, dependentes, idades, pensões (inclusive o percentual), consignações e saúde ficam fora, assim como qualquer outro dado. A pessoa vê uma prévia do conteúdo antes de copiar, porque quem recebe o link consegue lê-lo.
+O link leva só o ano na tela, cargo, padrão, função, percentuais e premissas, sempre depois do `#`. Data de exercício, dependentes, idades, pensões (inclusive o percentual), consignações e saúde ficam fora, assim como qualquer outro dado. A pessoa vê uma prévia do conteúdo antes de copiar, porque quem recebe o link consegue lê-lo.
+
+O padrão do link é o que a tela mostra no ano escolhido, para não revelar a data da progressão. O adicional de especialização vai somado, sem os títulos. A página recebida supõe previdência limitada ao teto do RGPS, avisa disso e não altera as respostas salvas de quem a abre.
 
 ## Pesquisa de UX
 
@@ -61,10 +65,10 @@ Cada fluxo passa por pesquisa, hipóteses, protótipo com dados fictícios, vere
 | Comando | Quando | O que roda | Meta |
 |---|---|---|---|
 | `pnpm check` | Antes do commit | Lint, tipos e testes, incluindo parâmetros e privacidade | 20 s |
-| `pnpm check:full` | No CI; o deploy depende dele | Tudo acima, fallow, build e poucas jornadas no Chrome com axe | 2 min |
+| `pnpm check:full` | No CI, em PRs e na `main`; o push na `main` só publica se ele passar | Tudo acima, fallow, build e poucas jornadas no Chrome com axe | 2 min |
 
 - Os tempos são metas, não medições.
-- O gate só verifica; a correção automática é um comando separado.
+- O gate só verifica, sem corrigir.
 - A checagem de privacidade barra planilhas, PDFs e CPFs no repositório.
 - Cada regra é testada na camada mais baixa que a cobre. Além dos checks listados aqui, um novo só entra depois que a regra for quebrada uma vez.
 - Cada comando roda todos os seus testes, sem selecionar pelo que mudou, enquanto o `pnpm check` couber na meta.

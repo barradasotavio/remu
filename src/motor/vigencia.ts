@@ -12,7 +12,7 @@ interface Entrada<T> {
 /** Primeira competência com regras completas. O passado entra como regras novas. */
 export const PRIMEIRA_COMPETENCIA: Competencia = { ano: 2026, mes: 7 }
 /** Depois deste ano, os valores vigentes se repetem como projetados. */
-export const ULTIMO_ANO_PUBLICADO = 2026
+const ULTIMO_ANO_PUBLICADO = 2026
 
 /** Publicação suposta quando a pessoa liga o PL: o prazo de sanção. */
 export const PUBLICACAO_SUPOSTA_DO_PL: Data = '2027-01-12'
@@ -25,7 +25,7 @@ export function exigirCobertura(c: Competencia): void {
 }
 
 /** Data em que a entrada passa a valer no cenário, ou null se o evento não ocorre nele. */
-export function inicioNoCenario(inicio: Inicio, cenario: Cenario): Data | null {
+function inicioNoCenario(inicio: Inicio, cenario: Cenario): Data | null {
   if (typeof inicio === 'string') return inicio
   if (cenario.publicacaoDoPl === null) return null
   return inicio.data !== undefined && inicio.data > cenario.publicacaoDoPl ? inicio.data : cenario.publicacaoDoPl

@@ -6,7 +6,7 @@ export type Cargo = 'analista' | 'tecnico'
 /** 0 é sem função. */
 export type NivelFuncao = 0 | 1 | 2 | 3 | 4 | 5 | 6
 
-export type Parentesco = 'filho' | 'conjuge' | 'pais' | 'ex-conjuge' | 'irmao-invalido'
+type Parentesco = 'filho' | 'conjuge' | 'pais' | 'ex-conjuge' | 'irmao-invalido'
 
 export interface Pessoa {
   readonly parentesco: Parentesco
@@ -20,7 +20,7 @@ export interface Pessoa {
   readonly proSaude: boolean
 }
 
-export type Pensao =
+type Pensao =
   | { readonly tipo: 'fixa'; readonly valor: Centavos }
   | { readonly tipo: 'percentual'; readonly fracao: Fracao }
 

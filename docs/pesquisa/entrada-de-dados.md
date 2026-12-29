@@ -22,7 +22,7 @@ Entraram nos protótipos sem comentário dele:
 
 ## Em aberto
 
-- **Função na base do PSSS:** o [contrato](../contratos/regras-da-folha.md#previdência) a trata como opção do servidor, e o protótipo não pergunta. Só afeta quem não é limitado ao teto do RGPS.
+- **Função na base do PSSS:** o [contrato](../contratos/regras-da-folha.md#previdência) a trata como opção do servidor, e o app não pergunta. Só afeta quem não é limitado ao teto do RGPS.
 - **Consultoria no link compartilhável:** sem ela, quem recebe o link de um Consultor sem função vê um líquido sem o acréscimo.
 
 ## Evidências

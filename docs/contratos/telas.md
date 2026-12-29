@@ -2,7 +2,7 @@
 
 O que o simulador pergunta, supõe e mostra. O porquê e as evidências estão em [entrada de dados](../pesquisa/entrada-de-dados.md); as fórmulas, em [regras da folha](regras-da-folha.md).
 
-O mantenedor aprovou o fluxo e o visual em 28/12/2026, pelo [protótipo 2](https://claude.ai/artifact/7f8G7mkZndHWrr1xur3p7z) (acesso privado). O que traz **[sem veredito]** também é para implementar assim, mas ele ainda não o avaliou.
+O mantenedor aprovou o fluxo e o visual em 28/12/2026, pelo [protótipo 2](https://claude.ai/artifact/7f8G7mkZndHWrr1xur3p7z) (acesso privado). O que traz **[sem veredito]** também vale, mas ele ainda não o avaliou.
 
 ## Primeiras perguntas
 
@@ -12,7 +12,7 @@ Uma por tela. Depois delas já aparece o líquido estimado.
 2. **Data de exercício.** Um segundo botão, "Informar o padrão", pula a data.
 3. **Confirmação do padrão** deduzido da data ([Progressão](regras-da-folha.md#progressão)).
 
-Se o padrão estiver errado, ou se a pessoa pulou a data, ela escolhe o padrão e informa mês e ano em que chegou a ele; conta o dia 1º **[dedução]**. No padrão 10, essa data não é pedida. Se a data já daria direito ao padrão seguinte, mostra erro e pede para conferir ou escolher "Não sei". Com "Não sei", o padrão fica igual até 2030, e o resultado oferece "Informar a data".
+Se o padrão estiver errado, ou se a pessoa pulou a data, ela escolhe o padrão e informa mês e ano em que chegou a ele; conta o dia 1º **[dedução]** ou, se faz exatos 12 meses, o último dia do mês, porque a progressão pode ainda não ter chegado. No padrão 10, essa data não é pedida. Se a data já daria direito ao padrão seguinte, mostra erro e pede para conferir ou escolher "Não sei". Com "Não sei", o padrão fica igual até 2030, e o resultado oferece "Informar a data".
 
 ## Fila de perguntas
 
@@ -35,7 +35,7 @@ Perguntas adiáveis, uma por vez, nesta ordem. Enquanto não há resposta, o res
 
 **Consultoria.** "Sim" marca a FC-3, se a pessoa ainda não respondeu sobre função. As outras situações são outra função, sem função, cargo em comissão e outro órgão ([regra](regras-da-folha.md#consultor-legislativo)).
 
-**Família.** Uma lista só, usada também pelo Pró-Saúde. De cada pessoa, pede parentesco, mês e ano de nascimento (o protótipo pede só o ano, porque calcula apenas dezembro). O simulador deduz pela idade quem pode contar em cada item, mês a mês, e a pessoa liga ou desliga. Se alguém conta para o pré-escolar, pergunta também a UF, com o DF já selecionado.
+**Família.** Uma lista só, usada também pelo Pró-Saúde. De cada pessoa, pede parentesco, mês e ano de nascimento. O simulador deduz pela idade quem pode contar em cada item, mês a mês, e a pessoa liga ou desliga. Se alguém conta para o pré-escolar, pergunta também a UF, com o DF já selecionado.
 
 | Parentesco | Pergunta também | Pré-escolar | Imposto de renda | Pró-Saúde |
 |---|---|---|---|---|
@@ -51,7 +51,7 @@ Perguntas adiáveis, uma por vez, nesta ordem. Enquanto não há resposta, o res
 
 Tela única: líquido, linha do tempo, próxima pergunta da fila, "E se…?", 13º e férias, composição e respostas. Cada resposta tem "Alterar", sem refazer o caminho.
 
-**Linha do tempo.** Barras de 2026 a 2030, que também escolhem o ano. Cada ano mostra o líquido de **dezembro**, sem o 13º. Os anos sem norma têm contorno tracejado.
+**Linha do tempo.** Barras de 2026 a 2030, que também escolhem o ano. Cada ano mostra o líquido de **dezembro**, sem o 13º, e o padrão que vale na maior parte desse mês. Os anos sem norma têm contorno tracejado.
 
 **Frase do ano.** Uma só, logo abaixo do líquido. Tocá-la abre o que foi repetido, o que mudou e as fontes.
 
@@ -84,14 +84,23 @@ Mostra a diferença em reais no ano escolhido ou, com 2026 na tela, em 2027. Se 
 
 Sem o mês das férias, o adicional usa os valores de dezembro e fica fora do mês a mês, que convida a escolher o mês. O mês informado vale para todos os anos.
 
+**Compartilhar e levar.** Ficam no fim das respostas **[sem veredito]**:
+
+| Item | Mostra |
+|---|---|
+| Compartilhar o cenário | O que quem recebe verá, inclusive o líquido, e "Copiar link" ([o que o link leva](arquitetura.md#links-compartilháveis)) |
+| Levar para outro aparelho | "Exportar respostas" e "Importar respostas", com aviso de que o arquivo tem tudo o que a pessoa respondeu. Importar pede confirmação antes de trocar as respostas |
+
+A página de quem recebe o link é só de leitura e termina em "Fazer a minha simulação" ou, para quem já tem respostas, "Ver a minha simulação".
+
 ## Visual
 
 Base: [HIG](https://developer.apple.com/design/human-interface-guidelines/).
 
-- **Perguntas da fila e "Alterar":** folha sobre o resultado no celular; painel ao lado do resultado no desktop. Nos dois, o líquido se atualiza durante a resposta.
+- **Perguntas da fila e "Alterar":** folha sobre o resultado no celular; painel ao lado do resultado no desktop. Nos dois, o líquido se atualiza durante a resposta. Data de exercício, padrão e pessoa da família só contam ao concluir a etapa.
 - **Barra do topo:** mostra o líquido quando ele sai da tela.
 - **Data de exercício:** três campos.
-- **Cor:** fundo neutro e um verde para ações e dados. Vermelho só para erro, apagar e descartar. Nenhuma informação depende só da cor.
+- **Cor:** fundo neutro e um verde para ações e dados. Vermelho só para erro e para apagar, descartar ou trocar respostas. Nenhuma informação depende só da cor.
 - **Texto:** segue o tamanho preferido da pessoa, sem corte nem rolagem lateral.
 - **Tema:** segue o do sistema, sem controle próprio.
 - **"Apagar respostas":** pede confirmação e não tem desfazer.

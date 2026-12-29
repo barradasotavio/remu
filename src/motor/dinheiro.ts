@@ -2,7 +2,7 @@
 export type Centavos = number
 /** Fração exata: [numerador, denominador]. */
 export type Fracao = readonly [number, number]
-export type Modo = 'truncar' | 'meio-para-cima'
+type Modo = 'truncar' | 'meio-para-cima'
 
 /** Única função que arredonda. Recebe um numerador não negativo, em centavos. */
 export function dividir(numerador: number, denominador: number, modo: Modo): Centavos {
