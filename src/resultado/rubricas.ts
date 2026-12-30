@@ -15,6 +15,7 @@ const REMUNERACAO: Lista = [
 ]
 const OUTROS_CREDITOS: Lista = [
   ['horas-extras', 'Horas extras'],
+  ['sessao-noturna', 'Sessão noturna'],
   ['terco-de-ferias', 'Adicional de férias'],
   ['abono-de-permanencia', 'Abono de permanência'],
   ['auxilio-alimentacao', 'Auxílio-alimentação'],

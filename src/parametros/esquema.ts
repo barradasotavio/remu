@@ -107,7 +107,7 @@ export const esquemas = {
   proSaude: tema(v.pipe(v.array(faixaDeIdade), v.check((f) => crescentes(f), FORA_DE_ORDEM))),
   coparticipacao: tema(centavos),
   sindilegis: tema(v.strictObject({ percentual: fracao, minimo: centavos, maximo: centavos })),
-  jornada: tema(v.strictObject({ horasDoMes: inteiro, diasDoAuxilio: inteiro, acrescimo: fracao, acrescimoDeDomingo: fracao })),
+  jornada: tema(v.strictObject({ horasDoMes: inteiro, diasDoAuxilio: inteiro, acrescimo: fracao, acrescimoDeDomingo: fracao, acrescimoDaSessaoNoturna: fracao })),
   decimoTerceiro: tema(
     v.strictObject({
       mesDoAdiantamento: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(12)),

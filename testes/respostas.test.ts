@@ -90,7 +90,7 @@ describe('respostas', () => {
 
   it('zerar um ajuste devolve as respostas de antes', () => {
     const r = comAjuste(respostas(), { ano: 2027, mes: 3 }, { faltas: 2 })
-    expect(r.ajustes).toEqual({ '2027-03': { horas50: 0, horas100: 0, horasAMenos: 0, faltas: 2 } })
+    expect(r.ajustes).toEqual({ '2027-03': { horas50: 0, horas100: 0, noturnas: 0, horasAMenos: 0, faltas: 2 } })
     expect(comAjuste(r, { ano: 2027, mes: 3 }, { faltas: 0 })).toEqual(respostas())
   })
 
@@ -104,10 +104,10 @@ describe('respostas', () => {
   })
 
   it('o mês diz o que só entra ou sai nele', () => {
-    const ajuste = { horas50: 0, horas100: 0, horasAMenos: 0, faltas: 0 }
+    const ajuste = { horas50: 0, horas100: 0, noturnas: 0, horasAMenos: 0, faltas: 0 }
     const texto = (m: Partial<Parameters<typeof doQueSeSoma>[0]>) => doQueSeSoma({ decimoTerceiro: null, anoDasFerias: null, ajuste, ...m }, 2027)
-    expect([texto({}), texto({ anoDasFerias: 2027 }), texto({ anoDasFerias: 2028, ajuste: { horas50: 6, horas100: 4, horasAMenos: 1, faltas: 1 } })]).toEqual([
-      '', 'Com adicional de férias', 'Com adicional de férias de 2028, 10 horas extras, 1 hora a menos e 1 falta',
+    expect([texto({}), texto({ anoDasFerias: 2027 }), texto({ anoDasFerias: 2028, ajuste: { horas50: 6, horas100: 4, noturnas: 2, horasAMenos: 1, faltas: 1 } })]).toEqual([
+      '', 'Com adicional de férias', 'Com adicional de férias de 2028, 10 horas extras, 2 horas de sessão noturna, 1 hora não trabalhada e 1 falta',
     ])
   })
 
@@ -154,7 +154,7 @@ describe('link', () => {
       consignados: 67890,
       limitadoAoRgps: true,
       ferias: { 2027: 7, 2028: 'nenhuma' },
-      ajustes: { '2028-02': { horas50: 10, horas100: 0, horasAMenos: 3, faltas: 1 } },
+      ajustes: { '2028-02': { horas50: 10, horas100: 0, noturnas: 4, horasAMenos: 3, faltas: 1 } },
     }),
     cenario: { pl: true, teto: { ligado: true, percentual: 7, anos: 2 }, inflacao: { inss: true, imposto: false } },
     ano: 2028,

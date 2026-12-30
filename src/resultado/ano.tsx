@@ -94,7 +94,7 @@ export function VisaoDoAno({ simulacao, quando: { ano, mes }, frase, escolher, a
         aoTocar={() => { abrir('calculo') }}
       />
       <DecimoEFerias simulacao={simulacao} ano={ano} abrir={abrir} />
-      <Secao nivel="h2" id="t-meses" titulo="Mês a mês" nota="Abra um mês para ver as rubricas e informar horas extras ou faltas.">
+      <Secao nivel="h2" id="t-meses" titulo="Mês a mês" nota="Abra um mês para ver as rubricas e informar horas extras, sessão noturna ou faltas.">
         <Grupo>
           {feriasSemMes && <Linha titulo="Sem mês definido" detalhe="Adicional de férias">{reais(feriasSemMes.liquido)}</Linha>}
           {meses.map((m) => (

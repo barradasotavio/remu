@@ -72,6 +72,8 @@ export interface Ajuste {
   readonly horas50: number
   /** Horas extras em domingo ou feriado. */
   readonly horas100: number
+  /** Horas de sessão noturna, das 19h às 21h. */
+  readonly noturnas: number
   readonly horasAMenos: number
   readonly faltas: number
 }
@@ -95,6 +97,7 @@ export type Codigo =
   | 'pre-escolar'
   | 'corte-do-teto'
   | 'faltas'
+  | 'sessao-noturna'
   | 'horas-a-menos'
   | 'psss'
   | 'legisprev'

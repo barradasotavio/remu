@@ -122,11 +122,11 @@ O "1º período de férias" vale só para o ano mostrado:
 | Um mês | O adicional soma ao mês anterior. O de janeiro sai em dezembro do ano anterior |
 | "Nenhum" | A linha do adicional continua, com R$ 0,00 |
 
-**Mês a mês.** O que entra em cada mês. O detalhe da linha diz o que é só dele: 13º, adicional, horas, faltas, progressão, reajuste e função maior.
+**Mês a mês.** O que entra em cada mês. O detalhe da linha diz o que é só dele: 13º, adicional, horas (extras, de sessão noturna e não trabalhadas), faltas, progressão, reajuste e função maior.
 
 ### Mês
 
-- **Só naquele mês:** horas extras com 50% e com 100% de acréscimo, até 44 somadas; horas não trabalhadas, até 99; faltas, até 22 dias. Cada uma tem botões de menos e mais e campo para digitar. A nota diz quanto elas mudam o que a pessoa recebe e que o valor é estimativa ([contas](regras-da-folha.md#horas-e-faltas)). Ficam fora do líquido e do gráfico da visão geral, que mostram o que se repete.
+- **Só naquele mês:** horas extras com 50% e com 100% de acréscimo, até 44 somadas; horas de sessão noturna, até 46; horas não trabalhadas, até 99, para atraso ou saída antecipada; dias de falta, até 22, para o dia inteiro sem justificativa. O acréscimo da sessão noturna aparece como estimado, e a nota pede só as horas que passaram da jornada semanal. Cada uma tem botões de menos e mais e campo para digitar. A nota diz quanto elas mudam o que a pessoa recebe e que o valor é estimativa ([contas](regras-da-folha.md#horas-e-faltas)). Ficam fora do líquido e do gráfico da visão geral, que mostram o que se repete.
 - **Rubricas:** quatro blocos, cada um fechado pelo seu total: remuneração, bruto, descontos e "Você recebe". O 13º do mês entra com os descontos dele em separado.
 
 ### Compartilhar
@@ -141,7 +141,7 @@ Base: [HIG](https://developer.apple.com/design/human-interface-guidelines/).
 - **Perguntas da fila e alteração de resposta:** tela inteira no celular; painel ao lado do resultado no desktop, onde o líquido se atualiza durante a resposta. Data de exercício, padrão e pessoa da família só contam ao concluir a etapa. As perguntas não mostram o líquido.
 - **Folha:** para consulta, uma por vez, no máximo com um ajuste opcional, como os meses na função no 13º de 2026. As perguntas usam tela ou painel.
 - **Opção que depende de outra:** fica sempre na tela, desativada enquanto não vale. O que não se aplica pelos dados já informados, como idade ou título, não aparece.
-- **Campos:** rótulo e campo na mesma linha, menos nas datas de exercício e de chegada ao padrão, com o rótulo acima.
+- **Campos:** rótulo e campo na mesma linha; com texto ampliado, o campo pode descer para a linha de baixo.
 - **Texto:** só o que muda a decisão da pessoa. Uma linha de lista tem no máximo um detalhe curto; explicação e fonte ficam nas folhas.
 - **Agrupamento:** o espaço entre seções é bem maior que o espaço dentro delas. Valor curto fica à direita, na linha do rótulo. As linhas de um mesmo bloco têm a mesma altura mínima: a de duas linhas de texto, se alguma tiver detalhe ou campo. Prefira rótulos que caibam em uma linha a 390 px.
 - **Escolha múltipla:** caixa de seleção quadrada. **Escolha única:** marca de visto à direita.

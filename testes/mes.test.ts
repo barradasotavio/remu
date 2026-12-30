@@ -237,6 +237,27 @@ describe('horas e faltas', () => {
     expect(valorDe(com({ horas100: 1 }, topo), 'horas-extras')).toBe(Math.round((4636619 * 2) / 200))
   })
 
+  it('sessão noturna vale 1/200 com 50%, paga imposto e fica fora da previdência', () => {
+    const f = com({ noturnas: 10 })
+    expect(valorDe(f, 'sessao-noturna')).toBe(Math.round((devida * 15) / 200))
+    expect(valorDe(f, 'horas-extras')).toBe(0)
+    expect(valorDe(f, 'psss')).toBe(valorDe(base, 'psss'))
+    expect(f.liquido).toBe(com({ horas50: 10 }).liquido)
+  })
+
+  it('horas entram na base do Sindilegis, e faltas só pelos tributos', () => {
+    const s = tecnico({ sindilegis: true, funcao: { nivel: 0, inicio: null } })
+    const baseDe = (ajuste: Partial<Ajuste>) => {
+      const f = com(ajuste, s)
+      const memoria = f.rubricas.find((r) => r.codigo === 'sindilegis')?.memoria['base'] ?? 0
+      return memoria + valorDe(f, 'psss') + valorDe(f, 'legisprev') + valorDe(f, 'imposto-de-renda')
+    }
+    const extra = com({ noturnas: 2 }, s)
+    expect(baseDe({ noturnas: 2 }) - baseDe({})).toBe(valorDe(extra, 'sessao-noturna'))
+    expect(baseDe({ horasAMenos: 3 }) - baseDe({})).toBe(-valorDe(com({ horasAMenos: 3 }, s), 'horas-a-menos'))
+    expect(baseDe({ faltas: 1 })).toBe(baseDe({}))
+  })
+
   it('hora não trabalhada desconta 1/200 e reduz o imposto', () => {
     const f = com({ horasAMenos: 6 })
     expect(valorDe(f, 'horas-a-menos')).toBe(Math.round((devida * 6) / 200))

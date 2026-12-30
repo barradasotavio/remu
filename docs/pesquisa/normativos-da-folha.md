@@ -55,7 +55,8 @@ Ao comparar com a planilha, espere divergência nestes pontos:
 - **Teto do RGPS:** sobe em 2027 e volta ao valor de 2026 a partir de 2028.
 - **Redutor do IR:** usa `78,62 − 1,133145 × renda`, e um `MAX` impede a redução.
 - **Consultor Legislativo:** o acréscimo de 0,50 entra só na base do PSSS, e sobre a base errada.
-- **Faltas:** a fórmula prevê reduzir os auxílios, mas sempre dá zero.
+- **Faltas:** a fórmula prevê reduzir os auxílios, mas sempre dá zero. Para quem passa do teto só com o cargo, a falta também diminui o corte, o que anula o desconto, no todo ou em parte.
+- **Hora extra:** paga toda hora extra com 50%, inclusive em dia útil, domingo e feriado, e sem limite de horas.
 - **Teto constitucional:** a aba proporcional soma cargo e função; no 13º, o teto só entra no adiantamento, não na parcela final.
 - **13º:** o LegisPrev segue os avos da função, mas o simulador usa a FC integral.
 - **Pró-Saúde:** pais não dependentes ficam zerados de 2026 a 2030, e o total exclui o titular.
@@ -78,13 +79,20 @@ Consulta em 29/12/2026.
 
 ## Sessão noturna
 
-Fora do simulador. Consulta em 29/12/2026. Falta confirmar se algum ato posterior aos citados mudou a regra.
+Consulta em 30/12/2026. A ficha do Ato da Mesa 24/2015 não registra mudança no art. 6º depois de 2017. A planilha de origem não calcula sessão noturna.
 
 - **O que é:** hora de efetivo durante sessão da Câmara ou do Congresso a partir das 19h, no máximo 2 por dia, sem autorização prévia do Diretor-Geral ([Ato da Mesa 24/2015](https://www2.camara.leg.br/legin/int/atomes/2015/atodamesa-24-6-maio-2015-780669-publicacaooriginal-146808-cd-mesa.html), art. 6º, com a redação do [Ato da Mesa 192/2017](https://www2.camara.leg.br/legin/int/atomes/2017/atodamesa-192-8-junho-2017-785036-publicacaooriginal-153013-cd-mesa.html)).
 - **Quando é paga:** só o que passa de 40 horas semanais trabalhadas (30 para médico e fisioterapeuta), em apuração mensal, e só para quem fica até as 21h ou até o fim da sessão, se ela acabar antes.
 - **Sessão que atrasa ou não começa:** a espera desde as 19h é paga se a sessão começar; se não, conta como jornada comum.
 - **Quem pode fazer:** cada órgão tem uma [quota](https://www2.camara.leg.br/transparencia/recursos-humanos/servidores/quotas-de-sessao-noturna).
-- **Valor:** o art. 6º não diz a base, o divisor nem o acréscimo. Sessão noturna não é hora extra, e a conta da hora extra não serve de suposição. A busca da norma está na [issue 4](https://github.com/barradasotavio/remu/issues/4).
+- **Quem não recebe:** quem tem jornada reduzida e quem opera raios X, salvo em função administrativa sem exposição. Uma ausência ou intervalo registrado entre 19h e 21h torna o tempo jornada comum ([Portaria 186/2015](https://www2.camara.leg.br/legin/int/portar/2015/portaria-186-24-junho-2015-781090-normaatualizada-cd-dg.pdf), arts. 7º, § 6º, 26 e 31). Teletrabalho não é vedado em termos expressos.
+- **Valor:** nenhuma norma vigente que encontramos diz a base, o divisor nem o acréscimo. O simulador supõe 50% sobre a hora de 1/200, com FC, porque a sessão parece ser serviço extraordinário:
+  - A favor: o [Ato da Mesa 38/2000](https://www2.camara.leg.br/legin/int/atomes/2000/atodamesa-38-30-maio-2000-321252-publicacaooriginal-1-cd-mesa.html), sem revogação expressa, paga esse adicional pelas sessões extraordinárias; o Ato 24/2015, art. 5º, § 6º, ressalva a sessão ao dizer que o excedente em dia útil não é serviço extraordinário; a Lei 8.112/1990, art. 73, fixa 50% para esse serviço.
+  - Contra: a [Resolução 28/1998](https://www2.camara.leg.br/legin/fed/rescad/1998/resolucaodacamaradosdeputados-28-20-maio-1998-321132-normaatualizada-pl.html), art. 7º, III e IV, e a Portaria 186/2015, art. 26, tratam em separado o adicional de sessão noturna e o de serviço extraordinário.
+- **Tributos e teto:** dependem dessa classificação. Se for serviço extraordinário, fica fora do PSSS (Lei 10.887/2004, art. 4º, § 1º, XII). O teto tem a mesma dúvida da [hora extra](#horas-e-faltas).
+- **Limite mensal:** nenhum expresso. Falta saber se a sessão conta nas 44 horas por mês e 220 por ano da hora extra.
+
+A confirmação está na [issue 4](https://github.com/barradasotavio/remu/issues/4).
 
 ## Horas e faltas
 
@@ -93,13 +101,14 @@ Conferido em 30/12/2026, no [Ato da Mesa 24/2015 atualizado](https://www2.camara
 | Ponto | Situação |
 |---|---|
 | Acréscimos de 50% em sábado e ponto facultativo e de 100% em domingo e feriado | Ato 24, art. 5º, § 5º |
-| Hora extra em dia útil | Não existe: o excedente vai ao banco de horas (art. 5º, § 6º). A planilha a pagava com 50% |
+| Hora extra em dia útil | Não existe: o excedente vai ao banco de horas (art. 5º, § 6º). |
 | Limites de 44 h por mês e 220 h por ano, com autorização prévia | Ato 24, art. 5º, §§ 2º a 4º. O simulador não confere o limite anual |
-| Desconto da jornada incompleta | Ato 24, art. 2º, § 1º, e Lei 8.112, art. 44, II. Compensável até o fim do mês seguinte |
-| Perda do dia por falta | Lei 8.112, art. 44, I. O 1/30 não está escrito |
+| Desconto da jornada incompleta | Ato 24, art. 2º, § 1º, e Lei 8.112, art. 44, II. Compensável até o fim do mês seguinte. O 1/200 não está escrito |
+| Perda do dia por falta | Lei 8.112, art. 44, I, e Ato 24, art. 4º, § 5º. Não se compensa (Portaria 186, art. 10, II, "c"). O 1/30 não está escrito |
+| Horas e faltas em separado | A norma e a planilha as separam. Que a falta reduz a base do PSSS e as horas não trabalhadas não a reduzem consta só na planilha |
 | Hora extra fora do PSSS | [Lei 10.887/2004](https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l10.887.htm), art. 4º, § 1º, XII, lida em resumo |
 | Divisor 200 e FC na base | Sem norma da Câmara. O STJ ([REsp 1.019.492](https://www.lexml.gov.br/urn/urn:lex:br:superior.tribunal.justica;turma.6:acordao;resp:2011-02-03;1019492-1083909)) usa 200 para servidor federal de 40 horas, e a [Resolução CJF 4/2008](https://www.cjf.jus.br/publico/biblioteca/Res%20004-2008.pdf), arts. 44 e 46, inclui a função. A Portaria 186, art. 16, conta a jornada por dias úteis × 8 h |
-| Hora extra fora do teto constitucional | Não confirmado. A Lei 8.112, arts. 42 e 61, a exclui, mas é anterior à EC 41/2003; o [TJDFT](https://www.tjdft.jus.br/institucional/imprensa/noticias/2017/abril/horas-extras-estao-sujeitas-a-incidencia-do-teto-constitucional-dos-servidores-publicos) já decidiu o contrário |
+| Hora extra fora do teto constitucional | Não confirmado. A Lei 8.112, arts. 42 e 61, a exclui, mas é anterior à EC 41/2003; o [TJDFT](https://www.tjdft.jus.br/institucional/imprensa/noticias/2017/abril/horas-extras-estao-sujeitas-a-incidencia-do-teto-constitucional-dos-servidores-publicos) já decidiu o contrário, e a [Resolução CNJ 14/2006](https://atos.cnj.jus.br/files/compilado2002322024122867705958b54a8.pdf), art. 3º, IV, que a Câmara [diz seguir](https://www2.camara.leg.br/transparencia/recursos-humanos/remuneracao/relatorios-consolidados-por-ano-e-mes/esclarecimentos-consulta-remuneracao), dá a esse serviço um limite próprio, igual ao teto |
 | Auxílio-alimentação, 1/22 por falta | Só na [Lei 8.460/1992](https://www2.camara.leg.br/legin/fed/lei/1992/lei-8460-17-setembro-1992-374241-normaatualizada-pl.html), art. 22, § 6º, dirigida ao Executivo |
 | Pré-escolar | O Ato da Mesa 82/2013, art. 6º, não cita falta entre os casos em que o auxílio cessa |
 

@@ -20,8 +20,6 @@ interface PropsDeData {
   readonly ate: Data
   /** Ano em que o calendário abre quando o campo está vazio. */
   readonly anoProvavel?: number
-  /** Rótulo à esquerda e campo à direita, dentro de um grupo. */
-  readonly emLinha?: boolean
   readonly invalido?: boolean
   readonly desativado?: boolean
 }
@@ -47,15 +45,14 @@ function PainelDoCalendario({ rotulo, children }: { rotulo: string; children: Re
 export function CampoDeData(p: PropsDeData) {
   const id = useId()
   const [aberto, setAberto] = useState(false)
-  const { rotulo, dica, precisao, valor, mudar, emLinha = false, invalido = false, desativado = false } = p
+  const { rotulo, dica, precisao, valor, mudar, invalido = false, desativado = false } = p
   const campo = (
-    <span className={cn('relative block grande:w-full', emLinha && 'w-36 spacing-rem')}>
+    <span className={cn('relative block spacing-rem grande:w-full', precisao === 'dia' ? 'w-44' : 'w-36')}>
       <CampoDeTexto
         id={id}
         comBotao
         numerico
-        alto={!emLinha}
-        aoFim={emLinha}
+        aoFim
         inputMode="numeric"
         autoComplete="off"
         placeholder={precisao === 'dia' ? 'dd/mm/aaaa' : 'mm/aaaa'}
@@ -94,11 +91,7 @@ export function CampoDeData(p: PropsDeData) {
       {dica !== undefined && <Detalhe id={`${id}-d`}>{dica}</Detalhe>}
     </>
   )
-  return emLinha ? (
-    <BaseDoCampo id={id} rotulo={textos} larga>{campo}</BaseDoCampo>
-  ) : (
-    <div className="grid w-60 max-w-full gap-1.5 text-detail spacing-rem grande:w-full"><label htmlFor={id}>{textos}</label>{campo}</div>
-  )
+  return <BaseDoCampo id={id} rotulo={textos} larga>{campo}</BaseDoCampo>
 }
 
 /** Mês que abre o calendário para ser trocado, dentro de um título. */

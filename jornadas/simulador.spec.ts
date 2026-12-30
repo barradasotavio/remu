@@ -269,14 +269,15 @@ test('horas extras e faltas mudam só o mês delas', async ({ page }, info) => {
   await page.getByRole('button', { name: /^Mais: Horas extras, Sábado/ }).click({ clickCount: 4 })
   // Os dois tipos somam 44 horas no mês.
   await expect(page.getByRole('button', { name: /^Mais: Horas extras, Sábado/ })).toBeDisabled()
-  await page.getByRole('button', { name: 'Mais: Faltas, em dias' }).click()
+  await page.getByRole('button', { name: /^Mais: Horas de sessão noturna/ }).click({ clickCount: 2 })
+  await page.getByRole('button', { name: /^Mais: Dias de falta/ }).click()
   await expect(page.getByText(/^Muda \+R\$/)).toBeVisible()
   await conferirTela(page)
   const valor = (await recebido.textContent()) ?? ''
   await page.reload()
   await expect(recebido).toHaveText(valor)
   if (info.project.name === 'celular') await page.getByRole('button', { name: '2027', exact: true }).click()
-  await expect(marco).toContainText('Com 44 horas extras e 1 falta')
+  await expect(marco).toContainText('Com 44 horas extras, 2 horas de sessão noturna e 1 falta')
   await expect(marco).toContainText(valor)
   await page.getByRole('button', { name: 'Visão geral' }).click()
   // O líquido e o gráfico não mudam.
@@ -290,7 +291,7 @@ test('o voltar do navegador percorre as telas sem perder as respostas', async ({
   await page.getByRole('button', { name: /^Você recebe em 2027/ }).click()
   await expect(page.getByRole('heading', { name: /^Você recebe em/ })).toBeFocused()
   await page.getByRole('button', { name: /^Outubro/ }).click()
-  await page.getByRole('button', { name: 'Mais: Faltas, em dias' }).click()
+  await page.getByRole('button', { name: /^Mais: Dias de falta/ }).click()
   await page.getByRole('button', { name: 'Compartilhar' }).click()
   const endereco = await page.getByRole('textbox', { name: 'Endereço do link' }).inputValue()
   await page.goBack()

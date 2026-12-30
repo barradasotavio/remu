@@ -93,7 +93,7 @@ O simulador inclui a 1ª graduação para todo Analista, como faz a planilha de 
 
 ### Bruto e recebido
 
-- **Bruto:** soma de todos os créditos do mês: remuneração, horas extras, terço de férias, 13º, abono de permanência e auxílios. A remuneração entra antes do corte pelo teto, que é um desconto; o 13º, já cortado.
+- **Bruto:** soma de todos os créditos do mês: remuneração, horas extras, sessão noturna, terço de férias, 13º, abono de permanência e auxílios. A remuneração entra antes do corte pelo teto, que é um desconto; o 13º, já cortado.
 - **Recebido:** bruto menos todos os descontos.
 - **Ano:** a soma dos meses. Entra também o terço de férias cujo mês a pessoa não informou.
 
@@ -196,17 +196,20 @@ Valem só para o mês informado. A base é a **remuneração devida**: a do mês
 
 | Item | Cálculo |
 |---|---|
-| Hora extra em sábado ou ponto facultativo | 1,5 × base ÷ 200 **[planilha]** |
-| Hora extra em domingo ou feriado | 2 × base ÷ 200 **[planilha]** |
+| Hora extra em sábado ou ponto facultativo | 1,5 × base ÷ 200 |
+| Hora extra em domingo ou feriado | 2 × base ÷ 200 |
+| Hora de sessão noturna | 1,5 × base ÷ 200 **[dedução]** |
 | Hora não trabalhada e não compensada | base ÷ 200 **[planilha]** |
 | Falta injustificada, por dia | base ÷ 30 + auxílio-alimentação ÷ 22 **[planilha]** |
 
-- **Horas extras:** até 44 por mês. Hora a mais em dia útil vai ao banco de horas, sem acréscimo nem pagamento: não a ofereça. O simulador supõe que as outras são pagas em dinheiro, embora a Administração possa mandá-las ao banco. Ficam fora do teto constitucional **[planilha]** e da previdência.
-- **Imposto de renda:** horas extras somam à renda; horas não trabalhadas e faltas a reduzem **[dedução]**. O auxílio-alimentação não entra nela.
+- **Horas extras:** os acréscimos são do Ato da Mesa 24/2015, art. 5º, § 5º; o divisor 200 é da planilha **[planilha]**. Até 44 por mês. Hora a mais em dia útil vai ao banco de horas, sem acréscimo nem pagamento: não a ofereça. O simulador supõe que as outras são pagas em dinheiro, embora a Administração possa mandá-las ao banco. Ficam fora do teto constitucional **[planilha]** e da previdência.
+- **Sessão noturna:** até 2 horas por dia, das 19h às 21h, só para o que passa de 40 horas na semana, ou 30 para médico e fisioterapeuta ([condições](../pesquisa/normativos-da-folha.md#sessão-noturna)). A norma não diz o valor. O simulador a trata como serviço extraordinário comum, com os 50% da Lei 8.112/1990, art. 73, e, como a hora extra, ela paga imposto de renda e fica fora da previdência e do teto constitucional **[dedução]**. Aceita até 46 horas por mês, 2 em cada um de 23 dias úteis, fora do limite de 44 das horas extras **[dedução]**.
+- **Horas ou falta:** atraso e saída antecipada são horas não trabalhadas, que podem ser compensadas; ausência de um dia inteiro sem justificativa é falta. O simulador soma as duas e não confere se são do mesmo dia: 8 horas descontam 8/200 da base; uma falta, 1/30, mais 1/22 do auxílio-alimentação.
+- **Imposto de renda:** horas extras e sessão noturna somam à renda; horas não trabalhadas e faltas a reduzem **[dedução]**. O auxílio-alimentação não entra nela.
 - **Previdência:** as faltas reduzem as bases do PSSS e do LegisPrev; as horas não trabalhadas, não **[planilha]**.
 - **Pré-escolar:** não muda. A planilha desconta 1/30 por falta, mas a norma lista quando o auxílio cessa e não cita faltas.
 - **Terço de férias, 13º e pensão:** o terço e o 13º ignoram horas e faltas **[dedução]**. A pensão em percentual acompanha a renda do imposto **[dedução]**.
-- **Sindilegis:** a base não soma nem desconta horas e faltas, mas usa o PSSS e o IR já alterados por elas **[dedução]**.
+- **Sindilegis:** a base soma horas extras e desconta horas não trabalhadas **[planilha]**; soma também a sessão noturna **[dedução]**. As faltas só a alteram pelo PSSS, pelo LegisPrev e pelo IR **[planilha]**.
 
 ## Auxílios
 
@@ -255,7 +258,7 @@ Coparticipação de 25%, até R$ 1.536,00 por mês **por núcleo familiar**. Ins
 
 ## Outros descontos
 
-- **Sindilegis:** 0,9% × (remuneração depois do corte + abono de permanência − PSSS − LegisPrev básica − IR) **[planilha]**, entre R$ 114,69 e R$ 218,95, limites válidos desde abril de 2026. Com função, o simulador desconta o IR da base **duas vezes**, a segunda sem a parte do terço de férias. Atrasados e o IR deles ficam fora da base. A base é estimada, com ou sem função ([dúvidas](../pesquisa/normativos-da-folha.md#dúvidas-em-aberto)). Mostre como estimativa.
+- **Sindilegis:** 0,9% × (remuneração depois do corte + abono de permanência − PSSS − LegisPrev básica − IR) **[planilha]**, entre R$ 114,69 e R$ 218,95, limites válidos desde abril de 2026. Com função, o simulador desconta o IR da base **duas vezes**, a segunda calculada sem o terço de férias, as horas e o desconto das faltas. Horas também a alteram ([regra](#horas-e-faltas)). Atrasados e o IR deles ficam fora da base. A base é estimada, com ou sem função ([dúvidas](../pesquisa/normativos-da-folha.md#dúvidas-em-aberto)). Mostre como estimativa.
 - **Consignações facultativas:** até 35% da remuneração, **já incluídos** 5% reservados ao cartão. Somadas às compulsórias, até 70% da remuneração. Auxílios, terço de férias e 13º ficam fora da base, e a coparticipação do Pró-Saúde, fora do limite. Prazo: empréstimo em até 120 meses, exceto financiamento de imóvel residencial; parcelamento de dívida do cartão em até 48.
 - **Pensão alimentícia:** a pessoa informa um valor fixo ou um percentual. O percentual incide sobre `remuneração depois do corte + abono de permanência + terço de férias − PSSS − IR calculado sem a pensão`, e também sobre o 13º. Horas e faltas alteram a base ([regra](#horas-e-faltas)). O valor fixo não se repete no 13º. O IR final deduz a pensão. **[dedução]** A decisão judicial prevalece: avise a pessoa disso.
 

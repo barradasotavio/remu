@@ -22,12 +22,14 @@ export const LIMITE_DA_FAMILIA = 30
 export const LIMITE_DE_HORAS_EXTRAS = 44
 export const LIMITE_DE_HORAS_A_MENOS = 99
 export const LIMITE_DE_FALTAS = 22
+/** 2 horas por dia, em até 23 dias úteis. */
+export const LIMITE_DE_HORAS_NOTURNAS = 46
 
 const [PRIMEIRO_ANO, ULTIMO_ANO] = [2026, 2040]
 const anoDasFerias = v.pipe(v.string(), v.regex(/^\d{4}$/), v.check((a) => Number(a) > PRIMEIRO_ANO && Number(a) <= ULTIMO_ANO))
 const mesDoAjuste = v.pipe(v.string(), v.regex(/^\d{4}-(0[1-9]|1[0-2])$/), v.check((m) => m >= `${PRIMEIRO_ANO}-12` && m <= `${ULTIMO_ANO}-12`))
 const ajuste = v.pipe(
-  v.strictObject({ horas50: entre(0, LIMITE_DE_HORAS_EXTRAS), horas100: entre(0, LIMITE_DE_HORAS_EXTRAS), horasAMenos: entre(0, LIMITE_DE_HORAS_A_MENOS), faltas: entre(0, LIMITE_DE_FALTAS) }),
+  v.strictObject({ horas50: entre(0, LIMITE_DE_HORAS_EXTRAS), horas100: entre(0, LIMITE_DE_HORAS_EXTRAS), noturnas: v.optional(entre(0, LIMITE_DE_HORAS_NOTURNAS), 0), horasAMenos: entre(0, LIMITE_DE_HORAS_A_MENOS), faltas: entre(0, LIMITE_DE_FALTAS) }),
   v.check((a) => a.horas50 + a.horas100 <= LIMITE_DE_HORAS_EXTRAS),
 )
 

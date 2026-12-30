@@ -8,7 +8,7 @@ import type { Ajuste, Cenario, Folha, Situacao } from './tipos'
 import { legisPrev, psss, tributar, type Tributacao } from './tributos'
 import { exigirCobertura, impostoEm, previdenciaEm, tetoEm, valorEm } from './vigencia'
 
-export const SEM_AJUSTE: Ajuste = { horas50: 0, horas100: 0, horasAMenos: 0, faltas: 0 }
+export const SEM_AJUSTE: Ajuste = { horas50: 0, horas100: 0, noturnas: 0, horasAMenos: 0, faltas: 0 }
 
 /** Folha de um mês. O 13º tem folha própria. Vazia antes do exercício; o mês de entrada sai cheio. */
 export function calcularMes(
@@ -33,6 +33,7 @@ export function calcularMes(
   const jornada = valorEm(parametros.jornada, dia, cenario)
   const hora = (quantas: number, [n, d]: Fracao = [0, 1]) => aplicar(cargo + funcao, [quantas * (d + n), jornada.horasDoMes * d])
   const horasExtras = hora(ajuste.horas50, jornada.acrescimo) + hora(ajuste.horas100, jornada.acrescimoDeDomingo)
+  const sessaoNoturna = hora(ajuste.noturnas, jornada.acrescimoDaSessaoNoturna)
   const horasAMenos = hora(ajuste.horasAMenos)
   const porFalta = (valor: Centavos) => aplicar(valor, [ajuste.faltas, 30])
   const faltas = porFalta(cargo + funcao)
@@ -63,16 +64,16 @@ export function calcularMes(
       pensao: s.pensao === null ? 0 : s.pensao.tipo === 'fixa' ? s.pensao.valor : s.pensao.fracao,
       tabela,
     })
-  const renda = naoNegativo(remuneracao + terco + horasExtras - horasAMenos - faltas)
+  const renda = naoNegativo(remuneracao + terco + horasExtras + sessaoNoturna - horasAMenos - faltas)
   const t = tributarRenda(renda)
 
   let sindilegis = 0
   let baseDoSindilegis = 0
   if (s.sindilegis) {
     const regra = valorEm(parametros.sindilegis, dia, cenario)
-    // Com função, a base estimada desconta o imposto duas vezes, a segunda sem a parte do terço.
+    // Com função, a base estimada desconta o imposto duas vezes; a segunda ignora o terço, as horas e o desconto das faltas.
     const segundoImposto = r.funcao > 0 ? tributarRenda(remuneracao).imposto : 0
-    baseDoSindilegis = naoNegativo(remuneracao - contribuicao - complementar - t.imposto - segundoImposto)
+    baseDoSindilegis = naoNegativo(remuneracao + horasExtras + sessaoNoturna - horasAMenos - contribuicao - complementar - t.imposto - segundoImposto)
     sindilegis = Math.min(regra.maximo, Math.max(regra.minimo, aplicar(baseDoSindilegis, regra.percentual)))
   }
 
@@ -91,6 +92,7 @@ export function calcularMes(
     credito('abono-de-permanencia', abono),
     credito('terco-de-ferias', terco, { base: baseDoTerco }),
     credito('horas-extras', horasExtras, { horas50: ajuste.horas50, horas100: ajuste.horas100 }),
+    credito('sessao-noturna', sessaoNoturna, { horas: ajuste.noturnas }),
     credito('auxilio-alimentacao', auxilio),
     credito('pre-escolar', familia.preEscolar, { criancas: familia.criancasNoPreEscolar }),
     desconto('corte-do-teto', corte, { teto }),

@@ -4,7 +4,7 @@
     "status": "vigente",
     "fonte": {
       "tipo": "norma",
-      "texto": "Ato da Mesa 24/2015, art. 5º, § 5º, para os acréscimos; os divisores vêm da planilha de origem",
+      "texto": "Ato da Mesa 24/2015, art. 5º, § 5º, para os acréscimos; os divisores vêm da planilha de origem, e o acréscimo da sessão noturna é suposição, pela Lei 8.112/1990, art. 73",
       "url": "https://www2.camara.leg.br/legin/int/atomes/2015/atodamesa-24-6-maio-2015-780669-normaatualizada-cd-mesa.html"
     },
     "valor": {
@@ -17,6 +17,10 @@
       "acrescimoDeDomingo": [
         1,
         1
+      ],
+      "acrescimoDaSessaoNoturna": [
+        1,
+        2
       ]
     }
   }

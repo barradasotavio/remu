@@ -44,8 +44,7 @@ export const BaseDoCampo = ({ id, rotulo, larga = false, children }: { id: strin
 )
 
 /** Campo de digitação. `comBotao`: reserva o espaço de um botão sobre o fim do campo. */
-export const CampoDeTexto = ({ alto = false, aoFim = false, comBotao = false, apagado = false, numerico = false, ...props }: Omit<ComponentProps<'input'>, 'className'> & {
-  alto?: boolean
+export const CampoDeTexto = ({ aoFim = false, comBotao = false, apagado = false, numerico = false, ...props }: Omit<ComponentProps<'input'>, 'className'> & {
   aoFim?: boolean
   comBotao?: boolean
   apagado?: boolean
@@ -54,9 +53,8 @@ export const CampoDeTexto = ({ alto = false, aoFim = false, comBotao = false, ap
   <input
     {...props}
     className={cn(
-      'w-full rounded-xl border border-input bg-card text-body placeholder:text-muted-foreground',
+      'min-h-11 w-full rounded-xl border border-input bg-card pl-3 text-body placeholder:text-muted-foreground',
       'disabled:opacity-45 aria-invalid:border-2 aria-invalid:border-destructive',
-      alto ? 'min-h-12 pl-3.5' : 'min-h-11 pl-3',
       comBotao ? 'pr-12' : 'pr-3',
       aoFim && 'text-end',
       apagado && 'text-muted-foreground',

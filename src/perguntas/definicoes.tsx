@@ -119,7 +119,7 @@ function efeitos(p: Pessoa, r: Respostas, hoje: Data): string {
 }
 
 const Nascimento = ({ anoProvavel, ...p }: { rotulo: string; valor: string; mudar: (texto: string) => void; hoje: Data; anoProvavel?: number; invalido: boolean; desativado?: boolean }) => (
-  <CampoDeData {...p} emLinha dica="Mês e ano" precisao="mes" de="1900-01-01" ate={p.hoje} anoProvavel={anoProvavel ?? lerData(p.hoje).ano} />
+  <CampoDeData {...p} dica="Mês e ano" precisao="mes" de="1900-01-01" ate={p.hoje} anoProvavel={anoProvavel ?? lerData(p.hoje).ano} />
 )
 
 const CampoEmReais = ({ campo, rotulo, dica, d, erro, mudar }: PropsCorpo & { campo: CampoDeValor; rotulo: string; dica?: string }) => (
@@ -148,7 +148,7 @@ export const DEFINICOES: Readonly<Record<Passo, Definicao>> = {
     descricao: () => 'O primeiro dia de trabalho, não o da posse.',
     pronta: ({ exercicio }) => exercicio !== '',
     Corpo: ({ d, hoje, erro, mudar }) => (
-      <CampoDeData rotulo="Dia, mês e ano" precisao="dia" de="1970-01-01" ate={hoje} valor={d.exercicio} invalido={erro !== null} mudar={(exercicio) => { mudar({ exercicio }) }} />
+      <Grupo><CampoDeData rotulo="Dia, mês e ano" precisao="dia" de="1970-01-01" ate={hoje} valor={d.exercicio} invalido={erro !== null} mudar={(exercicio) => { mudar({ exercicio }) }} /></Grupo>
     ),
     concluir: (d, hoje) => {
       const data = lerExercicio(d.exercicio, hoje)
@@ -206,7 +206,7 @@ export const DEFINICOES: Readonly<Record<Passo, Definicao>> = {
     pronta: ({ desde }) => desde !== '',
     Corpo: ({ d, hoje, erro, mudar }) => {
       const { ano, mes } = lerData(hoje)
-      return <CampoDeData rotulo="Mês e ano" precisao="mes" de={criarData(ano - 1, mes, 1)} ate={hoje} valor={d.desde} invalido={erro !== null} mudar={(desde) => { mudar({ desde }) }} />
+      return <Grupo><CampoDeData rotulo="Mês e ano" precisao="mes" de={criarData(ano - 1, mes, 1)} ate={hoje} valor={d.desde} invalido={erro !== null} mudar={(desde) => { mudar({ desde }) }} /></Grupo>
     },
     concluir: (d, hoje) => {
       const c = lerMesDigitado(d.desde)
