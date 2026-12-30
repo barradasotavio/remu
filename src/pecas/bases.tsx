@@ -2,11 +2,8 @@ import { useRender } from '@base-ui/react/use-render'
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { cn } from '../comum/classes'
 
-/**
- * Elemento que recebe a aparência da base. As classes dele se somam às da base sem resolver conflito, e o lint não avisa:
- * para trocar uma classe da base, crie uma propriedade.
- */
-type Elemento = ReactElement
+/** Elemento que recebe a aparência da base. Se uma classe dele conflitar com uma da base, a dele vence. */
+type Elemento = ReactElement<{ className?: string }>
 
 /** Uma linha de um grupo. */
 export function BaseDaLinha({ render, children, alta = false, foco = false, semQuebra = false, baixa = false }: {
@@ -30,6 +27,7 @@ export function BaseDaLinha({ render, children, alta = false, foco = false, semQ
         foco && 'has-focus-visible:outline-3 has-focus-visible:-outline-offset-3 has-focus-visible:outline-primary',
         semQuebra && 'flex-nowrap',
         baixa && 'py-1',
+        render?.props.className,
       ),
     },
   })
@@ -74,6 +72,7 @@ export function Flutuante({ render, children }: { render: Elemento; children: Re
       className: cn(
         'flex max-h-(--available-height) max-w-(--available-width) flex-col overflow-hidden rounded-2xl bg-popover text-foreground shadow-popover ring ring-border outline-none',
         'transition-opacity duration-100 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none',
+        render.props.className,
       ),
     },
   })
