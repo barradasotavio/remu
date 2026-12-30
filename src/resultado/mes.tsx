@@ -5,7 +5,7 @@ import { LinhaDeQuantidade } from '../pecas/controles'
 import { Destaque } from '../pecas/destaque'
 import { Grupo, Parcelas, Secao } from '../pecas/listas'
 import { useLoja } from '../respostas/loja'
-import { LIMITE_DE_FALTAS, LIMITE_DE_HORAS_A_MENOS, LIMITE_DE_HORAS_EXTRAS, LIMITE_DE_HORAS_NOTURNAS } from '../respostas/modelo'
+import { LIMITE_DE_FALTAS, LIMITE_DE_HORAS_A_MENOS, LIMITE_DE_HORAS_EXTRAS } from '../respostas/modelo'
 import { comAjuste, mesCompleto, type Simulacao } from '../respostas/situacao'
 import { diferencaEmReais } from './frases'
 import { blocosDoMes } from './rubricas'
@@ -15,9 +15,8 @@ function Quantidades({ quando, ajuste: a }: { quando: Competencia; ajuste: Ajust
   const mudar = (parte: Partial<Ajuste>) => { responder(comAjuste(useLoja.getState().respostas, quando, parte)) }
   return (
     <Grupo>
-      <LinhaDeQuantidade titulo="Horas extras" detalhe="Sábado ou ponto facultativo, +50%" valor={a.horas50} maximo={LIMITE_DE_HORAS_EXTRAS - a.horas100} mudar={(horas50) => { mudar({ horas50 }) }} />
-      <LinhaDeQuantidade titulo="Horas extras" detalhe="Domingo ou feriado, +100%" valor={a.horas100} maximo={LIMITE_DE_HORAS_EXTRAS - a.horas50} mudar={(horas100) => { mudar({ horas100 }) }} />
-      <LinhaDeQuantidade titulo="Horas de sessão noturna" detalhe="Das 19h às 21h, +50% estimado" valor={a.noturnas} maximo={LIMITE_DE_HORAS_NOTURNAS} mudar={(noturnas) => { mudar({ noturnas }) }} />
+      <LinhaDeQuantidade titulo="Horas extras com 50%" detalhe="Sábado, ponto facultativo ou sessão noturna" valor={a.horas50} maximo={LIMITE_DE_HORAS_EXTRAS - a.horas100} mudar={(horas50) => { mudar({ horas50 }) }} />
+      <LinhaDeQuantidade titulo="Horas extras com 100%" detalhe="Domingo ou feriado" valor={a.horas100} maximo={LIMITE_DE_HORAS_EXTRAS - a.horas50} mudar={(horas100) => { mudar({ horas100 }) }} />
       <LinhaDeQuantidade titulo="Horas não trabalhadas" detalhe="Atraso ou saída antecipada" valor={a.horasAMenos} maximo={LIMITE_DE_HORAS_A_MENOS} mudar={(horasAMenos) => { mudar({ horasAMenos }) }} />
       <LinhaDeQuantidade titulo="Dias de falta" detalhe="Dia inteiro, sem justificativa" valor={a.faltas} maximo={LIMITE_DE_FALTAS} mudar={(faltas) => { mudar({ faltas }) }} />
     </Grupo>

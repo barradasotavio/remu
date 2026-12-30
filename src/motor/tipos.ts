@@ -68,12 +68,10 @@ export interface Cenario {
 
 /** O que vale para um só mês: horas e dias inteiros. */
 export interface Ajuste {
-  /** Horas extras em sábado ou ponto facultativo. As de dia útil vão ao banco de horas. */
+  /** Horas extras em sábado ou ponto facultativo e horas de sessão noturna. As demais de dia útil vão ao banco de horas. */
   readonly horas50: number
   /** Horas extras em domingo ou feriado. */
   readonly horas100: number
-  /** Horas de sessão noturna, das 19h às 21h. */
-  readonly noturnas: number
   readonly horasAMenos: number
   readonly faltas: number
 }
@@ -97,7 +95,6 @@ export type Codigo =
   | 'pre-escolar'
   | 'corte-do-teto'
   | 'faltas'
-  | 'sessao-noturna'
   | 'horas-a-menos'
   | 'psss'
   | 'legisprev'

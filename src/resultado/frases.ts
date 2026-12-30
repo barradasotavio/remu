@@ -32,7 +32,6 @@ export function doQueSeSoma({ decimoTerceiro, anoDasFerias, ajuste: a }: Pick<Me
     decimoTerceiro === null ? '' : decimoTerceiro.parte === 'adiantamento' ? '40% do 13º' : 'resto do 13º',
     anoDasFerias === null ? '' : `adicional de férias${anoDasFerias === ano ? '' : ` de ${anoDasFerias}`}`,
     quantidade(a.horas50 + a.horas100, 'hora extra', 'horas extras'),
-    quantidade(a.noturnas, 'hora de sessão noturna', 'horas de sessão noturna'),
     quantidade(a.horasAMenos, 'hora não trabalhada', 'horas não trabalhadas'),
     quantidade(a.faltas, 'falta', 'faltas'),
   ].filter((x) => x !== '')

@@ -44,7 +44,7 @@ De onde vêm as [regras da folha](../contratos/regras-da-folha.md), o quanto for
 | Dependentes do Pró-Saúde | [Ato da Mesa 75/2006](https://www2.camara.leg.br/legin/int/atomes/2006/atodamesa-75-7-fevereiro-2006-541422-normaatualizada-cd-mesa.pdf), art. 5º | Norma |
 | Pensão sobre 13º e terço | [Tema 192 do STJ](https://tesesesumulas.com.br/tese/stj/192) | Fonte secundária |
 | Coparticipação | [Pró-Saúde](https://prosaude.camara.leg.br/o-pro-saude/conheca-o-plano/participacao-financeira/) | Página oficial |
-| Sindilegis | [Percentual, de 2025](https://sindilegis.org.br/ago-contas-de-2024-e-reajuste-de-contribuicao-do-sindilegis-sao-aprovadas-em-assembleia-geral/), e [limites, de 2026](https://sindilegis.org.br/sindilegis-atualiza-valores-da-contribuicao-mensal-com-base-no-ipca-de-2025/) | Página oficial; base estimada |
+| Sindilegis | [Percentual, de 2025](https://sindilegis.org.br/ago-contas-de-2024-e-reajuste-de-contribuicao-do-sindilegis-sao-aprovadas-em-assembleia-geral/), e [limites, de 2026](https://sindilegis.org.br/sindilegis-atualiza-valores-da-contribuicao-mensal-com-base-no-ipca-de-2025/) | Página oficial; base por recálculo |
 | Consignações | [Ato da Mesa 182/2017](https://www2.camara.leg.br/legin/int/atomes/2017/atodamesa-182-16-maio-2017-784816-normaatualizada-cd-mesa.html), atualizado pelo Ato 114/2024 | Norma |
 
 ## Erros da planilha de origem
@@ -63,6 +63,7 @@ Ao comparar com a planilha, espere divergência nestes pontos:
 - **Pensões:** a 5ª fica fora de bases, e a 4ª, fora do total do adiantamento.
 - **Margem consignável:** deduz dependentes duas vezes no IR e soma os 5% de cartão aos 35%.
 - **Funções do PL:** valem desde janeiro de 2027; o projeto diz 1º de fevereiro.
+- **Base do Sindilegis:** soma as horas extras, desconta as não trabalhadas e tira o IR uma só vez. O simulador segue o [recálculo](../contratos/regras-da-folha.md#outros-descontos).
 - **Valores desatualizados:** pré-escolar, filho não estudante e Sindilegis (0,8%).
 
 ## O que pode mudar depois de 2026
@@ -86,13 +87,9 @@ Consulta em 30/12/2026. A ficha do Ato da Mesa 24/2015 não registra mudança no
 - **Sessão que atrasa ou não começa:** a espera desde as 19h é paga se a sessão começar; se não, conta como jornada comum.
 - **Quem pode fazer:** cada órgão tem uma [quota](https://www2.camara.leg.br/transparencia/recursos-humanos/servidores/quotas-de-sessao-noturna).
 - **Quem não recebe:** quem tem jornada reduzida e quem opera raios X, salvo em função administrativa sem exposição. Uma ausência ou intervalo registrado entre 19h e 21h torna o tempo jornada comum ([Portaria 186/2015](https://www2.camara.leg.br/legin/int/portar/2015/portaria-186-24-junho-2015-781090-normaatualizada-cd-dg.pdf), arts. 7º, § 6º, 26 e 31). Teletrabalho não é vedado em termos expressos.
-- **Valor:** nenhuma norma vigente que encontramos diz a base, o divisor nem o acréscimo. O simulador supõe 50% sobre a hora de 1/200, com FC, porque a sessão parece ser serviço extraordinário:
-  - A favor: o [Ato da Mesa 38/2000](https://www2.camara.leg.br/legin/int/atomes/2000/atodamesa-38-30-maio-2000-321252-publicacaooriginal-1-cd-mesa.html), sem revogação expressa, paga esse adicional pelas sessões extraordinárias; o Ato 24/2015, art. 5º, § 6º, ressalva a sessão ao dizer que o excedente em dia útil não é serviço extraordinário; a Lei 8.112/1990, art. 73, fixa 50% para esse serviço.
-  - Contra: a [Resolução 28/1998](https://www2.camara.leg.br/legin/fed/rescad/1998/resolucaodacamaradosdeputados-28-20-maio-1998-321132-normaatualizada-pl.html), art. 7º, III e IV, e a Portaria 186/2015, art. 26, tratam em separado o adicional de sessão noturna e o de serviço extraordinário.
-- **Tributos e teto:** dependem dessa classificação. Se for serviço extraordinário, fica fora do PSSS (Lei 10.887/2004, art. 4º, § 1º, XII). O teto tem a mesma dúvida da [hora extra](#horas-e-faltas).
-- **Limite mensal:** nenhum expresso. Falta saber se a sessão conta nas 44 horas por mês e 220 por ano da hora extra.
-
-A confirmação está na [issue 4](https://github.com/barradasotavio/remu/issues/4).
+- **Valor:** 1,5 × remuneração ÷ 200 por hora. Nenhuma norma vigente que encontramos traz a conta; ela vem de recálculo. Falta confirmar a FC na base e o corte pelo teto ([issue 4](https://github.com/barradasotavio/remu/issues/4)).
+- **Tributos:** a incidência do imposto de renda vem de recálculo. A exclusão da previdência é dedução: a Lei 10.887/2004, art. 4º, § 1º, XII, exclui o serviço extraordinário, mas a [Resolução 28/1998](https://www2.camara.leg.br/legin/fed/rescad/1998/resolucaodacamaradosdeputados-28-20-maio-1998-321132-normaatualizada-pl.html), art. 7º, III e IV, e a Portaria 186/2015, art. 26, tratam a sessão noturna em separado.
+- **Limite mensal:** nenhum expresso. Falta saber se a sessão conta nas 44 horas por mês e 220 por ano da hora extra; o simulador supõe que sim.
 
 ## Horas e faltas
 
@@ -101,13 +98,13 @@ Conferido em 30/12/2026, no [Ato da Mesa 24/2015 atualizado](https://www2.camara
 | Ponto | Situação |
 |---|---|
 | Acréscimos de 50% em sábado e ponto facultativo e de 100% em domingo e feriado | Ato 24, art. 5º, § 5º |
-| Hora extra em dia útil | Não existe: o excedente vai ao banco de horas (art. 5º, § 6º). |
+| Hora extra em dia útil | Só a [sessão noturna](#sessão-noturna), que o § 6º ressalva; o resto do excedente vai ao banco de horas (art. 5º, § 6º). |
 | Limites de 44 h por mês e 220 h por ano, com autorização prévia | Ato 24, art. 5º, §§ 2º a 4º. O simulador não confere o limite anual |
 | Desconto da jornada incompleta | Ato 24, art. 2º, § 1º, e Lei 8.112, art. 44, II. Compensável até o fim do mês seguinte. O 1/200 não está escrito |
 | Perda do dia por falta | Lei 8.112, art. 44, I, e Ato 24, art. 4º, § 5º. Não se compensa (Portaria 186, art. 10, II, "c"). O 1/30 não está escrito |
 | Horas e faltas em separado | A norma e a planilha as separam. Que a falta reduz a base do PSSS e as horas não trabalhadas não a reduzem consta só na planilha |
 | Hora extra fora do PSSS | [Lei 10.887/2004](https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l10.887.htm), art. 4º, § 1º, XII, lida em resumo |
-| Divisor 200 e FC na base | Sem norma da Câmara. O STJ ([REsp 1.019.492](https://www.lexml.gov.br/urn/urn:lex:br:superior.tribunal.justica;turma.6:acordao;resp:2011-02-03;1019492-1083909)) usa 200 para servidor federal de 40 horas, e a [Resolução CJF 4/2008](https://www.cjf.jus.br/publico/biblioteca/Res%20004-2008.pdf), arts. 44 e 46, inclui a função. A Portaria 186, art. 16, conta a jornada por dias úteis × 8 h |
+| Divisor 200 e FC na base | Divisor conferido por recálculo da [sessão noturna](#sessão-noturna). FC sem confirmação. Não achamos norma da Câmara. O STJ ([REsp 1.019.492](https://www.lexml.gov.br/urn/urn:lex:br:superior.tribunal.justica;turma.6:acordao;resp:2011-02-03;1019492-1083909)) usa 200 para servidor federal de 40 horas, e a [Resolução CJF 4/2008](https://www.cjf.jus.br/publico/biblioteca/Res%20004-2008.pdf), arts. 44 e 46, inclui a função. A Portaria 186, art. 16, conta a jornada por dias úteis × 8 h |
 | Hora extra fora do teto constitucional | Não confirmado. A Lei 8.112, arts. 42 e 61, a exclui, mas é anterior à EC 41/2003; o [TJDFT](https://www.tjdft.jus.br/institucional/imprensa/noticias/2017/abril/horas-extras-estao-sujeitas-a-incidencia-do-teto-constitucional-dos-servidores-publicos) já decidiu o contrário, e a [Resolução CNJ 14/2006](https://atos.cnj.jus.br/files/compilado2002322024122867705958b54a8.pdf), art. 3º, IV, que a Câmara [diz seguir](https://www2.camara.leg.br/transparencia/recursos-humanos/remuneracao/relatorios-consolidados-por-ano-e-mes/esclarecimentos-consulta-remuneracao), dá a esse serviço um limite próprio, igual ao teto |
 | Auxílio-alimentação, 1/22 por falta | Só na [Lei 8.460/1992](https://www2.camara.leg.br/legin/fed/lei/1992/lei-8460-17-setembro-1992-374241-normaatualizada-pl.html), art. 22, § 6º, dirigida ao Executivo |
 | Pré-escolar | O Ato da Mesa 82/2013, art. 6º, não cita falta entre os casos em que o auxílio cessa |
@@ -126,7 +123,7 @@ O contrato já traz uma regra para cada caso. Aqui ficam os pontos a confirmar.
 - **Redutor do IR:** falta o recálculo; a regra vem só da norma.
 - **Diferenças de R$ 0,01:** origem não identificada.
 - **LegisPrev no 13º:** FC integral, com evidência fraca.
-- **Sindilegis:** a base é estimada. Falta saber por que o IR sai dela duas vezes, se isso depende da função ou vale para todos desde 2026, e como os limites se aplicam.
+- **Sindilegis:** a base vem de recálculo, sem norma que a explique. Falta a regra oficial e a confirmação para todos os regimes de previdência.
 - **Consultor Legislativo:** a lei não define "exercício exclusivo do cargo efetivo". O simulador entende que é o Consultor sem função, o que as folhas sugerem, mas não provam. Falta uma norma ou a confirmação de um Consultor.
 - **Margem consignável:** o ato da Câmara diz 35%; a [Lei 14.509/2022](https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/lei/l14509.htm) falaria em 45%, o que só foi visto em resultado de busca.
 - **Interstício:** a Resolução 28/1998 fala em 18 meses redutíveis em até 182 dias; a Portaria 166/2007, em 12 meses, que é o que o simulador usa. Falta confirmar o prazo na mudança de classe.

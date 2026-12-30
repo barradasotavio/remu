@@ -209,6 +209,14 @@ describe('descontos', () => {
     expect(valorDe(calcularMes(minimo, DEZ, SEM_MUDANCAS, { comTercoDeFerias: true }), 'sindilegis')).toBe(11469)
   })
 
+  it('Sindilegis de quem não tem função usa o imposto sem deduzir o PSSS', () => {
+    const f = calcularMes(tecnico({ sindilegis: true, funcao: { nivel: 0, inicio: null }, progressao: { padrao: 1, desde: null }, titulos: [] }), DEZ, SEM_MUDANCAS)
+    const [psss, imposto] = [valorDe(f, 'psss'), valorDe(f, 'imposto-de-renda')]
+    const remuneracao = (['vencimento', 'gdae', 'gal', 'especializacao', 'vpi'] as const).reduce((t, codigo) => t + valorDe(f, codigo), 0)
+    const base = remuneracao - psss - valorDe(f, 'legisprev') - imposto - Math.round(psss * 0.275)
+    expect(Math.abs(valorDe(f, 'sindilegis') - base * 0.009)).toBeLessThan(1)
+  })
+
   it('Sindilegis de quem tem função desconta o imposto duas vezes, a segunda sem o terço', () => {
     const s = tecnico({ sindilegis: true })
     const base = 3876746 - 98807 - 257481 - 872039
@@ -237,25 +245,15 @@ describe('horas e faltas', () => {
     expect(valorDe(com({ horas100: 1 }, topo), 'horas-extras')).toBe(Math.round((4636619 * 2) / 200))
   })
 
-  it('sessão noturna vale 1/200 com 50%, paga imposto e fica fora da previdência', () => {
-    const f = com({ noturnas: 10 })
-    expect(valorDe(f, 'sessao-noturna')).toBe(Math.round((devida * 15) / 200))
-    expect(valorDe(f, 'horas-extras')).toBe(0)
-    expect(valorDe(f, 'psss')).toBe(valorDe(base, 'psss'))
-    expect(f.liquido).toBe(com({ horas50: 10 }).liquido)
-  })
-
-  it('horas entram na base do Sindilegis, e faltas só pelos tributos', () => {
+  it('horas e faltas só mudam a base do Sindilegis pelos tributos', () => {
     const s = tecnico({ sindilegis: true, funcao: { nivel: 0, inicio: null } })
     const baseDe = (ajuste: Partial<Ajuste>) => {
       const f = com(ajuste, s)
       const memoria = f.rubricas.find((r) => r.codigo === 'sindilegis')?.memoria['base'] ?? 0
       return memoria + valorDe(f, 'psss') + valorDe(f, 'legisprev') + valorDe(f, 'imposto-de-renda')
     }
-    const extra = com({ noturnas: 2 }, s)
-    expect(baseDe({ noturnas: 2 }) - baseDe({})).toBe(valorDe(extra, 'sessao-noturna'))
-    expect(baseDe({ horasAMenos: 3 }) - baseDe({})).toBe(-valorDe(com({ horasAMenos: 3 }, s), 'horas-a-menos'))
-    expect(baseDe({ faltas: 1 })).toBe(baseDe({}))
+    // O arredondamento da segunda parcela pode mudar um centavo.
+    for (const ajuste of [{ horas50: 2 }, { horasAMenos: 3 }, { faltas: 1 }]) expect(Math.abs(baseDe(ajuste) - baseDe({}))).toBeLessThanOrEqual(1)
   })
 
   it('hora não trabalhada desconta 1/200 e reduz o imposto', () => {

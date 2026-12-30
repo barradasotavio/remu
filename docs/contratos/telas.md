@@ -122,11 +122,11 @@ O "1º período de férias" vale só para o ano mostrado:
 | Um mês | O adicional soma ao mês anterior. O de janeiro sai em dezembro do ano anterior |
 | "Nenhum" | A linha do adicional continua, com R$ 0,00 |
 
-**Mês a mês.** O que entra em cada mês. O detalhe da linha diz o que é só dele: 13º, adicional, horas (extras, de sessão noturna e não trabalhadas), faltas, progressão, reajuste e função maior.
+**Mês a mês.** O que entra em cada mês. O detalhe da linha diz o que é só dele: 13º, adicional, horas extras, horas não trabalhadas, faltas, progressão, reajuste e função maior.
 
 ### Mês
 
-- **Só naquele mês:** horas extras com 50% e com 100% de acréscimo, até 44 somadas; horas de sessão noturna, até 46; horas não trabalhadas, até 99, para atraso ou saída antecipada; dias de falta, até 22, para o dia inteiro sem justificativa. O acréscimo da sessão noturna aparece como estimado, e a nota pede só as horas que passaram da jornada semanal. Cada uma tem botões de menos e mais e campo para digitar. A nota diz quanto elas mudam o que a pessoa recebe e que o valor é estimativa ([contas](regras-da-folha.md#horas-e-faltas)). Ficam fora do líquido e do gráfico da visão geral, que mostram o que se repete.
+- **Só naquele mês:** horas extras com 50%, que incluem a sessão noturna, e com 100% de acréscimo, até 44 somadas; horas não trabalhadas, até 99, para atraso ou saída antecipada; dias de falta, até 22, para o dia inteiro sem justificativa. Cada uma tem botões de menos e mais e campo para digitar. A nota diz quanto elas mudam o que a pessoa recebe, que o valor é estimativa e que, na sessão noturna, só contam as horas que passaram da jornada semanal ([contas](regras-da-folha.md#horas-e-faltas)). Ficam fora do líquido e do gráfico da visão geral, que mostram o que se repete.
 - **Rubricas:** quatro blocos, cada um fechado pelo seu total: remuneração, bruto, descontos e "Você recebe". O 13º do mês entra com os descontos dele em separado.
 
 ### Compartilhar
