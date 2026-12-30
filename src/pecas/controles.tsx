@@ -143,7 +143,15 @@ export function Segmentado<V>({ rotulo, unidade, opcoes, valor, mudar, desativad
       <span className={ROTULO_DO_AJUSTE} aria-hidden>{rotulo}</span>
       <div className={cn(TRILHA, 'flex-1 group-disabled/ajuste:opacity-45 grande:flex-none')}>
         {opcoes.map((o) => (
-          <label key={String(o.valor)} className={cn(SEGMENTO, 'min-h-10 px-1.5 py-1 text-detail group-disabled/ajuste:cursor-default')}>
+          <label
+            key={String(o.valor)}
+            className={cn(
+              SEGMENTO,
+              'min-h-10 px-1.5 py-1 text-detail group-disabled/ajuste:cursor-default',
+              // A área de toque passa da borda até 44 px.
+              'after:absolute after:inset-x-0 after:-inset-y-0.5 grande:min-h-11 grande:after:inset-y-0',
+            )}
+          >
             <input className="sr-only" type="radio" name={nome} checked={valor === o.valor} onChange={() => { mudar(o.valor) }} />
             {o.rotulo}
           </label>
