@@ -24,6 +24,8 @@ export function BaseDaLinha({ render, children, alta = false, foco = false, semQ
       'data-alta': alta ? '' : undefined,
       className: cn(
         'flex min-h-13 w-full flex-wrap items-center justify-between gap-x-3 gap-y-0.5 px-4 py-3 text-start',
+        // O `Grupo` corta o que passa da borda: o contorno de foco da linha fica para dentro.
+        'focus-visible:-outline-offset-3',
         foco && 'has-focus-visible:outline-3 has-focus-visible:-outline-offset-3 has-focus-visible:outline-primary',
         semQuebra && 'flex-nowrap',
         baixa && 'py-1',

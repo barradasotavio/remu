@@ -14,6 +14,8 @@ export function Grupo({ children, legenda }: { children: ReactNode; legenda?: st
       className={cn(
         'overflow-hidden rounded-2xl bg-card in-data-painel:border in-data-painel:border-border',
         '*:relative *:not-first:before:absolute *:not-first:before:top-0 *:not-first:before:right-0 *:not-first:before:left-4 *:not-first:before:border-t *:not-first:before:border-border',
+        // O contorno de foco segue a curva dos cantos do grupo.
+        '*:first:rounded-t-2xl *:last:rounded-b-2xl',
         // Se uma linha tem detalhe ou campo, todas ficam da altura dela.
         'has-data-alta:*:min-h-row-double',
       )}
