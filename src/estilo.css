@@ -73,7 +73,7 @@
   :root { --color-toolbar: var(--color-background) }
 }
 
-/* Largura medida em tamanhos de texto por `useTela`, e não em px. */
+/* Largura medida em tamanhos de texto por `tela.ts`, e não em px. */
 @custom-variant regular (&:where([data-classe=regular], [data-classe=regular] *));
 @custom-variant grande (&:where([data-grande], [data-grande] *));
 

@@ -17,6 +17,12 @@ const observar = (avisar: () => void) => {
   }
 }
 
+/** Mede a tela já na abertura: `regular:` e `grande:` valem mesmo onde nenhum componente usa `useTela`. */
+export function acompanharTela(): void {
+  medir()
+  window.addEventListener('resize', medir)
+}
+
 export function useTela(): { regular: boolean; grande: boolean } {
   const tela = useSyncExternalStore(observar, medir)
   return { regular: tela.startsWith('regular'), grande: tela.endsWith('grande') }

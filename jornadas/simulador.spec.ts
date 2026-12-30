@@ -437,7 +437,8 @@ test('alternar entre gráfico e tabela não tira nada do lugar', async ({ page }
 
 test('texto ampliado não corta nem rola de lado', async ({ page }) => {
   await page.addInitScript(() => {
-    document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '200%' })
+    // Antes do app, que mede a tela ao abrir.
+    document.addEventListener('readystatechange', () => { document.documentElement.style.fontSize = '200%' })
   })
   await abrir(page)
   await conferirTela(page)
@@ -452,6 +453,21 @@ test('texto ampliado não corta nem rola de lado', async ({ page }) => {
   await page.getByRole('button', { name: 'Fechar' }).click()
   await page.getByRole('button', { name: 'Responder' }).first().click()
   await conferirTela(page)
+})
+
+test('a primeira pergunta já se adapta à largura da tela', async ({ page }, info) => {
+  await abrir(page)
+  await expect(page.locator('html')).toHaveAttribute('data-classe', info.project.name === 'desktop' ? 'regular' : 'compacta')
+})
+
+test('o contorno de foco fica dentro da linha, que o grupo cortaria', async ({ page }) => {
+  await primeiroResultado(page)
+  const linha = page.getByRole('button', { name: 'Recomeçar' })
+  await linha.focus()
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Tab')
+  await expect(linha).toBeFocused()
+  await expect(linha).toHaveCSS('outline-offset', '-3px')
 })
 
 test('a fila inteira pode ser respondida e some no fim', async ({ page }) => {
