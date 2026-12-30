@@ -192,7 +192,7 @@ Igual ao PSSS do mês, para quem já pode se aposentar e continua trabalhando (E
 
 ## Horas e faltas
 
-Valem só para o mês informado. A base é a **remuneração devida**: a do mês, com FC e depois do corte **[dedução]**, sem o abono de permanência. Mostre como estimativa: a norma diz o que se paga e se desconta, mas não a conta ([fontes e lacunas](../pesquisa/normativos-da-folha.md#horas-e-faltas)).
+Valem só para o mês informado. A base é a **remuneração devida**: a do mês depois do corte **[planilha]**, sem o abono de permanência. A FC entra nela, como confirmou o mantenedor. Mostre como estimativa: a norma diz o que se paga e se desconta, mas não a conta ([fontes e lacunas](../pesquisa/normativos-da-folha.md#horas-e-faltas)).
 
 | Item | Cálculo |
 |---|---|
