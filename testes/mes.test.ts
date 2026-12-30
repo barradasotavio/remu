@@ -167,6 +167,14 @@ describe('correção pela inflação', () => {
     expect([imposto(2026) - imposto(2026, c), imposto(2027) - imposto(2027, c)]).toEqual([0, 3633])
     expect(impostoEm('2027-01-01', c).faixas.map((x) => x.ate)).toEqual([242880, 296798, 393860, 489791, null])
   })
+  it('o auxílio-alimentação sobe em março de cada ano, sem imposto', () => {
+    const c = cenario({ correcaoDoAuxilio: [482, 10_000] })
+    const auxilio = (ano: number, mes: number) => valorDe(calcularMes(analista(), { ano, mes }, c), 'auxilio-alimentacao')
+    // 1.860,44 × 1,0482 = 1.950,11, e outra vez = 2.044,11.
+    expect([auxilio(2026, 12), auxilio(2027, 2), auxilio(2027, 3), auxilio(2028, 2), auxilio(2028, 3)]).toEqual([186044, 186044, 195011, 195011, 204411])
+    const marco = (x: typeof c) => calcularMes(analista(), { ano: 2027, mes: 3 }, x)
+    expect(marco(c).liquido - marco(SEM_MUDANCAS).liquido).toBe(195011 - 186044)
+  })
 })
 
 describe('descontos', () => {

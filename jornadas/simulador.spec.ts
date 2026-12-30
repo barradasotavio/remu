@@ -333,7 +333,7 @@ test('quem está no começo da carreira vê até o padrão 10', async ({ page })
   await marcar(page.getByRole('radio', { name: /de 2036:/ }))
   await expect(page.getByText('Analista, padrão 10')).toBeVisible()
   await page.getByRole('button', { name: 'Com as regras de hoje' }).click()
-  await expect(page.getByText('Depois de 2030, não supomos novos reajustes.')).toBeVisible()
+  await expect(page.getByText('Depois de 2030, não supomos novos reajustes dos vencimentos e das funções.')).toBeVisible()
 })
 
 test('as perguntas seguem as três primeiras até o resultado', async ({ page }) => {
@@ -469,6 +469,17 @@ test('o cenário do teto aparece desativado e muda o valor quando ligado', async
   await expect(page.getByText('R$ 48.684,50 em 2027')).toBeVisible()
   await percentual.press('ArrowRight')
   await expect(page.getByText('R$ 49.148,16 em 2027')).toBeVisible()
+  await conferirTela(page)
+})
+
+test('o IPCA corrige o auxílio-alimentação em março', async ({ page }) => {
+  await primeiroResultado(page)
+  await page.getByRole('switch', { name: 'Auxílio-alimentação corrigido' }).click()
+  await expect(page.getByRole('heading', { name: 'Líquido em março de 2027' })).toBeVisible()
+  await expect(page.getByText('R$ 1.953,46 em março de 2027 (IPCA 5,00%)')).toBeVisible()
+  await page.getByRole('button', { name: '+R$ 93,02 com o auxílio-alimentação corrigido' }).click()
+  await expect(page.getByText('O auxílio-alimentação aumenta R$ 93,02, sem imposto.')).toBeVisible()
+  await expect(page.getByText('De R$ 1.860,44 para R$ 1.953,46, com o IPCA de 5,00% a cada março')).toBeVisible()
   await conferirTela(page)
 })
 

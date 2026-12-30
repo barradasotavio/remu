@@ -129,8 +129,10 @@ describe('respostas', () => {
     ])
   })
 
-  it('o reajuste leva ao mês em que a função também muda', () => {
-    expect([primeiroMesComMudanca(CENARIO_VAZIO), primeiroMesComMudanca({ ...CENARIO_VAZIO, pl: true })]).toEqual([{ ano: 2027, mes: 1 }, { ano: 2027, mes: 2 }])
+  it('ligar algo leva ao primeiro mês em que tudo já vale por inteiro', () => {
+    const inflacao = { ...CENARIO_VAZIO.inflacao, auxilio: true }
+    const mes = (c: Partial<typeof CENARIO_VAZIO>) => primeiroMesComMudanca({ ...CENARIO_VAZIO, ...c })
+    expect([mes({}), mes({ pl: true }), mes({ inflacao }), mes({ pl: true, inflacao })]).toEqual([1, 2, 3, 3].map((m) => ({ ano: 2027, mes: m })))
   })
 
   it('o rascunho lê o que já dá para ler', () => {
@@ -156,7 +158,7 @@ describe('link', () => {
       ferias: { 2027: 7, 2028: 'nenhuma' },
       ajustes: { '2028-02': { horas50: 10, horas100: 0, horasAMenos: 3, faltas: 1 } },
     }),
-    cenario: { pl: true, teto: { ligado: true, percentual: 7, anos: 2 }, inflacao: { inss: true, imposto: false } },
+    cenario: { pl: true, teto: { ligado: true, percentual: 7, anos: 2 }, inflacao: { inss: true, imposto: false, auxilio: true } },
     ano: 2028,
     mes: 2,
   })
@@ -179,10 +181,15 @@ describe('link', () => {
         consignados: 0, associacoes: 0, outrosDescontos: 0, legisPrevFacultativa: 0, abono: false, vantagensPessoais: 0, ferias: {}, ajustes: {}, mesesNaFuncaoEm2026: null,
       },
       fila: ['funcao', 'vantagens'],
-      cenario: { pl: true, teto: { ligado: false, percentual: 5, anos: 4 }, inflacao: { inss: false, imposto: false } },
+      cenario: { pl: true, teto: { ligado: false, percentual: 5, anos: 4 }, inflacao: { inss: false, imposto: false, auxilio: false } },
       ano: 2028,
       mes: 12,
     })
+  })
+
+  it('abre com o auxílio parado um link que só traz as outras correções', () => {
+    const enviado = codificar({ r: { cargo: 'tecnico', progressao: { padrao: 8, desde: null } }, f: [], c: { inflacao: { inss: true, imposto: true } }, a: 2027 }, 2)
+    expect(ler(enviado)?.cenario.inflacao).toEqual({ inss: true, imposto: true, auxilio: false })
   })
 
   it('leva o mês das férias da versão 2 a todos os anos', () => {

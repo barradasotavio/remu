@@ -11,6 +11,7 @@ export function nomeDasMudancas({ pl, teto, inflacao }: EscolhasDoCenario): stri
     teto.ligado && 'o teto constitucional maior',
     inflacao.inss && 'o teto do INSS corrigido',
     inflacao.imposto && 'o imposto corrigido',
+    inflacao.auxilio && 'o auxílio-alimentação corrigido',
   ].filter((x) => x !== false)
   const [unica] = mudancas
   if (unica === undefined) return null

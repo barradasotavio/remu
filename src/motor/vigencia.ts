@@ -81,6 +81,15 @@ export function previdenciaEm(data: Data, cenario: Cenario): Previdencia {
   return { tetoRgps: novo(p.tetoRgps), faixas: p.faixas.map((f) => ({ ...f, ate: f.ate === null ? null : novo(f.ate) })) }
 }
 
+/** Auxílio-alimentação na data. A correção do cenário vale em março, mês do último reajuste publicado. */
+export function auxilioAlimentacaoEm(data: Data, cenario: Cenario): Centavos {
+  const auxilio = valorEm(parametros.auxilioAlimentacao, data, cenario)
+  const fracao = cenario.correcaoDoAuxilio
+  if (fracao === null) return auxilio
+  const antesDeMarco = data.slice(5) < '03-01'
+  return corrigir(auxilio, fracao, Math.max(0, anosDepois(data) - (antesDeMarco ? 1 : 0)))
+}
+
 /** Tabela do imposto na data. O PL 2924/2026 mantém a faixa isenta, corrige as demais e recalcula as parcelas a deduzir. */
 export function impostoEm(data: Data, cenario: Cenario): ImpostoDeRenda {
   const tabela = valorEm(parametros.impostoDeRenda, data, cenario)

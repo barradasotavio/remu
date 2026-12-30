@@ -73,7 +73,7 @@ No desktop, o mês fica ao lado do ano.
 
 Cada resposta é uma linha que abre a pergunta. A que falta mostra "Responder" no lugar do valor suposto.
 
-**Mês mostrado.** O líquido e a frase são de um mês, que a pessoa troca pelo título ("Líquido em fevereiro de 2027") ou pelo gráfico. O período começa em dezembro de 2026, o único mês desse ano, e vai até dezembro de 2030 ou, se for depois, do primeiro ano inteiro no padrão 10. Sem a data do padrão, 2030. Uma resposta que encurta o período traz o ano mostrado para o último dele. Ligar algo no "E se…?" com 2026 na tela leva ao primeiro mês em que a mudança vale por inteiro: janeiro de 2027 ou, com o reajuste, fevereiro, quando as funções também mudam.
+**Mês mostrado.** O líquido e a frase são de um mês, que a pessoa troca pelo título ("Líquido em fevereiro de 2027") ou pelo gráfico. O período começa em dezembro de 2026, o único mês desse ano, e vai até dezembro de 2030 ou, se for depois, do primeiro ano inteiro no padrão 10. Sem a data do padrão, 2030. Uma resposta que encurta o período traz o ano mostrado para o último dele. Ligar algo no "E se…?" com 2026 na tela leva ao primeiro mês em que a mudança vale por inteiro: janeiro de 2027; com o reajuste, fevereiro, quando as funções também mudam; com o auxílio-alimentação corrigido, março.
 
 **Total do ano.** Um cartão com o que a pessoa recebe no ano mostrado, de 2027 em diante, com 13º, férias, horas e faltas. Leva ao ano por "Veja e edite o detalhamento mensal".
 
@@ -85,7 +85,7 @@ Cada resposta é uma linha que abre a pergunta. A que falta mostra "Responder" n
 - **Tabela:** tem sempre a coluna "Diferença".
 - **Toque:** toda informação aparece sem passar o mouse.
 
-**Frase do mês.** Sempre presente, logo abaixo do líquido: em que ele se apoia e quanto o "E se…?" muda no mês. Tocá-la abre a comparação com as regras de hoje, o que mudou, o que foi repetido e as fontes; em 2026, só as fontes. A comparação explica o que surpreende: reajuste que começou no meio do mês, corte pelo teto, líquido menor porque a base do LegisPrev cresceu, e quanto as correções mudam no PSSS, no LegisPrev, no abono de permanência e no imposto.
+**Frase do mês.** Sempre presente, logo abaixo do líquido: em que ele se apoia e quanto o "E se…?" muda no mês. Tocá-la abre a comparação com as regras de hoje, o que mudou, o que foi repetido e as fontes; em 2026, só as fontes. A comparação explica o que surpreende: reajuste que começou no meio do mês, corte pelo teto, líquido menor porque a base do LegisPrev cresceu, e quanto as correções mudam no PSSS, no LegisPrev, no abono de permanência, no imposto e no auxílio-alimentação.
 
 | Situação | Texto |
 |---|---|
@@ -94,6 +94,7 @@ Cada resposta é uma linha que abre a pergunta. A que falta mostra "Responder" n
 | Aumento do teto constitucional ligado | "−R$ 142,87 com o teto constitucional maior" |
 | Correção do teto do INSS ligada | "−R$ 35,83 com o teto do INSS corrigido" |
 | Correção do imposto ligada | "+R$ 36,33 com o imposto corrigido" |
+| Correção do auxílio-alimentação ligada | "+R$ 89,67 com o auxílio-alimentação corrigido" |
 | Mais de uma | "+R$ 0,50 com 2 mudanças" |
 | Ligado, sem mudar o valor | "Igual com o teto constitucional maior" |
 
@@ -105,8 +106,9 @@ Cada resposta é uma linha que abre a pergunta. A que falta mostra "Responder" n
 | Teto constitucional maior | Chave, com controle deslizante de 1% a 20% por ano e segmentado de 1 a 4 anos, cada um em uma linha com o seu rótulo | Mostra o teto no ano. Começa em 5% e 4 anos. Desligada, os ajustes continuam na tela, desativados |
 | Teto do INSS corrigido | Chave | Mostra o teto no ano e o INPC |
 | Imposto de renda corrigido | Chave | PL 2924/2026 e o IPCA |
+| Auxílio-alimentação corrigido | Chave | Mostra o valor em março do ano e o IPCA |
 
-Os tetos aparecem no ano do mês mostrado, a partir de 2027, ou em 2026 com a chave desligada. As duas últimas usam a inflação oficial dos últimos 12 meses, sem controle para a pessoa ajustar. As regras estão em [Depois de 2026](regras-da-folha.md#depois-de-2026).
+Os tetos e o auxílio aparecem no ano do mês mostrado, a partir de 2027, ou em 2026 com a chave desligada. As três últimas usam a inflação oficial dos últimos 12 meses, sem controle para a pessoa ajustar. As regras estão em [Depois de 2026](regras-da-folha.md#depois-de-2026).
 
 ### Ano
 

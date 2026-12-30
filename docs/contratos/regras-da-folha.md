@@ -267,16 +267,17 @@ Coparticipação de 25%, até R$ 1.536,00 por mês **por núcleo familiar**. Ins
 
 ## Depois de 2026
 
-O cálculo vai até 2030 ou, se for depois, até o primeiro ano inteiro no padrão 10. Depois de 2030, nenhum reajuste da Câmara é suposto.
+O cálculo vai até 2030 ou, se for depois, até o primeiro ano inteiro no padrão 10. Depois de 2030, nenhum reajuste de vencimentos e funções é suposto; as correções pela inflação continuam todo ano.
 
 Sem norma publicada, repita os últimos valores publicados de todos os parâmetros, inclusive vencimentos e funções, com status **projetado**. O que ainda não é norma começa desligado no "E se…?": o PL 6.339/2026, até a sanção, o aumento do teto constitucional e as correções pela inflação.
 
 O aumento do teto constitucional é um percentual de 1% a 20%, aplicado em janeiro **[dedução]** de cada ano escolhido, de 1 a 4 anos, a partir de 2027. Acumula ano a ano, com arredondamento ao centavo a cada vez. Vale em toda regra que cita o teto constitucional, inclusive 13º e LegisPrev. Depois do último ano escolhido, o teto fica no valor alcançado.
 
-As correções repetem a inflação dos últimos 12 meses em janeiro de cada ano desde 2027 **[dedução]**, com arredondamento ao centavo a cada vez: INPC na previdência e IPCA no imposto. Inflação negativa conta como zero **[dedução]**.
+As correções repetem a inflação dos últimos 12 meses a cada ano desde 2027 **[dedução]**, com arredondamento ao centavo a cada vez: INPC na previdência e IPCA no imposto, em janeiro, e IPCA no auxílio-alimentação, em março. Inflação negativa conta como zero **[dedução]**.
 
 - **Teto do RGPS e faixas do PSSS:** na norma, o índice é o INPC. O simulador corrige todas as faixas; a primeira, na prática, segue o salário mínimo **[dedução]**.
 - **Imposto de renda:** o [PL 2924/2026](https://www25.senado.leg.br/web/atividade/materias/-/materia/174472) corrige pelo IPCA os limites das faixas acima da isenta, desde o ano-calendário de 2027, e recalcula as parcelas a deduzir. A faixa isenta, a dedução por dependente, o desconto simplificado e o redutor não mudam. Cada parcela a deduzir soma, para todos os limites abaixo da faixa, `aumento do limite × diferença entre as alíquotas dos dois lados dele` **[dedução]**.
+- **Auxílio-alimentação:** não encontramos norma que fixe índice ou data de reajuste. O IPCA e o mês de março são suposição aprovada pelo mantenedor: o valor atual vale desde 01/03/2026. Continua fora do imposto de renda.
 
 ## Arredondamento
 

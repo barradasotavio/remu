@@ -1,6 +1,6 @@
 import { percentualDoIndice, reais } from '../comum/formato'
 import { useInflacao } from '../comum/inflacao'
-import { previdenciaEm, tetoEm } from '../motor/vigencia'
+import { auxilioAlimentacaoEm, previdenciaEm, tetoEm } from '../motor/vigencia'
 import { Chave, Deslizante, Segmentado } from '../pecas/controles'
 import { Conjunto, Grupo, Secao } from '../pecas/listas'
 import { useLoja } from '../respostas/loja'
@@ -14,6 +14,7 @@ export function ESe({ simulacao }: { simulacao: Simulacao }) {
   const mudarInflacao = (parte: Partial<typeof inflacao>) => { mudarCenario({ inflacao: { ...inflacao, ...parte } }) }
   const anoDoTeto = teto.ligado ? Math.max(2027, ano) : 2026
   const anoDoInss = inflacao.inss ? Math.max(2027, ano) : 2026
+  const auxilio = (inicio: string) => reais(auxilioAlimentacaoEm(inicio, simulacao.cenario))
   return (
     <Secao nivel="h2" id="t-ese" titulo="E se…?">
       <Grupo>
@@ -26,6 +27,7 @@ export function ESe({ simulacao }: { simulacao: Simulacao }) {
         </Conjunto>
         <Chave titulo="Teto do INSS corrigido" detalhe={`${reais(previdenciaEm(`${anoDoInss}-12-01`, simulacao.cenario).tetoRgps)} em ${anoDoInss} (INPC ${percentualDoIndice(inpc.centesimos)})`} ligada={inflacao.inss} mudar={(inss) => { mudarInflacao({ inss }) }} />
         <Chave titulo="Imposto de renda corrigido" detalhe={`PL 2924/2026 (IPCA ${percentualDoIndice(ipca.centesimos)})`} ligada={inflacao.imposto} mudar={(imposto) => { mudarInflacao({ imposto }) }} />
+        <Chave titulo="Auxílio-alimentação corrigido" detalhe={`${inflacao.auxilio ? `${auxilio(`${Math.max(2027, ano)}-03-01`)} em março de ${Math.max(2027, ano)}` : `${auxilio('2026-12-01')} em 2026`} (IPCA ${percentualDoIndice(ipca.centesimos)})`} ligada={inflacao.auxilio} mudar={(auxilio) => { mudarInflacao({ auxilio }) }} />
       </Grupo>
     </Secao>
   )

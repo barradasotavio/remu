@@ -132,4 +132,5 @@ O contrato já traz uma regra para cada caso. Aqui ficam os pontos a confirmar.
 - **Abono de permanência:** se conta para o teto constitucional. A planilha o deixa fora do corte e o soma ao terço de férias e ao 13º, o que o Tema 1.233 do STJ, visto só em resultado de busca, também indica.
 - **Pensão alimentícia:** a base padrão é a remuneração menos previdência obrigatória e IR. Falta confirmar.
 - **PSSS sobre atrasados:** a regra é dedução. Falta confirmar.
+- **Reajuste do auxílio-alimentação:** falta saber se alguma norma fixa índice ou data. O simulador supõe o IPCA, em março, com aprovação do mantenedor.
 - **Teto constitucional:** possível reajuste em estudo no STF, sem projeto enviado.

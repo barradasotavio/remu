@@ -64,6 +64,8 @@ export interface Cenario {
   readonly correcaoDoRgps: Fracao | null
   /** Correção anual das faixas do imposto pelo PL 2924/2026, de janeiro de 2027 em diante. */
   readonly correcaoDoImposto: Fracao | null
+  /** Correção anual do auxílio-alimentação, de março de 2027 em diante. */
+  readonly correcaoDoAuxilio: Fracao | null
 }
 
 /** O que vale para um só mês: horas e dias inteiros. */
@@ -76,7 +78,7 @@ export interface Ajuste {
   readonly faltas: number
 }
 
-export const SEM_MUDANCAS: Cenario = { publicacaoDoPl: null, aumentoDoTeto: null, correcaoDoRgps: null, correcaoDoImposto: null }
+export const SEM_MUDANCAS: Cenario = { publicacaoDoPl: null, aumentoDoTeto: null, correcaoDoRgps: null, correcaoDoImposto: null, correcaoDoAuxilio: null }
 
 export type Codigo =
   | 'vencimento'

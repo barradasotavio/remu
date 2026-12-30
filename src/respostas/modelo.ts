@@ -97,8 +97,8 @@ const esquemaCenario = v.strictObject({
   pl: v.boolean(),
   /** Guarda o percentual e os anos mesmo com a opção desligada. */
   teto: v.strictObject({ ligado: v.boolean(), percentual: entre(1, 20), anos: entre(1, 4) }),
-  /** Correção anual pela inflação dos últimos 12 meses. */
-  inflacao: v.strictObject({ inss: v.boolean(), imposto: v.boolean() }),
+  /** Correção anual pela inflação dos últimos 12 meses. Os links antigos não trazem `auxilio`. */
+  inflacao: v.strictObject({ inss: v.boolean(), imposto: v.boolean(), auxilio: v.optional(v.boolean(), false) }),
 })
 
 
@@ -144,5 +144,5 @@ export const RESPOSTAS_VAZIAS: Respostas = {
 export const CENARIO_VAZIO: EscolhasDoCenario = {
   pl: false,
   teto: { ligado: false, percentual: 5, anos: 4 },
-  inflacao: { inss: false, imposto: false },
+  inflacao: { inss: false, imposto: false, auxilio: false },
 }

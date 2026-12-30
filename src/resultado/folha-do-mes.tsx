@@ -3,7 +3,7 @@ import { useInflacao, type Indice } from '../comum/inflacao'
 import { lerData, primeiroDia, ultimoDia, type Competencia, type Data } from '../motor/datas'
 import { familiaNoMes } from '../motor/familia'
 import { padraoEm, type PadraoNaData, PUBLICACAO_SUPOSTA_DO_PL, SEM_MUDANCAS, valorDe, type Centavos, type Codigo, type Folha } from '../motor/index'
-import { iniciosDe, previdenciaEm, tetoEm } from '../motor/vigencia'
+import { auxilioAlimentacaoEm, iniciosDe, previdenciaEm, tetoEm } from '../motor/vigencia'
 import { parametros, type Fonte } from '../parametros/index'
 import { FolhaDeLeitura } from '../pecas/folhas'
 import { Grupo, Linha, LinhaDeLink, Secao } from '../pecas/listas'
@@ -43,6 +43,7 @@ function Comparacao({ simulacao, quando, recebido }: { simulacao: Simulacao; qua
   const semTeto = sem({ aumentoDoTeto: null })
   const semInss = sem({ correcaoDoRgps: null })
   const semImposto = sem({ correcaoDoImposto: null })
+  const maisAuxilio = valorDe(folha, 'auxilio-alimentacao') - valorDe(antes, 'auxilio-alimentacao')
   const aMais = (codigo: Codigo, outra: Folha) => valorDe(folha, codigo) - valorDe(outra, codigo)
   const maisLegisPrev = aMais('legisprev', semTeto)
   const maisPsss = aMais('psss', semInss)
@@ -57,6 +58,7 @@ function Comparacao({ simulacao, quando, recebido }: { simulacao: Simulacao; qua
     maisPsss > 0 && `O teto do INSS maior aumenta a previdência (PSSS) em ${reais(maisPsss)}${menosLegisPrev > 0 ? ` e reduz o LegisPrev em ${reais(menosLegisPrev)}` : ''}.${abono}`,
     maisPsss < 0 && `As faixas corrigidas reduzem a previdência (PSSS) em ${reais(-maisPsss)}.${abono}`,
     menosImposto > 0 && `A correção do imposto reduz o desconto em ${reais(menosImposto)}.`,
+    maisAuxilio > 0 && `O auxílio-alimentação aumenta ${reais(maisAuxilio)}, sem imposto.`,
   ].filter((x) => x !== false).join(' ')
   return (
     <Secao titulo={recebido ? 'Diferença no que você recebe' : 'Diferença no líquido'} nota={recebido?.doAno || porques === '' ? undefined : porques}>
@@ -96,7 +98,8 @@ export function FolhaDoMes({ simulacao, quando, recebido }: { simulacao: Simulac
   comparar('Vencimentos', aumentos(iniciosDoReajuste(simulacao, quando), '5% a mais'))
   comparar('Funções comissionadas', aumentos(iniciosDoReajuste(simulacao, quando, 'funcoes'), 'Novos valores'))
   comparar('Teto constitucional', c.teto.ligado ? `De ${reais(tetoEm('2026-12-01', simulacao.cenario))} para ${reais(tetoEm(`${ano}-12-01`, simulacao.cenario))}, do aumento que você escolheu` : '')
-  repete.push('Auxílio-alimentação')
+  const [auxilioAntes, auxilioNoMes] = [auxilioAlimentacaoEm('2026-12-01', simulacao.cenario), auxilioAlimentacaoEm(primeiroDia(quando), simulacao.cenario)]
+  comparar('Auxílio-alimentação', auxilioAntes === auxilioNoMes ? '' : `De ${reais(auxilioAntes)} para ${reais(auxilioNoMes)}, com o IPCA de ${percentualDoIndice(ipca.centesimos)} a cada março`)
   comparar('Teto do INSS e faixas da previdência', c.inflacao.inss ? `Teto de ${reais(previdenciaEm('2026-12-01', simulacao.cenario).tetoRgps)} para ${reais(previdenciaEm(`${ano}-12-01`, simulacao.cenario).tetoRgps)}, pelo INPC de ${percentualDoIndice(inpc.centesimos)}` : '')
   comparar('Imposto de renda', c.inflacao.imposto ? `Faixas acima da isenta corrigidas pelo IPCA de ${percentualDoIndice(ipca.centesimos)}` : '')
 
@@ -115,7 +118,7 @@ export function FolhaDoMes({ simulacao, quando, recebido }: { simulacao: Simulac
     ['Reajuste da Câmara', c.pl ? pl?.fonte : undefined],
     ['Funções', r.funcao.nivel > 0 ? parametros.funcoes[0]?.fonte : undefined],
     ['INPC em 12 meses', c.inflacao.inss ? fonteDoIbge(inpc, 1736) : undefined],
-    ['IPCA em 12 meses', c.inflacao.imposto ? fonteDoIbge(ipca, 1737) : undefined],
+    ['IPCA em 12 meses', c.inflacao.imposto || c.inflacao.auxilio ? fonteDoIbge(ipca, 1737) : undefined],
     ['Correção do imposto', c.inflacao.imposto ? PL_DO_IMPOSTO : undefined],
     ['Imposto de renda', parametros.impostoDeRenda[0]?.fonte],
     ['Previdência', parametros.previdencia[0]?.fonte],
@@ -130,7 +133,7 @@ export function FolhaDoMes({ simulacao, quando, recebido }: { simulacao: Simulac
       <Apoio>
         {ano === 2026 ? 'Os valores de 2026 já estão em vigor.' : 'Sem norma nova, valem os valores de 2026.'}
         {ano > 2026 && c.pl && ` O reajuste da Câmara é o PL 6.339/2026, com publicação suposta em ${dataPorExtenso(PUBLICACAO_SUPOSTA_DO_PL)}.`}
-        {ano > 2030 && ' Depois de 2030, não supomos novos reajustes.'}
+        {ano > 2030 && ' Depois de 2030, não supomos novos reajustes dos vencimentos e das funções.'}
       </Apoio>
       {ano > 2026 && (
         <>

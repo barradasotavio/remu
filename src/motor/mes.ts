@@ -6,7 +6,7 @@ import { cortar, credito, desconto, fechar } from './folha'
 import { fatoresEm, remuneracaoDoCargo, remuneracaoDoMes } from './remuneracao'
 import type { Ajuste, Cenario, Folha, Situacao } from './tipos'
 import { legisPrev, psss, tributar, type Tributacao } from './tributos'
-import { exigirCobertura, impostoEm, previdenciaEm, tetoEm, valorEm } from './vigencia'
+import { auxilioAlimentacaoEm, exigirCobertura, impostoEm, previdenciaEm, tetoEm, valorEm } from './vigencia'
 
 export const SEM_AJUSTE: Ajuste = { horas50: 0, horas100: 0, horasAMenos: 0, faltas: 0 }
 
@@ -36,7 +36,7 @@ export function calcularMes(
   const horasAMenos = hora(ajuste.horasAMenos)
   const porFalta = (valor: Centavos) => aplicar(valor, [ajuste.faltas, 30])
   const faltas = porFalta(cargo + funcao)
-  const auxilio = valorEm(parametros.auxilioAlimentacao, dia, cenario)
+  const auxilio = auxilioAlimentacaoEm(dia, cenario)
   const faltasNoAuxilio = aplicar(auxilio, [Math.min(ajuste.faltas, jornada.diasDoAuxilio), jornada.diasDoAuxilio])
 
   const baseDaPrevidencia = cargo - porFalta(cargo)

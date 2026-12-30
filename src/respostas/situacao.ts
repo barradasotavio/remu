@@ -68,16 +68,17 @@ const cenarioDe = (c: EscolhasDoCenario, { inpc, ipca }: Indices): Cenario => ({
   aumentoDoTeto: c.teto.ligado ? { fracao: [c.teto.percentual, 100], anos: c.teto.anos } : null,
   correcaoDoRgps: c.inflacao.inss ? [inpc.centesimos, 10_000] : null,
   correcaoDoImposto: c.inflacao.imposto ? [ipca.centesimos, 10_000] : null,
+  correcaoDoAuxilio: c.inflacao.auxilio ? [ipca.centesimos, 10_000] : null,
 })
 
-const ligadas = (c: EscolhasDoCenario): boolean[] => [c.pl, c.teto.ligado, c.inflacao.inss, c.inflacao.imposto]
+const ligadas = (c: EscolhasDoCenario): boolean[] => [c.pl, c.teto.ligado, c.inflacao.inss, c.inflacao.imposto, c.inflacao.auxilio]
 export const temMudanca = (c: EscolhasDoCenario): boolean => ligadas(c).some(Boolean)
 
 /** Se alguma opção passou de desligada a ligada. */
 export const ligouAlgo = (antes: EscolhasDoCenario, depois: EscolhasDoCenario): boolean => ligadas(depois).some((x, i) => x && !ligadas(antes)[i])
 
-/** Primeiro mês em que tudo o que foi ligado já vale por inteiro: com o reajuste, fevereiro, quando as funções mudam. */
-export const primeiroMesComMudanca = (c: EscolhasDoCenario): Competencia => ({ ano: 2027, mes: c.pl ? 2 : 1 })
+/** Primeiro mês em que tudo o que foi ligado já vale por inteiro: com o auxílio corrigido, março; com o reajuste, fevereiro, quando as funções mudam. */
+export const primeiroMesComMudanca = (c: EscolhasDoCenario): Competencia => ({ ano: 2027, mes: c.inflacao.auxilio ? 3 : c.pl ? 2 : 1 })
 
 /** Tudo o que a tela mostra a partir das mesmas respostas e premissas. */
 export interface Simulacao {
