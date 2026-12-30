@@ -66,6 +66,16 @@ export interface Cenario {
   readonly correcaoDoImposto: Fracao | null
 }
 
+/** O que vale para um só mês: horas e dias inteiros. */
+export interface Ajuste {
+  /** Horas extras em sábado ou ponto facultativo. As de dia útil vão ao banco de horas. */
+  readonly horas50: number
+  /** Horas extras em domingo ou feriado. */
+  readonly horas100: number
+  readonly horasAMenos: number
+  readonly faltas: number
+}
+
 export const SEM_MUDANCAS: Cenario = { publicacaoDoPl: null, aumentoDoTeto: null, correcaoDoRgps: null, correcaoDoImposto: null }
 
 export type Codigo =
@@ -79,10 +89,13 @@ export type Codigo =
   | 'funcao'
   | 'abono-de-permanencia'
   | 'terco-de-ferias'
+  | 'horas-extras'
   | 'decimo-terceiro'
   | 'auxilio-alimentacao'
   | 'pre-escolar'
   | 'corte-do-teto'
+  | 'faltas'
+  | 'horas-a-menos'
   | 'psss'
   | 'legisprev'
   | 'legisprev-facultativa'

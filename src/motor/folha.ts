@@ -25,6 +25,10 @@ export function fechar(todas: readonly Rubrica[]): Folha {
 export const valorDe = (folha: Folha, codigo: Codigo): Centavos =>
   folha.rubricas.find((r) => r.codigo === codigo)?.valor ?? 0
 
+/** O que falta pagar e descontar de `folha` depois de `paga`. */
+export const menos = (folha: Folha, paga: Folha): Folha =>
+  fechar(folha.rubricas.map((r) => ({ ...r, valor: r.valor - valorDe(paga, r.codigo) })))
+
 /** Aplica o teto constitucional em separado ao cargo e à função. */
 export function cortar(cargo: Centavos, funcao: Centavos, teto: Centavos) {
   const corteDoCargo = naoNegativo(cargo - teto)

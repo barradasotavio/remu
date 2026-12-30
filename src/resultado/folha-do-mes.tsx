@@ -2,7 +2,7 @@ import { dataPorExtenso, mesEAno, nomeDoMes, percentualDoIndice, reais } from '.
 import { useInflacao, type Indice } from '../comum/inflacao'
 import { lerData, primeiroDia, ultimoDia, type Competencia, type Data } from '../motor/datas'
 import { familiaNoMes } from '../motor/familia'
-import { padraoEm, type PadraoNaData, PUBLICACAO_SUPOSTA_DO_PL, SEM_MUDANCAS, valorDe, type Codigo, type Folha } from '../motor/index'
+import { padraoEm, type PadraoNaData, PUBLICACAO_SUPOSTA_DO_PL, SEM_MUDANCAS, valorDe, type Centavos, type Codigo, type Folha } from '../motor/index'
 import { iniciosDe, previdenciaEm, tetoEm } from '../motor/vigencia'
 import { parametros, type Fonte } from '../parametros/index'
 import { FolhaDeLeitura } from '../pecas/folhas'
@@ -26,11 +26,20 @@ const diasPagos = (d: Data) => Math.max(0, 31 - lerData(d).dia)
 const iniciosDoReajuste = ({ cenario }: Simulacao, c: Competencia, tema: 'vencimentos' | 'funcoes' = 'vencimentos'): Data[] =>
   cenario.publicacaoDoPl === null ? [] : iniciosDe(parametros[tema], cenario).filter((d) => d > '2026-12-31' && d <= ultimoDia(c)).sort()
 
-/** O líquido com e sem o "E se…?" e o que nele surpreende. */
-function Comparacao({ simulacao, quando }: { simulacao: Simulacao; quando: Competencia }) {
+/** O que a pessoa recebe no mês ou no ano, com 13º, férias e ajustes. */
+export interface Recebido {
+  readonly titulo: string
+  readonly doAno: boolean
+  readonly hoje: Centavos
+  readonly cenario: Centavos
+}
+
+/** O valor com e sem o "E se…?" e o que nele surpreende. */
+function Comparacao({ simulacao, quando, recebido }: { simulacao: Simulacao; quando: Competencia; recebido: Recebido | undefined }) {
   const folha = folhaDoMes(simulacao, quando)
   const antes = folhaDoMes(semMudancas(simulacao), quando)
   const sem = (parte: Partial<Simulacao['cenario']>) => folhaDoMes({ ...simulacao, cenario: { ...simulacao.cenario, ...parte } }, quando)
+  const { hoje, cenario: comMudancas } = recebido ?? { hoje: antes.liquido, cenario: folha.liquido }
   const semTeto = sem({ aumentoDoTeto: null })
   const semInss = sem({ correcaoDoRgps: null })
   const semImposto = sem({ correcaoDoImposto: null })
@@ -50,18 +59,18 @@ function Comparacao({ simulacao, quando }: { simulacao: Simulacao; quando: Compe
     menosImposto > 0 && `A correção do imposto reduz o desconto em ${reais(menosImposto)}.`,
   ].filter((x) => x !== false).join(' ')
   return (
-    <Secao titulo="Diferença no líquido" nota={porques === '' ? undefined : porques}>
+    <Secao titulo={recebido ? 'Diferença no que você recebe' : 'Diferença no líquido'} nota={recebido?.doAno || porques === '' ? undefined : porques}>
       <Grupo>
-        <Linha titulo="Com as regras de hoje">{reais(antes.liquido)}</Linha>
-        <Linha titulo="Com o “E se…?”">{reais(folha.liquido)}</Linha>
-        <Linha titulo="Diferença" total>{diferencaEmReais(folha.liquido - antes.liquido)}</Linha>
+        <Linha titulo="Com as regras de hoje">{reais(hoje)}</Linha>
+        <Linha titulo="Com o “E se…?”">{reais(comMudancas)}</Linha>
+        <Linha titulo="Diferença" total>{diferencaEmReais(comMudancas - hoje)}</Linha>
       </Grupo>
     </Secao>
   )
 }
 
 /** O que muda, o que repete 2026 e de onde vêm os valores. */
-export function FolhaDoMes({ simulacao, quando }: { simulacao: Simulacao; quando: Competencia }) {
+export function FolhaDoMes({ simulacao, quando, recebido }: { simulacao: Simulacao; quando: Competencia; recebido?: Recebido }) {
   const { ano } = quando
   const { inpc, ipca } = useInflacao()
   const { cenario: c } = useLoja()
@@ -117,14 +126,15 @@ export function FolhaDoMes({ simulacao, quando }: { simulacao: Simulacao; quando
     ['Sindilegis', s.sindilegis ? parametros.sindilegis[0]?.fonte : undefined],
   ]
   return (
-    <FolhaDeLeitura titulo={`Como calculamos ${mesEAno(quando)}`}>
+    <FolhaDeLeitura titulo={`Como calculamos ${recebido?.titulo ?? mesEAno(quando)}`}>
       <Apoio>
         {ano === 2026 ? 'Os valores de 2026 já estão em vigor.' : 'Sem norma nova, valem os valores de 2026.'}
         {ano > 2026 && c.pl && ` O reajuste da Câmara é o PL 6.339/2026, com publicação suposta em ${dataPorExtenso(PUBLICACAO_SUPOSTA_DO_PL)}.`}
+        {ano > 2030 && ' Depois de 2030, não supomos novos reajustes.'}
       </Apoio>
       {ano > 2026 && (
         <>
-          {temMudanca(c) && <Comparacao simulacao={simulacao} quando={quando} />}
+          {temMudanca(c) && <Comparacao simulacao={simulacao} quando={quando} recebido={recebido} />}
           <Secao titulo="Muda"><Grupo>{muda.length > 0 ? muda.map(([t, d]) => <Linha key={t} titulo={t} detalhe={d} />) : <Linha titulo="Nada" />}</Grupo></Secao>
           <Secao titulo="Repete 2026"><Grupo>{repete.map((t) => <Linha key={t} titulo={t} />)}</Grupo></Secao>
         </>

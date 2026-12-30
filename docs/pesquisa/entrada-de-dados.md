@@ -4,7 +4,7 @@ O porquê das [telas](../contratos/telas.md): decisões do mantenedor, evidênci
 
 ## Decisões
 
-- **Protótipos:** o [primeiro](https://claude.ai/artifact/TapkypBRUwFE5Qbk5sFDaX) definiu o fluxo; o [segundo](https://claude.ai/artifact/7f8G7mkZndHWrr1xur3p7z), o visual (acesso privado). Ajustes de aparência se fazem direto no app.
+- **Protótipos:** o [primeiro](https://claude.ai/artifact/TapkypBRUwFE5Qbk5sFDaX) definiu o fluxo; o [segundo](https://claude.ai/artifact/7f8G7mkZndHWrr1xur3p7z), o visual; o [terceiro](https://claude.ai/artifact/F5rWmH7rGPjWDWnJQJ2U61), as três telas do resultado e as perguntas em sequência (acesso privado). Ajustes de aparência se fazem direto no app.
 - **Consultoria, família, saúde e descontos:** o mantenedor pediu essas perguntas depois de aprovar o visual. Família usa uma lista só porque ele não queria exigir que a pessoa conhecesse as regras de creche e dependentes.
 - **Aumento do teto:** ele trocou o reajuste genérico por ano pelo aumento do teto constitucional, em 29/12/2026. O controle continua ativo mesmo quando o aumento não muda o líquido: a frase do mês diz "Igual".
 - **Navegação:** ele pediu para voltar à pergunta anterior, menos folhas sobrepostas e nada surgindo ao ligar uma opção.
@@ -17,10 +17,14 @@ O porquê das [telas](../contratos/telas.md): decisões do mantenedor, evidênci
 - **Datas:** ele achou irritante preencher dia, mês e ano em controles separados. Agora é um campo com calendário, como o seletor compacto da [HIG](https://developer.apple.com/design/human-interface-guidelines/pickers). O calendário começa pelo ano porque nascimento e exercício podem estar décadas atrás.
 - **Diferença no gráfico:** ele achou dispensável uma linha só para ela e quis a frase do mês sempre visível. O valor exato foi para a frase, e o de cada ano ou mês, para a tabela. O gráfico dos anos o arredonda; o dos meses só o representa no tracejado, porque ele achou que o número parecia aumento sobre o mês anterior. Não depende do mouse, conforme o HIG para [gráficos](https://developer.apple.com/design/human-interface-guidelines/charting-data).
 - **13º e férias:** ele pediu que entrassem na primeira versão e deixou a forma a cargo da pesquisa. Aprovou calcular sem perguntar antes: o 13º tem calendário fixo, e o mês das férias define mais quando o dinheiro entra do que o valor.
-- **Primeira versão:** cobre hoje e o futuro. Mês trabalhado em parte, faltas, jornada incompleta e horas extras, que a planilha de origem calcula, ficam para a [issue 3](https://github.com/barradasotavio/remu/issues/3), porque valem para um só mês e não podem afetar a simulação do futuro. A [sessão noturna](normativos-da-folha.md#sessão-noturna) fica para a [issue 4](https://github.com/barradasotavio/remu/issues/4).
+- **Primeira versão:** cobre hoje e o futuro. Mês trabalhado em parte, que a planilha de origem calcula, fica para depois. A [sessão noturna](normativos-da-folha.md#sessão-noturna) fica para a [issue 4](https://github.com/barradasotavio/remu/issues/4).
 - **Mês mostrado:** ele quer ver a mudança mais próxima, como a de fevereiro, e não só dezembro. Por isso o resultado é de um mês, com o gráfico em anos ou meses.
 - **Data do reajuste:** a pessoa precisa ver quanto recebe se a regra mudar no meio do mês. O mês da mudança sai proporcional e a tela explica a conta. Ele dispensou um campo para trocar a data suposta.
 - **Passado:** fica para depois. O interesse dele é ver quanto o salário cresceu, com a opção de descontar a inflação. Ele recusou pedir que a pessoa digite o líquido do contracheque para conferir: ninguém faria isso. Fontes disponíveis: [histórico da folha](historico-da-folha.md).
+- **Horas, faltas e férias ([issue 3](https://github.com/barradasotavio/remu/issues/3)):** servem para prever um mês, não para conferir um contracheque. Ele recusou abas e escolheu três telas, do geral ao mês. O que vale para um só mês fica fora do líquido e do gráfico, para não afetar a simulação do futuro. O 1º período de férias vale por ano. Por padrão, o adicional conta mesmo sem o mês; só sai quando a pessoa diz que não haverá 1º período.
+- **Bruto:** só no detalhamento. Na visão geral, ele achou que havia texto demais no topo.
+- **Período:** vai além de 2030 para quem só chega ao padrão 10 depois disso.
+- **Perguntas em sequência:** ele pediu todas antes do primeiro resultado, com saída a qualquer momento.
 
 ## Escolhas do agente
 

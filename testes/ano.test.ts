@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { calcularAno, calcularDecimoTerceiro, calcularFerias, calcularMes, padraoPeloExercicio, primeiroMesDeFerias, SEM_MUDANCAS, valorDe } from '../src/motor/index'
-import { analista, cenario, tecnico } from './apoio'
+import { calcularAno, calcularDecimoTerceiro, calcularFerias, calcularMes, padraoPeloExercicio, primeiroMesDeFerias, SEM_AJUSTE, SEM_MUDANCAS, ultimoAnoDaProjecao, valorDe, type Eventos, type MesCompleto } from '../src/motor/index'
+import { analista, tecnico } from './apoio'
 
 describe('13º', () => {
   it('tributa em separado e, com 12 avos, rende o líquido do mês sem auxílio', () => {
@@ -33,7 +33,7 @@ describe('13º', () => {
   it('adianta 40% em janeiro e acerta em dezembro', () => {
     const d = calcularDecimoTerceiro(analista(), 2027, SEM_MUDANCAS)
     expect(d.parcelas?.adiantamento.liquido).toBe(Math.round(3853042 * 0.4))
-    expect((d.parcelas?.adiantamento.liquido ?? 0) + (d.parcelas?.dezembro ?? 0)).toBe(d.folha.liquido)
+    expect((d.parcelas?.adiantamento.liquido ?? 0) + (d.parcelas?.dezembro.liquido ?? 0)).toBe(d.folha.liquido)
     expect(calcularDecimoTerceiro(analista(), 2026, SEM_MUDANCAS).parcelas).toBeNull()
   })
 
@@ -49,7 +49,7 @@ describe('13º', () => {
   it('não adianta a quem entra depois', () => {
     const novo = analista({ exercicio: '2027-03-15', progressao: padraoPeloExercicio('2027-03-15') })
     const { parcelas, folha } = calcularDecimoTerceiro(novo, 2027, SEM_MUDANCAS)
-    expect([parcelas?.adiantamento.liquido, parcelas?.dezembro]).toEqual([0, folha.liquido])
+    expect([parcelas?.adiantamento.liquido, parcelas?.dezembro.liquido]).toEqual([0, folha.liquido])
   })
 
   it('sem avos, não há 13º nem desconto', () => {
@@ -119,23 +119,51 @@ describe('férias', () => {
 })
 
 describe('ano mês a mês', () => {
+  const eventos = (e: Partial<Eventos> = {}): Eventos => ({ ferias: {}, ajustes: {}, ...e })
+  const pagaFerias = (ano: number, ferias: Eventos['ferias']) => calcularAno(analista(), ano, eventos({ ferias }), SEM_MUDANCAS).meses.filter((m) => m.anoDasFerias !== null).map((m) => [m.mes, m.anoDasFerias])
+
   it('não depende do dia em que o padrão foi informado', () => {
-    const total = (padrao: number, desde: string) => calcularAno(analista({ progressao: { padrao, desde } }), 2027, null, SEM_MUDANCAS).total
+    const total = (padrao: number, desde: string) => calcularAno(analista({ progressao: { padrao, desde } }), 2027, eventos(), SEM_MUDANCAS).recebido
     expect(total(6, '2027-06-20')).toBe(total(1, '2022-06-20'))
   })
 
-  it('soma salário, 13º e férias', () => {
-    const { meses, total } = calcularAno(analista(), 2027, 7, SEM_MUDANCAS)
+  it('soma folha, 13º e férias, e o bruto menos os descontos dá o recebido', () => {
+    const { meses, recebido, feriasSemMes } = calcularAno(analista(), 2027, eventos({ ferias: { 2027: 7 } }), SEM_MUDANCAS)
     expect(meses).toHaveLength(12)
-    expect(meses.filter((m) => m.decimoTerceiro !== 0).map((m) => m.mes)).toEqual([1, 12])
-    expect(meses.filter((m) => m.ferias !== 0).map((m) => m.mes)).toEqual([6])
+    expect(meses.filter((m) => m.decimoTerceiro !== null).map((m) => [m.mes, m.decimoTerceiro?.parte])).toEqual([[1, 'adiantamento'], [12, 'resto']])
+    expect(meses.filter((m) => m.anoDasFerias !== null).map((m) => m.mes)).toEqual([6])
     expect(meses.filter((m) => m.mudouDePadrao).map((m) => [m.mes, m.padrao])).toEqual([[6, 6]])
-    const partes = meses.reduce((s, m) => s + m.folha.liquido + m.decimoTerceiro + m.ferias, 0)
-    expect(total).toBe(partes)
+    expect(feriasSemMes).toBeNull()
+    expect(meses.every((m) => m.bruto - m.descontos === m.recebido)).toBe(true)
+    const folhas = meses.reduce((t, m) => t + calcularMes(analista(), { ano: 2027, mes: m.mes }, SEM_MUDANCAS).liquido, 0)
+    const extras = calcularDecimoTerceiro(analista(), 2027, SEM_MUDANCAS).folha.liquido + (calcularFerias(analista(), 2027, 7, SEM_MUDANCAS)?.liquido ?? 0)
+    expect(recebido).toBe(folhas + extras)
   })
 
-  it('com férias em janeiro, dezembro recebe o adicional do ano seguinte', () => {
-    const { meses } = calcularAno(analista(), 2027, 1, cenario({ publicacaoDoPl: '2027-01-12' }))
-    expect(meses.filter((m) => m.ferias !== 0).map((m) => m.mes)).toEqual([12])
+  it('o 1º período vale só para o ano dele, e o de janeiro sai em dezembro do ano anterior', () => {
+    expect(pagaFerias(2027, { 2027: 1, 2028: 1 })).toEqual([[12, 2028]])
+    expect(pagaFerias(2026, { 2027: 1 })).toEqual([[12, 2027]])
+    expect(pagaFerias(2028, { 2027: 7 })).toEqual([])
+    // O período do exemplo termina em 2032.
+    expect(pagaFerias(2032, { 2033: 1 })).toEqual([])
+  })
+
+  it('sem o mês, o adicional entra só no total do ano; sem 1º período, não entra', () => {
+    const ano = (ferias: Eventos['ferias']) => calcularAno(analista(), 2027, eventos({ ferias }), SEM_MUDANCAS)
+    const adicional = calcularFerias(analista(), 2027, null, SEM_MUDANCAS)
+    expect(ano({}).meses).toEqual(ano({ 2027: 'nenhuma' }).meses)
+    expect(ano({}).recebido - ano({ 2027: 'nenhuma' }).recebido).toBe(adicional?.liquido)
+    expect(ano({}).bruto - ano({ 2027: 'nenhuma' }).bruto).toBe(adicional?.bruto)
+  })
+
+  it('o ajuste muda só o mês dele', () => {
+    const [com, sem] = [{ '2027-03': { ...SEM_AJUSTE, horas100: 10 } }, {}].map((ajustes) => calcularAno(analista(), 2027, eventos({ ajustes }), SEM_MUDANCAS).meses) as [readonly MesCompleto[], readonly MesCompleto[]]
+    expect(com.filter((m, i) => m.recebido !== sem[i]?.recebido).map((m) => m.mes)).toEqual([3])
+  })
+})
+
+describe('fim da projeção', () => {
+  it.each([[5, null, 2030], [10, '2020-01-01', 2030], [6, '2026-06-20', 2031], [1, '2026-06-20', 2036], [1, '2026-01-01', 2035], [9, '2026-06-20', 2030]] as const)('padrão %s desde %s: %s', (padrao, desde, ano) => {
+    expect(ultimoAnoDaProjecao({ padrao, desde })).toBe(ano)
   })
 })

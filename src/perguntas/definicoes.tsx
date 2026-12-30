@@ -11,7 +11,7 @@ import { Chave, EscolhaDeNumero, LinhaDeCampo, LinhaDeControle, Marcacoes, Menu,
 import { CampoDeData } from '../pecas/data'
 import { Grupo, Linha, LinhaDeBotao, NotaDoGrupo } from '../pecas/listas'
 import { LIMITE_DA_FAMILIA, type Pergunta, type Pessoa, type Respostas } from '../respostas/modelo'
-import { limitadoAoRgps, situacaoDe } from '../respostas/situacao'
+import { limitadoAoRgps, situacaoDe, ultimoAno } from '../respostas/situacao'
 import { LIMITE_DE_TITULOS, mensalidadeDoPlano, milesimosDo, PARENTESCOS, pessoaComIdade, somaDosTitulos, TITULOS } from '../respostas/textos'
 import { lerNascimento, type CampoDeValor, type Passo, type Rascunho, type RascunhoDePessoa } from './rascunho'
 import { SIGLAS, UFS } from '../respostas/ufs'
@@ -439,7 +439,7 @@ export const DEFINICOES: Readonly<Record<Passo, Definicao>> = {
       return (
         <Grupo>
           {podeNoPreEscolar(p, c) && <Chave titulo="Recebo auxílio-creche" detalhe="Só um dos pais recebe" ligada={x.preEscolar} mudar={(preEscolar) => { muda({ preEscolar }) }} />}
-          {p.parentesco === 'filho' && 2030 - p.nascimento.ano >= 21 && (
+          {p.parentesco === 'filho' && ultimoAno(d.r) - p.nascimento.ano >= 21 && (
             <>
               <Chave titulo={c.ano - p.nascimento.ano >= 21 ? 'Faz faculdade ou curso técnico' : 'Vai estudar depois dos 21 anos'} detalhe="Dependente até os 24 anos" ligada={x.estuda} mudar={(estuda) => { muda({ estuda }) }} />
               <Chave titulo="Tem invalidez" detalhe="Dependente sem limite de idade" ligada={x.invalidez} mudar={(invalidez) => { muda({ invalidez }) }} />

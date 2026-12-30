@@ -1,19 +1,21 @@
 import { parametros } from '../parametros/index'
 import { primeiroDia, ultimoDia, type Competencia } from './datas'
-import { aplicar, naoNegativo, type Centavos } from './dinheiro'
+import { aplicar, naoNegativo, type Centavos, type Fracao } from './dinheiro'
 import { familiaNoMes } from './familia'
 import { cortar, credito, desconto, fechar } from './folha'
 import { fatoresEm, remuneracaoDoCargo, remuneracaoDoMes } from './remuneracao'
-import type { Cenario, Folha, Situacao } from './tipos'
+import type { Ajuste, Cenario, Folha, Situacao } from './tipos'
 import { legisPrev, psss, tributar, type Tributacao } from './tributos'
 import { exigirCobertura, impostoEm, previdenciaEm, tetoEm, valorEm } from './vigencia'
 
-/** Folha normal de um mês. O 13º tem folha própria. Vazia antes do exercício; o mês de entrada sai cheio. */
+export const SEM_AJUSTE: Ajuste = { horas50: 0, horas100: 0, horasAMenos: 0, faltas: 0 }
+
+/** Folha de um mês. O 13º tem folha própria. Vazia antes do exercício; o mês de entrada sai cheio. */
 export function calcularMes(
   s: Situacao,
   c: Competencia,
   cenario: Cenario,
-  { comTercoDeFerias = false }: { readonly comTercoDeFerias?: boolean } = {},
+  { comTercoDeFerias = false, ajuste = SEM_AJUSTE }: { readonly comTercoDeFerias?: boolean; readonly ajuste?: Ajuste } = {},
 ): Folha {
   exigirCobertura(c)
   if (s.exercicio !== null && s.exercicio > ultimoDia(c)) return fechar([])
@@ -28,15 +30,29 @@ export function calcularMes(
   const { gdae, gal } = valorEm(parametros.gratificacoes, ultimoDia(c), cenario)
   const { cargo, funcao, corte } = cortar(remuneracaoDoCargo(r), r.funcao, teto)
 
-  const contribuicao = psss(s.limitadoAoRgps ? Math.min(cargo, previdencia.tetoRgps) : cargo, previdencia)
-  const baseDoLegisPrev = cargo + (s.legisPrev?.comFuncao ? funcao : 0)
+  const jornada = valorEm(parametros.jornada, dia, cenario)
+  const hora = (quantas: number, [n, d]: Fracao = [0, 1]) => aplicar(cargo + funcao, [quantas * (d + n), jornada.horasDoMes * d])
+  const horasExtras = hora(ajuste.horas50, jornada.acrescimo) + hora(ajuste.horas100, jornada.acrescimoDeDomingo)
+  const horasAMenos = hora(ajuste.horasAMenos)
+  const porFalta = (valor: Centavos) => aplicar(valor, [ajuste.faltas, 30])
+  const faltas = porFalta(cargo + funcao)
+  const auxilio = valorEm(parametros.auxilioAlimentacao, dia, cenario)
+  const faltasNoAuxilio = aplicar(auxilio, [Math.min(ajuste.faltas, jornada.diasDoAuxilio), jornada.diasDoAuxilio])
+
+  const baseDaPrevidencia = cargo - porFalta(cargo)
+  const limitada = (base: Centavos) => (s.limitadoAoRgps ? Math.min(base, previdencia.tetoRgps) : base)
+  const baseDoPsss = limitada(baseDaPrevidencia)
+  const contribuicao = psss(baseDoPsss, previdencia)
+  const baseDoLegisPrev = baseDaPrevidencia + (s.legisPrev?.comFuncao ? funcao - porFalta(funcao) : 0)
   const complementar =
     s.limitadoAoRgps && s.legisPrev ? legisPrev(baseDoLegisPrev, s.legisPrev.aliquota, teto, previdencia) : 0
   const facultativa = s.limitadoAoRgps ? s.legisPrevFacultativa : 0
 
   const abono = s.abonoDePermanencia ? contribuicao : 0
   const remuneracao = cargo + funcao + abono
-  const terco = comTercoDeFerias ? aplicar(remuneracao, [1, 3]) : 0
+  // O adicional não muda com as faltas do mês.
+  const baseDoTerco = cargo + funcao + (s.abonoDePermanencia ? psss(limitada(cargo), previdencia) : 0)
+  const terco = comTercoDeFerias ? aplicar(baseDoTerco, [1, 3]) : 0
 
   const tributarRenda = (renda: Centavos): Tributacao =>
     tributar({
@@ -47,7 +63,8 @@ export function calcularMes(
       pensao: s.pensao === null ? 0 : s.pensao.tipo === 'fixa' ? s.pensao.valor : s.pensao.fracao,
       tabela,
     })
-  const t = tributarRenda(remuneracao + terco)
+  const renda = naoNegativo(remuneracao + terco + horasExtras - horasAMenos - faltas)
+  const t = tributarRenda(renda)
 
   let sindilegis = 0
   let baseDoSindilegis = 0
@@ -72,15 +89,18 @@ export function calcularMes(
     credito('vantagens-pessoais', r.vantagensPessoais),
     credito('funcao', r.funcao, { nivel: fatores.funcao }),
     credito('abono-de-permanencia', abono),
-    credito('terco-de-ferias', terco, { base: remuneracao }),
-    credito('auxilio-alimentacao', valorEm(parametros.auxilioAlimentacao, dia, cenario)),
+    credito('terco-de-ferias', terco, { base: baseDoTerco }),
+    credito('horas-extras', horasExtras, { horas50: ajuste.horas50, horas100: ajuste.horas100 }),
+    credito('auxilio-alimentacao', auxilio),
     credito('pre-escolar', familia.preEscolar, { criancas: familia.criancasNoPreEscolar }),
     desconto('corte-do-teto', corte, { teto }),
-    desconto('psss', contribuicao, { base: s.limitadoAoRgps ? Math.min(cargo, previdencia.tetoRgps) : cargo }),
+    desconto('faltas', faltas + faltasNoAuxilio, { dias: ajuste.faltas }),
+    desconto('horas-a-menos', horasAMenos, { horas: ajuste.horasAMenos }),
+    desconto('psss', contribuicao, { base: baseDoPsss }),
     desconto('legisprev', complementar, { base: Math.min(baseDoLegisPrev, teto), tetoRgps: previdencia.tetoRgps }),
     desconto('legisprev-facultativa', facultativa),
     desconto('imposto-de-renda', t.imposto, {
-      renda: remuneracao + terco,
+      renda,
       deducoes: t.deducoes,
       base: t.baseDoImposto,
       dependentes: familia.dependentesNoImposto,

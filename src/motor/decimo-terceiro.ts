@@ -1,8 +1,8 @@
 import { parametros } from '../parametros/index'
 import { criarData, diasNoMes, lerData, primeiroDia, ultimoDia, type Competencia, type Data } from './datas'
-import { aplicar, type Centavos } from './dinheiro'
+import { aplicar } from './dinheiro'
 import { familiaNoMes } from './familia'
-import { cortar, credito, desconto, fechar } from './folha'
+import { cortar, credito, desconto, fechar, menos } from './folha'
 import { funcaoEm, remuneracaoDoCargo, remuneracaoDoMes } from './remuneracao'
 import type { Cenario, Folha, Situacao } from './tipos'
 import { legisPrev, psss, tributar } from './tributos'
@@ -34,7 +34,7 @@ export interface DecimoTerceiro {
   readonly avosDoCargo: number
   readonly avosDaFuncao: number
   /** Null quando o mês do adiantamento é anterior às regras cobertas. */
-  readonly parcelas: { readonly mes: number; readonly adiantamento: Folha; readonly dezembro: Centavos } | null
+  readonly parcelas: { readonly mes: number; readonly adiantamento: Folha; readonly dezembro: Folha } | null
 }
 
 export function calcularDecimoTerceiro(
@@ -98,7 +98,7 @@ export function calcularDecimoTerceiro(
     folha,
     avosDoCargo: doCargo,
     avosDaFuncao: daFuncao,
-    parcelas: { mes: mesDoAdiantamento, adiantamento, dezembro: folha.liquido - adiantamento.liquido },
+    parcelas: { mes: mesDoAdiantamento, adiantamento, dezembro: menos(folha, adiantamento) },
   }
 }
 

@@ -1,0 +1,23 @@
+[
+  {
+    "inicio": "2015-05-06",
+    "status": "vigente",
+    "fonte": {
+      "tipo": "norma",
+      "texto": "Ato da Mesa 24/2015, art. 5º, § 5º, para os acréscimos; os divisores vêm da planilha de origem",
+      "url": "https://www2.camara.leg.br/legin/int/atomes/2015/atodamesa-24-6-maio-2015-780669-normaatualizada-cd-mesa.html"
+    },
+    "valor": {
+      "horasDoMes": 200,
+      "diasDoAuxilio": 22,
+      "acrescimo": [
+        1,
+        2
+      ],
+      "acrescimoDeDomingo": [
+        1,
+        1
+      ]
+    }
+  }
+]

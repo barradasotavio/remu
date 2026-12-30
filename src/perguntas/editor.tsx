@@ -5,7 +5,7 @@ import { Botao, BotaoVoltar } from '../pecas/botoes'
 import { Pagina, Painel } from '../pecas/pagina'
 import { Detalhe } from '../pecas/textos'
 import { useLoja } from '../respostas/loja'
-import { FILA } from '../respostas/modelo'
+import { FILA, PRIMEIRAS } from '../respostas/modelo'
 import { pendentes } from '../respostas/situacao'
 import { rotaDaPergunta, useVoltar, type Historico } from '../resultado/voltar'
 import { DEFINICOES, type Conclusao } from './definicoes'
@@ -29,7 +29,8 @@ export function Editor({ edicao, lugar }: { edicao: Edicao; lugar: 'pagina' | 'p
   const { outro } = definicao
   const [primeira = 'cargo'] = edicao.passos
   const dentro = edicao.passos.length > 1
-  const naFila = edicao.modo === 'fila'
+  const naEntrada = edicao.modo === 'entrada'
+  const naFila = edicao.modo !== 'alterar'
   const pronta = definicao.pronta?.(edicao.d) ?? true
 
   const ordem = pendentes(FILA, respostas, hoje)
@@ -52,7 +53,7 @@ export function Editor({ edicao, lugar }: { edicao: Edicao; lugar: 'pagina' | 'p
       sair()
       return
     }
-    const estado: Historico = { ...(historico?.nivel ? { nivel: historico.nivel + 1 } : {}), modo: 'fila', anteriores: [...(historico?.anteriores ?? []), primeira] }
+    const estado: Historico = { ...(historico?.nivel ? { nivel: historico.nivel + 1 } : {}), modo: naEntrada ? 'entrada' : 'fila', anteriores: [...(historico?.anteriores ?? []), primeira] }
     void navegar(rotaDaPergunta(proxima), { state: estado })
   }
   /** Se a pergunta anterior está no histórico, usa o voltar do navegador; senão, troca a rota por ela. */
@@ -62,7 +63,7 @@ export function Editor({ edicao, lugar }: { edicao: Edicao; lugar: 'pagina' | 'p
       const abertas = historico?.anteriores ?? []
       const i = abertas.lastIndexOf(anterior)
       if (i >= 0) void navegar(i - abertas.length)
-      else void navegar(rotaDaPergunta(anterior), { replace: true, state: { ...historico, modo: 'fila' } })
+      else void navegar(rotaDaPergunta(anterior), { replace: true, state: { ...historico, modo: naEntrada ? 'entrada' : 'fila' } })
     }
   }
   const aplicar = (c: Conclusao) => {
@@ -81,8 +82,8 @@ export function Editor({ edicao, lugar }: { edicao: Edicao; lugar: 'pagina' | 'p
   const topo = (
     <>
       {dentro || anterior !== undefined ? <BotaoVoltar aoTocar={recuar} /> : <span />}
-      {naFila && <Detalhe>Pergunta {posicao + 1} de {ordem.length}</Detalhe>}
-      <Botao tipo="texto" aoTocar={sair}>{naFila ? 'Fechar' : 'Cancelar'}</Botao>
+      {naFila && <Detalhe>Pergunta {posicao + 1 + (naEntrada ? PRIMEIRAS : 0)} de {ordem.length + (naEntrada ? PRIMEIRAS : 0)}</Detalhe>}
+      <Botao tipo="texto" aoTocar={sair}>{naEntrada ? 'Ver resultado' : naFila ? 'Fechar' : 'Cancelar'}</Botao>
     </>
   )
   const acoes = (

@@ -62,9 +62,11 @@ export function Linha({ titulo, detalhe, total = false, children }: Textos & { t
 }
 
 /** Linha que se toca inteira. `seta`: leva a outra tela ou folha. */
-export function LinhaDeBotao({ titulo, detalhe, tom, seta = false, abreFolha = false, desativada = false, aoTocar, children }: Textos & {
+export function LinhaDeBotao({ titulo, detalhe, tom, seta = false, atual = false, abreFolha = false, desativada = false, aoTocar, children }: Textos & {
   tom?: 'acao' | 'perigo'
   seta?: boolean
+  /** O que a linha abre já está na tela, ao lado. */
+  atual?: boolean
   abreFolha?: boolean
   desativada?: boolean
   aoTocar: () => void
@@ -78,12 +80,13 @@ export function LinhaDeBotao({ titulo, detalhe, tom, seta = false, abreFolha = f
           type="button"
           className={cn('active:brightness-90', tom === 'acao' && 'text-primary', tom === 'perigo' && 'text-destructive')}
           disabled={desativada}
+          aria-current={atual || undefined}
           aria-haspopup={abreFolha ? 'dialog' : undefined}
           onClick={aoTocar}
         />
       }
     >
-      <Rotulo titulo={titulo} detalhe={detalhe} />
+      <Rotulo titulo={atual ? <span className="font-semibold text-primary">{titulo}</span> : titulo} detalhe={detalhe} />
       {children !== undefined && <Valor>{children}</Valor>}
       {seta && <Seta />}
     </BaseDaLinha>

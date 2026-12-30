@@ -1,20 +1,54 @@
-import { InfoIcon } from '@phosphor-icons/react'
-import { useId, type MouseEvent, type ReactNode } from 'react'
+import { CaretRightIcon, InfoIcon } from '@phosphor-icons/react'
+import { useId, type MouseEvent, type ReactElement, type ReactNode } from 'react'
+import { cn } from '../comum/classes'
+import { Numero } from './textos'
 
-/** O líquido do mês, com o título que troca o mês e a frase que abre o cálculo. */
-export function Destaque({ titulo, valor, detalhe, frase, aoTocar }: { titulo: ReactNode; valor: string; detalhe: string; frase: string; aoTocar: () => void }) {
+interface PropsDoDestaque {
+  /** `h2` ao lado de outra tela, com o valor menor. */
+  readonly nivel?: 'h1' | 'h2'
+  readonly id: string
+  readonly titulo: string
+  /** O título com um controle dentro. O leitor de tela lê `titulo`. */
+  readonly comControle?: ReactNode
+  readonly valor: string
+  readonly detalhe: string
+  /** Com que regras o valor foi calculado. Abre o cálculo. */
+  readonly frase?: string | undefined
+  readonly aoTocar?: () => void
+}
+
+/** Título, valor principal e a frase que abre o cálculo. A altura não muda com um controle no título: trocar de tela não desloca o que vem abaixo. */
+export function Destaque({ nivel: Titulo = 'h1', id, titulo, comControle, valor, detalhe, frase, aoTocar }: PropsDoDestaque) {
   return (
-    <section className="px-1">
-      <h1 className="font-semibold text-muted-foreground outline-none" id="titulo" tabIndex={-1}>{titulo}</h1>
-      <p className="text-amount font-bold tracking-tight whitespace-nowrap tabular-nums regular:text-amount-wide" id="liquido" aria-live="polite">{valor}</p>
-      <p className="text-muted-foreground">{detalhe}</p>
-      <button type="button" className="inline-flex min-h-11 items-center gap-1.5 py-1 text-start text-primary" aria-haspopup="dialog" onClick={aoTocar}>
-        <span className="tabular-nums">{frase}</span>
-        <InfoIcon className="shrink-0" weight="bold" aria-hidden />
-      </button>
+    // A frase tem folga de toque: sem o desconto, o vão até o primeiro bloco pareceria maior que os outros.
+    <section className={cn('px-1', frase !== undefined && '-mb-2.5')}>
+      <Titulo className="flex min-h-8 flex-wrap items-center gap-x-1 font-semibold text-muted-foreground outline-none *:-my-2 *:ml-0" id={id} tabIndex={-1} aria-label={comControle === undefined ? undefined : titulo}>{comControle ?? <span>{titulo}</span>}</Titulo>
+      <p className={cn('text-amount font-bold tracking-tight whitespace-nowrap tabular-nums', Titulo === 'h1' && 'regular:text-amount-wide')} id={`${id}-valor`} aria-live="polite">{valor}</p>
+      <p className="text-muted-foreground tabular-nums">{detalhe}</p>
+      {frase !== undefined && (
+        <button type="button" className="inline-flex min-h-11 items-center gap-1.5 py-1 text-start text-primary" aria-haspopup="dialog" onClick={aoTocar}>
+          <span className="tabular-nums">{frase}</span>
+          <InfoIcon className="shrink-0" weight="bold" aria-hidden />
+        </button>
+      )}
     </section>
   )
 }
+
+/** Um total e, abaixo do separador, a ação que leva à tela dele. O cartão se toca inteiro. */
+export const CartaoDoTotal = ({ titulo, valor, icone, acao, aoTocar }: { titulo: string; valor: string; icone: ReactElement; acao: string; aoTocar: () => void }) => (
+  <button type="button" className="grid w-full rounded-2xl bg-card text-start active:brightness-90" onClick={aoTocar}>
+    <span className="flex min-h-13 flex-wrap items-center justify-between gap-x-3 px-4 py-3">
+      <span>{titulo}</span>{' '}
+      <span className="ml-auto text-heading font-semibold"><Numero>{valor}</Numero></span>
+    </span>{' '}
+    <span className="ml-4 flex min-h-13 items-center gap-2 border-t border-border py-3 pr-4 text-primary">
+      <span className="shrink-0">{icone}</span>
+      <span className="flex-1">{acao}</span>
+      <CaretRightIcon className="shrink-0" weight="bold" aria-hidden />
+    </span>
+  </button>
+)
 
 /** Cartão que chama para a próxima pergunta. */
 export function Convite({ nota, titulo, aoClicar, children }: { nota: string; titulo: string; aoClicar: (e: MouseEvent) => void; children: ReactNode }) {

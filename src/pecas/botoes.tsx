@@ -43,8 +43,9 @@ export function Botao({ children, icone, enviar = false, desativado = false, abr
   )
 }
 
-export const BotaoVoltar = ({ aoTocar }: { aoTocar: () => void }) => (
-  <Botao tipo="texto" rente="inicio" icone={<CaretLeftIcon weight="bold" aria-hidden />} aoTocar={aoTocar}>Voltar</Botao>
+/** `para`: nome da tela a que ele volta. */
+export const BotaoVoltar = ({ para = 'Voltar', aoTocar }: { para?: string; aoTocar: () => void }) => (
+  <Botao tipo="texto" rente="inicio" icone={<CaretLeftIcon weight="bold" aria-hidden />} aoTocar={aoTocar}>{para}</Botao>
 )
 
 /** Botão redondo, só com um ícone. */

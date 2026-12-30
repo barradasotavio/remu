@@ -18,14 +18,28 @@ const competencia = v.strictObject({ ano: entre(1900, 2100), mes: entre(1, 12) }
 const nivel = v.picklist([0, 1, 2, 3, 4, 5, 6])
 
 export const LIMITE_DA_FAMILIA = 30
+/** Horas extras permitidas em um mês, somados os dois acréscimos. */
+export const LIMITE_DE_HORAS_EXTRAS = 44
+export const LIMITE_DE_HORAS_A_MENOS = 99
+export const LIMITE_DE_FALTAS = 22
+
+const [PRIMEIRO_ANO, ULTIMO_ANO] = [2026, 2040]
+const anoDasFerias = v.pipe(v.string(), v.regex(/^\d{4}$/), v.check((a) => Number(a) > PRIMEIRO_ANO && Number(a) <= ULTIMO_ANO))
+const mesDoAjuste = v.pipe(v.string(), v.regex(/^\d{4}-(0[1-9]|1[0-2])$/), v.check((m) => m >= `${PRIMEIRO_ANO}-12` && m <= `${ULTIMO_ANO}-12`))
+const ajuste = v.pipe(
+  v.strictObject({ horas50: entre(0, LIMITE_DE_HORAS_EXTRAS), horas100: entre(0, LIMITE_DE_HORAS_EXTRAS), horasAMenos: entre(0, LIMITE_DE_HORAS_A_MENOS), faltas: entre(0, LIMITE_DE_FALTAS) }),
+  v.check((a) => a.horas50 + a.horas100 <= LIMITE_DE_HORAS_EXTRAS),
+)
 
 export const PERGUNTAS = [
   'cargo', 'exercicio', 'padrao', 'consultoria', 'funcao', 'titulos', 'regime', 'legisprev',
   'pro-saude', 'familia', 'sindilegis', 'pensao', 'descontos', 'abono', 'vantagens',
 ] as const
 export type Pergunta = (typeof PERGUNTAS)[number]
+/** Quantas perguntas vêm antes das adiáveis. */
+export const PRIMEIRAS = 3
 /** Perguntas adiáveis, na ordem em que aparecem. */
-export const FILA: readonly Pergunta[] = PERGUNTAS.slice(3)
+export const FILA: readonly Pergunta[] = PERGUNTAS.slice(PRIMEIRAS)
 
 const esquemaRespostas = v.strictObject({
   cargo: v.nullable(v.picklist(['analista', 'tecnico'])),
@@ -72,7 +86,10 @@ const esquemaRespostas = v.strictObject({
   legisPrevFacultativa: centavos,
   abono: v.boolean(),
   vantagensPessoais: centavos,
-  mesDasFerias: v.nullable(entre(1, 12)),
+  /** Mês de início do 1º período, por ano. Ausente: a pessoa não sabe. */
+  ferias: v.record(anoDasFerias, v.union([entre(1, 12), v.literal('nenhuma')])),
+  /** Horas e faltas, por mês. */
+  ajustes: v.record(mesDoAjuste, ajuste),
   mesesNaFuncaoEm2026: v.nullable(entre(0, 12)),
 })
 
@@ -84,8 +101,6 @@ const esquemaCenario = v.strictObject({
   inflacao: v.strictObject({ inss: v.boolean(), imposto: v.boolean() }),
 })
 
-export const ANOS = [2026, 2027, 2028, 2029, 2030] as const
-const esquemaAno = v.picklist(ANOS)
 
 /** O que vai no endereço. */
 export const esquemaDados = v.pipe(v.strictObject({
@@ -93,7 +108,7 @@ export const esquemaDados = v.pipe(v.strictObject({
   fila: v.array(v.picklist(PERGUNTAS)),
   cenario: esquemaCenario,
   /** Mês mostrado. Em 2026, só dezembro, o retrato das regras de hoje. */
-  ano: esquemaAno,
+  ano: entre(PRIMEIRO_ANO, ULTIMO_ANO),
   mes: entre(1, 12),
 }), v.check((d) => d.ano > 2026 || d.mes === 12))
 
@@ -101,7 +116,6 @@ export type Respostas = v.InferOutput<typeof esquemaRespostas>
 export type Pessoa = Respostas['familia'][number]
 export type EscolhasDoCenario = v.InferOutput<typeof esquemaCenario>
 export type Dados = v.InferOutput<typeof esquemaDados>
-export type Ano = (typeof ANOS)[number]
 
 export const RESPOSTAS_VAZIAS: Respostas = {
   cargo: null,
@@ -123,7 +137,8 @@ export const RESPOSTAS_VAZIAS: Respostas = {
   legisPrevFacultativa: 0,
   abono: false,
   vantagensPessoais: 0,
-  mesDasFerias: null,
+  ferias: {},
+  ajustes: {},
   mesesNaFuncaoEm2026: null,
 }
 export const CENARIO_VAZIO: EscolhasDoCenario = {

@@ -69,13 +69,13 @@ O índice fica fora do link, por não ser escolha da pessoa: o mesmo endereço p
 
 ## Links compartilháveis
 
-O endereço da página é o link: a partir do primeiro resultado, muda a cada resposta e leva tudo o que a pessoa respondeu e escolheu, inclusive família, datas e descontos, por decisão do mantenedor. Serve para recarregar, continuar depois ou em outro aparelho e mostrar o cenário a alguém.
+O endereço da página é o link: a partir da terceira pergunta respondida, muda a cada resposta e leva tudo o que a pessoa respondeu e escolheu, inclusive família, datas e descontos, por decisão do mantenedor. Serve para recarregar, continuar depois ou em outro aparelho e mostrar o cenário a alguém.
 
 - O conteúdo vai depois do `#`, que o navegador não envia ao servidor. Quem recebe o link consegue ler tudo, e a folha de compartilhar avisa isso. Ele também fica no histórico do navegador, que pode ser sincronizado entre aparelhos.
-- Só vai o que difere do valor inicial, em JSON codificado. Mudar um valor inicial, a ordem da fila ou um campo do modelo muda o sentido dos links já enviados: crie outra versão (`v`) e mantenha a leitura da anterior. A exceção é a versão 1, que não é lida.
+- Só vai o que difere do valor inicial, em JSON codificado. Mudar um valor inicial, a ordem da fila ou um campo do modelo muda o sentido dos links já enviados: crie outra versão (`v`) e mantenha a leitura da anterior. A atual é a 3. Na 2, o mês das férias era um só e, na leitura, passa a valer em todos os anos do período. A versão 1 não é lida.
 - A troca do endereço não cria entrada no histórico. Ao voltar para uma entrada antiga, valem as respostas da aba, não as daquela entrada.
 - Um link válido substitui sem perguntar o que houver naquela aba. Um inválido mostra um aviso e mantém as respostas. As outras abas não mudam.
-- Recarregar volta à mesma pergunta ou folha, na primeira etapa. Perdem-se a resposta ainda não salva e, antes do primeiro resultado, todas. O navegador pede confirmação antes; no iPhone, ele pode não pedir.
+- Recarregar volta à mesma tela, pergunta ou folha, na primeira etapa. Perdem-se a resposta ainda não salva e, antes de concluir as três primeiras perguntas, todas. O navegador pede confirmação antes; no iPhone, ele pode não pedir.
 
 ## Pesquisa de UX
 

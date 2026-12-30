@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cortar } from '../src/motor/folha'
-import { calcularMes, padraoPeloExercicio, SEM_MUDANCAS, valorDe } from '../src/motor/index'
+import { calcularMes, padraoPeloExercicio, SEM_MUDANCAS, valorDe, SEM_AJUSTE, type Ajuste } from '../src/motor/index'
 import { impostoEm, tetoEm } from '../src/motor/vigencia'
 import { analista, cenario, pessoa, tecnico, valores } from './apoio'
 
@@ -217,6 +217,44 @@ describe('descontos', () => {
     const imposto = valorDe(ferias, 'imposto-de-renda')
     const esperado = Math.max(11469, Math.round(((base - imposto) * 9) / 1000))
     expect(valorDe(ferias, 'sindilegis')).toBe(esperado)
+  })
+})
+
+describe('horas e faltas', () => {
+  const com = (ajuste: Partial<Ajuste>, s = analista()) => calcularMes(s, { ano: 2026, mes: 12 }, SEM_MUDANCAS, { ajuste: { ...SEM_AJUSTE, ...ajuste } })
+  const base = com({})
+  const devida = 3853042 // Remuneração do exemplo, abaixo do teto.
+
+  it('hora extra vale 1/200 com acréscimo, paga imposto e fica fora da previdência', () => {
+    const f = com({ horas50: 10, horas100: 4 })
+    expect(valorDe(f, 'horas-extras')).toBe(Math.round((devida * 15) / 200) + Math.round((devida * 8) / 200))
+    expect(valorDe(f, 'psss')).toBe(valorDe(base, 'psss'))
+    expect(valorDe(f, 'imposto-de-renda')).toBeGreaterThan(valorDe(base, 'imposto-de-renda'))
+  })
+
+  it('hora extra não passa pelo teto', () => {
+    const topo = analista({ progressao: { padrao: 10, desde: null }, titulos: (['graduacao2', 'mestrado', 'doutorado'] as const).map((titulo) => ({ titulo, inicio: null })) })
+    expect(valorDe(com({ horas100: 1 }, topo), 'horas-extras')).toBe(Math.round((4636619 * 2) / 200))
+  })
+
+  it('hora não trabalhada desconta 1/200 e reduz o imposto', () => {
+    const f = com({ horasAMenos: 6 })
+    expect(valorDe(f, 'horas-a-menos')).toBe(Math.round((devida * 6) / 200))
+    expect(valorDe(f, 'imposto-de-renda')).toBeLessThan(valorDe(base, 'imposto-de-renda'))
+    expect(valorDe(f, 'psss')).toBe(valorDe(base, 'psss'))
+  })
+
+  it('falta não muda o adicional de férias de quem recebe abono de permanência', () => {
+    const s = analista({ limitadoAoRgps: false, abonoDePermanencia: true })
+    const terco = (faltas: number) => valorDe(calcularMes(s, { ano: 2026, mes: 12 }, SEM_MUDANCAS, { comTercoDeFerias: true, ajuste: { ...SEM_AJUSTE, faltas } }), 'terco-de-ferias')
+    expect(terco(3)).toBe(terco(0))
+  })
+
+  it('falta desconta 1/30 da remuneração e 1/22 do auxílio-alimentação', () => {
+    const f = com({ faltas: 2 })
+    expect(valorDe(f, 'faltas')).toBe(Math.round((devida * 2) / 30) + Math.round((valorDe(base, 'auxilio-alimentacao') * 2) / 22))
+    const semRgps = analista({ limitadoAoRgps: false })
+    expect(valorDe(com({ faltas: 2 }, semRgps), 'psss')).toBeLessThan(valorDe(com({}, semRgps), 'psss'))
   })
 })
 

@@ -9,8 +9,7 @@ import { Opcoes, Segmentos } from '../pecas/controles'
 import { AvisoDoGrafico, Barras, CartaoDoGrafico, Face, Rolagem, Tabela, Troca } from '../pecas/grafico'
 import { Nota } from '../pecas/textos'
 import { useLoja } from '../respostas/loja'
-import { ANOS, type Ano } from '../respostas/modelo'
-import { folhaDoMes, semMudancas, type Simulacao } from '../respostas/situacao'
+import { anosDe, folhaDoMes, semMudancas, ultimoAno, type Simulacao } from '../respostas/situacao'
 import { diferencaEmReais, fraseDoMes, nomeDasMudancas } from './frases'
 
 /** Em centavos: abaixo disso, a diferença arredonda para zero no gráfico. */
@@ -30,7 +29,7 @@ const pontoEm = (simulacao: Simulacao, quando: Competencia): Ponto => {
   return { quando, liquido, base, diferenca: liquido - base }
 }
 /** O futuro começa em 2027: com 2026 na tela, os meses são os de 2027. */
-export const anoDosMeses = (ano: Ano): Ano => (ano === 2026 ? 2027 : ano)
+export const anoDosMeses = (ano: number): number => (ano === 2026 ? 2027 : ano)
 /** Dezembro de 2026 abre 2027: é a base para ver o que muda primeiro. */
 const mesesDe = (ano: number): Competencia[] => [...(ano === 2027 ? [{ ano: 2026, mes: 12 }] : []), ...Array.from({ length: 12 }, (_, i) => ({ ano, mes: i + 1 }))]
 
@@ -49,7 +48,9 @@ export function LinhaDoTempo({ simulacao, informarData }: { simulacao: Simulacao
   // De 2026 só há dezembro: passar por ele não troca o mês das outras barras.
   const [mesDosAnos, setMesDosAnos] = useState(mes)
   if (ano > 2026 && mesDosAnos !== mes) setMesDosAnos(mes)
-  const anos = ANOS.map((a) => pontoEm(simulacao, { ano: a, mes: a === 2026 ? 12 : mesDosAnos }))
+  const anos = anosDe(simulacao.respostas).map((a) => pontoEm(simulacao, { ano: a, mes: a === 2026 ? 12 : mesDosAnos }))
+  const muitosAnos = anos.length > 5
+  const anoCurto = (q: Competencia) => (anos.length > 8 ? `’${String(q.ano).slice(2)}` : String(q.ano))
   const aberto = anoDosMeses(ano)
   const doAno = mesesDe(aberto).map((q) => pontoEm(simulacao, q))
   const { progressao } = simulacao.respostas
@@ -62,7 +63,7 @@ export function LinhaDoTempo({ simulacao, informarData }: { simulacao: Simulacao
 
   return (
     <CartaoDoGrafico
-      titulo={porMes ? `Líquido em ${aberto}` : 'Líquido até 2030'}
+      titulo={porMes ? `Líquido em ${aberto}` : `Líquido até ${ultimoAno(simulacao.respostas)}`}
       nota={
         <Troca>
           <Face visivel={!tabela && !grande}><Nota>Em milhares de reais, sem 13º e férias</Nota></Face>
@@ -77,8 +78,8 @@ export function LinhaDoTempo({ simulacao, informarData }: { simulacao: Simulacao
       }
     >
       <Troca>
-        <Face visivel={!porMes && tabela}><TabelaDe dados={anos} /></Face>
-        <Face visivel={!porMes && !tabela}>{grafico(anos, 'Escolha o ano', mesCurto)}</Face>
+        <Face visivel={!porMes && tabela}>{muitosAnos ? <Rolagem rotulo="Líquido por ano, tabela"><TabelaDe dados={anos} /></Rolagem> : <TabelaDe dados={anos} />}</Face>
+        <Face visivel={!porMes && !tabela}>{grafico(anos, 'Escolha o ano', muitosAnos ? anoCurto : mesCurto)}</Face>
         {/* A lista e a tabela de meses do texto ampliado só entram quando pedidas, por serem longas. */}
         {(!grande || porMes) && (
           <>
@@ -101,7 +102,7 @@ function GraficoDe({ dados, nome, curto }: { dados: readonly Ponto[]; nome: stri
   const { cenario, ano, mes, verMes } = useLoja()
   const { regular } = useTela()
   const maximo = Math.max(1, ...dados.flatMap((d) => [d.liquido, d.base]))
-  const muitas = dados.length > 5
+  const muitas = dados.length > 7
   const comValor = dados.map((d, i) => {
     const anterior = dados[i - 1]
     return !muitas || anterior === undefined || emMil(d.liquido) !== emMil(anterior.liquido)

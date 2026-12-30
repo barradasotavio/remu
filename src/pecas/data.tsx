@@ -1,5 +1,5 @@
 import { Popover } from '@base-ui/react/popover'
-import { CalendarBlankIcon, CaretDownIcon, CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react'
+import { CalendarBlankIcon, CaretDownIcon, CaretLeftIcon, CaretRightIcon, CaretUpDownIcon } from '@phosphor-icons/react'
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '../comum/classes'
 import { escreverDia, escreverMes, lerDiaDigitado, lerMesDigitado, mascarar, type Precisao } from '../comum/digitada'
@@ -101,12 +101,12 @@ export function CampoDeData(p: PropsDeData) {
   )
 }
 
-/** Título que abre o calendário para trocar o mês mostrado. */
-export function EscolhaDeMes({ children, rotulo, valor, mudar, de, ate }: { children: ReactNode; rotulo: string; valor: Competencia; mudar: (c: Competencia) => void; de: Data; ate: Data }) {
+/** Mês que abre o calendário para ser trocado, dentro de um título. */
+export function EscolhaDeMes({ rotulo, valor, mudar, de, ate }: { rotulo: string; valor: Competencia; mudar: (c: Competencia) => void; de: Data; ate: Data }) {
   const [aberto, setAberto] = useState(false)
   return (
     <Popover.Root open={aberto} onOpenChange={setAberto}>
-      <Popover.Trigger className="-mt-2 -mb-1.5 inline-flex min-h-11 items-center gap-1.5 rounded-lg text-start"><span>{children}</span><CaretDownIcon className="shrink-0 text-primary" weight="bold" aria-hidden /></Popover.Trigger>
+      <Popover.Trigger className="inline-flex min-h-11 items-center gap-1 rounded-lg px-1 text-start text-primary" aria-label={`${rotulo}: ${mesEAno(valor)}`}><span>{mesEAno(valor)}</span><CaretUpDownIcon className="shrink-0" weight="bold" aria-hidden /></Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner className="z-30" sideOffset={4} align="start" collisionPadding={12}>
           <PainelDoCalendario rotulo={rotulo}>

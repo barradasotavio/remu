@@ -86,6 +86,25 @@ Fora do simulador. Consulta em 29/12/2026. Falta confirmar se algum ato posterio
 - **Quem pode fazer:** cada órgão tem uma [quota](https://www2.camara.leg.br/transparencia/recursos-humanos/servidores/quotas-de-sessao-noturna).
 - **Valor:** o art. 6º não diz a base, o divisor nem o acréscimo. Sessão noturna não é hora extra, e a conta da hora extra não serve de suposição. A busca da norma está na [issue 4](https://github.com/barradasotavio/remu/issues/4).
 
+## Horas e faltas
+
+Conferido em 30/12/2026, no [Ato da Mesa 24/2015 atualizado](https://www2.camara.leg.br/legin/int/atomes/2015/atodamesa-24-6-maio-2015-780669-normaatualizada-cd-mesa.html), na [Portaria 186/2015](https://www2.camara.leg.br/legin/int/portar/2015/portaria-186-24-junho-2015-781090-normaatualizada-cd-dg.pdf) e na [Lei 8.112/1990](https://www2.camara.leg.br/legin/fed/lei/1990/lei-8112-11-dezembro-1990-322161-normaatualizada-pl.html).
+
+| Ponto | Situação |
+|---|---|
+| Acréscimos de 50% em sábado e ponto facultativo e de 100% em domingo e feriado | Ato 24, art. 5º, § 5º |
+| Hora extra em dia útil | Não existe: o excedente vai ao banco de horas (art. 5º, § 6º). A planilha a pagava com 50% |
+| Limites de 44 h por mês e 220 h por ano, com autorização prévia | Ato 24, art. 5º, §§ 2º a 4º. O simulador não confere o limite anual |
+| Desconto da jornada incompleta | Ato 24, art. 2º, § 1º, e Lei 8.112, art. 44, II. Compensável até o fim do mês seguinte |
+| Perda do dia por falta | Lei 8.112, art. 44, I. O 1/30 não está escrito |
+| Hora extra fora do PSSS | [Lei 10.887/2004](https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l10.887.htm), art. 4º, § 1º, XII, lida em resumo |
+| Divisor 200 e FC na base | Sem norma da Câmara. O STJ ([REsp 1.019.492](https://www.lexml.gov.br/urn/urn:lex:br:superior.tribunal.justica;turma.6:acordao;resp:2011-02-03;1019492-1083909)) usa 200 para servidor federal de 40 horas, e a [Resolução CJF 4/2008](https://www.cjf.jus.br/publico/biblioteca/Res%20004-2008.pdf), arts. 44 e 46, inclui a função. A Portaria 186, art. 16, conta a jornada por dias úteis × 8 h |
+| Hora extra fora do teto constitucional | Não confirmado. A Lei 8.112, arts. 42 e 61, a exclui, mas é anterior à EC 41/2003; o [TJDFT](https://www.tjdft.jus.br/institucional/imprensa/noticias/2017/abril/horas-extras-estao-sujeitas-a-incidencia-do-teto-constitucional-dos-servidores-publicos) já decidiu o contrário |
+| Auxílio-alimentação, 1/22 por falta | Só na [Lei 8.460/1992](https://www2.camara.leg.br/legin/fed/lei/1992/lei-8460-17-setembro-1992-374241-normaatualizada-pl.html), art. 22, § 6º, dirigida ao Executivo |
+| Pré-escolar | O Ato da Mesa 82/2013, art. 6º, não cita falta entre os casos em que o auxílio cessa |
+
+Só a Diretoria de Gestão de Pessoas pode confirmar a conta usada na folha.
+
 ## Dúvidas em aberto
 
 O contrato já traz uma regra para cada caso. Aqui ficam os pontos a confirmar.

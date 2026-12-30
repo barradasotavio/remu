@@ -1,10 +1,12 @@
+import { NumberField } from '@base-ui/react/number-field'
 import { Select } from '@base-ui/react/select'
 import { Slider } from '@base-ui/react/slider'
 import { Switch } from '@base-ui/react/switch'
-import { CaretUpDownIcon, CheckIcon } from '@phosphor-icons/react'
+import { CaretUpDownIcon, CheckIcon, MinusIcon, PlusIcon } from '@phosphor-icons/react'
 import { useId, type ReactElement, type ReactNode } from 'react'
 import { cn } from '../comum/classes'
 import { BaseDaLinha, BaseDoCampo, CampoDeTexto, Flutuante } from './bases'
+import { REDONDO } from './botoes'
 import { Grupo } from './listas'
 import { Detalhe, Numero } from './textos'
 
@@ -273,6 +275,27 @@ export function LinhaDeCampo({ rotulo, dica, valor, mudar, unidade = 'R$', exemp
       </span>
       {unidade === '%' && <span className="shrink-0 text-muted-foreground" aria-hidden>%</span>}
     </BaseDoCampo>
+  )
+}
+
+/** Número com botões para mudanças pequenas e campo para as grandes. */
+export function LinhaDeQuantidade({ titulo, detalhe, valor, maximo, mudar }: { titulo: string; detalhe?: string; valor: number; maximo: number; mudar: (n: number) => void }) {
+  const id = useId()
+  const nome = detalhe === undefined ? titulo : `${titulo}, ${detalhe}`
+  return (
+    <BaseDaLinha alta={detalhe !== undefined}>
+      <label className="grid grow basis-32 gap-0.5 spacing-rem" htmlFor={id}>
+        <span>{titulo}</span>
+        {detalhe !== undefined && <Detalhe>{detalhe}</Detalhe>}
+      </label>
+      <NumberField.Root id={id} value={valor} min={0} max={maximo} onValueChange={(n) => { mudar(Math.round(n ?? 0)) }} className="ml-auto">
+        <NumberField.Group className="flex items-center gap-1">
+          <NumberField.Decrement className={REDONDO} aria-label={`Menos: ${nome}`}><MinusIcon weight="bold" aria-hidden /></NumberField.Decrement>
+          <NumberField.Input className="min-h-11 w-11 rounded-lg bg-transparent text-center text-heading font-semibold tabular-nums spacing-rem" inputMode="numeric" />
+          <NumberField.Increment className={REDONDO} aria-label={`Mais: ${nome}`}><PlusIcon weight="bold" aria-hidden /></NumberField.Increment>
+        </NumberField.Group>
+      </NumberField.Root>
+    </BaseDaLinha>
   )
 }
 
