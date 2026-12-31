@@ -10,7 +10,7 @@ export interface Indice {
 export interface Indices {
   /** Corrige o teto do INSS. */
   readonly inpc: Indice
-  /** Corrige o imposto, conforme o PL 2924/2026. */
+  /** Corrige o imposto, conforme o PL 2924/2026, e o auxílio-alimentação. */
   readonly ipca: Indice
 }
 
@@ -29,7 +29,7 @@ const esquema = v.pipe(
   v.tuple([v.pipe(v.string(), v.regex(/^20\d{2}(0[1-9]|1[0-2])$/)), v.pipe(v.string(), v.regex(/^-?\d{1,2}(\.\d+)?$/))]),
 )
 
-/** Lê a resposta do IBGE. Inflação negativa vira zero: ela não reduz teto nem faixa. */
+/** Lê a resposta do IBGE. Inflação negativa vira zero: ela não reduz teto, faixa nem auxílio. */
 export function lerIndice(resposta: unknown): Indice {
   const [mes, valor] = v.parse(esquema, resposta)
   return { centesimos: Math.max(0, Math.round(Number(valor) * 100)), ate: { ano: Number(mes.slice(0, 4)), mes: Number(mes.slice(4)) } }

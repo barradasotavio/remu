@@ -1,10 +1,14 @@
 import {
-  calcularAno, calcularDecimoTerceiro, calcularFerias, calcularMes, padraoEm, primeiroMesDeFerias, PUBLICACAO_SUPOSTA_DO_PL, SEM_MUDANCAS,
-  type AdicionalDeFerias, type Cenario, type DecimoTerceiro, type Folha, type Situacao,
+  calcularAno, calcularDecimoTerceiro, calcularFerias, calcularMes, calcularMesCompleto, chaveDoMes, mesDasFerias, padraoEm, PUBLICACAO_SUPOSTA_DO_PL, SEM_AJUSTE,
+  SEM_MUDANCAS, ultimoAnoDaProjecao, type AdicionalDeFerias, type Ajuste, type AnoCompleto, type Cenario, type DecimoTerceiro, type Folha, type MesCompleto, type Situacao,
 } from '../motor/index'
 import { INDICES_GUARDADOS, type Indices } from '../comum/inflacao'
 import { criarData, somarAnos, type Competencia, type Data } from '../motor/datas'
-import { type Ano, type EscolhasDoCenario, type Pergunta, type Respostas } from './modelo'
+import { type EscolhasDoCenario, type Pergunta, type Respostas } from './modelo'
+
+const SEM_DATA = { padrao: 1, desde: null }
+export const ultimoAno = ({ progressao }: Respostas): number => ultimoAnoDaProjecao(progressao ?? SEM_DATA)
+export const anosDe = (r: Respostas): number[] => Array.from({ length: ultimoAno(r) - 2025 }, (_, i) => 2026 + i)
 
 const INICIO_DO_LIMITE_DO_RGPS: Data = '2013-05-07'
 
@@ -38,7 +42,7 @@ export function situacaoDe(r: Respostas, hoje: Data): Situacao {
   return {
     cargo: r.cargo ?? 'analista',
     exercicio: r.exercicio,
-    progressao: r.progressao ?? { padrao: 1, desde: null },
+    progressao: r.progressao ?? SEM_DATA,
     funcao: r.funcao,
     titulos: r.titulos,
     consultorComAcrescimo: podeTerAcrescimo(r),
@@ -64,16 +68,17 @@ const cenarioDe = (c: EscolhasDoCenario, { inpc, ipca }: Indices): Cenario => ({
   aumentoDoTeto: c.teto.ligado ? { fracao: [c.teto.percentual, 100], anos: c.teto.anos } : null,
   correcaoDoRgps: c.inflacao.inss ? [inpc.centesimos, 10_000] : null,
   correcaoDoImposto: c.inflacao.imposto ? [ipca.centesimos, 10_000] : null,
+  correcaoDoAuxilio: c.inflacao.auxilio ? [ipca.centesimos, 10_000] : null,
 })
 
-const ligadas = (c: EscolhasDoCenario): boolean[] => [c.pl, c.teto.ligado, c.inflacao.inss, c.inflacao.imposto]
+const ligadas = (c: EscolhasDoCenario): boolean[] => [c.pl, c.teto.ligado, c.inflacao.inss, c.inflacao.imposto, c.inflacao.auxilio]
 export const temMudanca = (c: EscolhasDoCenario): boolean => ligadas(c).some(Boolean)
 
 /** Se alguma opção passou de desligada a ligada. */
 export const ligouAlgo = (antes: EscolhasDoCenario, depois: EscolhasDoCenario): boolean => ligadas(depois).some((x, i) => x && !ligadas(antes)[i])
 
-/** Primeiro mês em que tudo o que foi ligado já vale por inteiro: com o reajuste, fevereiro, quando as funções mudam. */
-export const primeiroMesComMudanca = (c: EscolhasDoCenario): { readonly ano: Ano; readonly mes: number } => ({ ano: 2027, mes: c.pl ? 2 : 1 })
+/** Primeiro mês em que tudo o que foi ligado já vale por inteiro: com o auxílio corrigido, março; com o reajuste, fevereiro, quando as funções mudam. */
+export const primeiroMesComMudanca = (c: EscolhasDoCenario): Competencia => ({ ano: 2027, mes: c.inflacao.auxilio ? 3 : c.pl ? 2 : 1 })
 
 /** Tudo o que a tela mostra a partir das mesmas respostas e premissas. */
 export interface Simulacao {
@@ -94,16 +99,26 @@ export const folhaDoMes = ({ situacao, cenario }: Simulacao, c: Competencia): Fo
 /** Padrão na maior parte do mês. */
 export const padraoNoMes = ({ situacao }: Simulacao, { ano, mes }: Competencia): number => padraoEm(situacao.progressao, criarData(ano, mes, 16)).atual
 
-export const decimoDoAno = ({ situacao, cenario, respostas }: Simulacao, ano: Ano): DecimoTerceiro =>
+export const decimoDoAno = ({ situacao, cenario, respostas }: Simulacao, ano: number): DecimoTerceiro =>
   calcularDecimoTerceiro(situacao, ano, cenario, ano === 2026 ? respostas.mesesNaFuncaoEm2026 : null)
 
-/** Mês escolhido, se ele for possível no ano. Em 2026, sempre null. */
-export function mesDasFeriasEm({ situacao, respostas }: Simulacao, ano: number): number | null {
-  const primeiro = primeiroMesDeFerias(situacao, ano)
-  const { mesDasFerias } = respostas
-  return ano > 2026 && mesDasFerias !== null && primeiro !== null && mesDasFerias >= primeiro ? mesDasFerias : null
+export const mesDasFeriasEm = ({ situacao, respostas }: Simulacao, ano: number): number | null => mesDasFerias(situacao, ano, respostas.ferias)
+/** Null sem direito ou se a pessoa disse que não terá o 1º período no ano. */
+export const feriasDoAno = (s: Simulacao, ano: number): AdicionalDeFerias | null =>
+  s.respostas.ferias[ano] === 'nenhuma' ? null : calcularFerias(s.situacao, ano, mesDasFeriasEm(s, ano), s.cenario)
+
+/** Com 13º, férias e ajustes. */
+export const mesCompleto = ({ situacao, cenario, respostas }: Simulacao, c: Competencia): MesCompleto => calcularMesCompleto(situacao, c, respostas, cenario)
+export const anoCompleto = ({ situacao, cenario, respostas }: Simulacao, ano: number): AnoCompleto => calcularAno(situacao, ano, respostas, cenario)
+
+/** Troca o que é só de um mês. Um ajuste zerado sai das respostas e do link. */
+export function comAjuste(r: Respostas, c: Competencia, parte: Partial<Ajuste>): Respostas {
+  const { [chaveDoMes(c)]: atual = SEM_AJUSTE, ...outros } = r.ajustes
+  const ajuste = { ...atual, ...parte }
+  return { ...r, ajustes: Object.values(ajuste).some((n) => n > 0) ? { ...outros, [chaveDoMes(c)]: ajuste } : outros }
 }
-export const feriasDoAno = (s: Simulacao, ano: Ano): AdicionalDeFerias | null =>
-  calcularFerias(s.situacao, ano, mesDasFeriasEm(s, ano), s.cenario)
-export const anoMesAMes = (s: Simulacao, ano: Ano): ReturnType<typeof calcularAno> =>
-  calcularAno(s.situacao, ano, s.respostas.mesDasFerias, s.cenario)
+/** Null: a pessoa não sabe. */
+export function comFerias(r: Respostas, ano: number, mes: number | 'nenhuma' | null): Respostas {
+  const outras = Object.fromEntries(Object.entries(r.ferias).filter(([a]) => a !== String(ano)))
+  return { ...r, ferias: mes === null ? outras : { ...outras, [ano]: mes } }
+}

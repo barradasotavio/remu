@@ -7,6 +7,7 @@ import { esquemas } from './esquema'
 import funcoes from './funcoes.json'
 import gratificacoes from './gratificacoes.json'
 import impostoDeRenda from './imposto-de-renda.json'
+import jornada from './jornada.json'
 import preEscolar from './pre-escolar.json'
 import previdencia from './previdencia.json'
 import proSaude from './pro-saude.json'
@@ -23,6 +24,7 @@ export const parametros = v.parse(v.strictObject(esquemas), {
   funcoes,
   gratificacoes,
   impostoDeRenda,
+  jornada,
   preEscolar,
   previdencia,
   proSaude,

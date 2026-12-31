@@ -1,4 +1,4 @@
-import { ExportIcon, InfoIcon } from '@phosphor-icons/react'
+import { ExportIcon } from '@phosphor-icons/react'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Navigate, NavigationType, useBlocker, useLocation, useNavigate, useParams } from 'react-router'
 import { FolhaDoLink } from '../compartilhar/folhas'
@@ -6,10 +6,15 @@ import { umClique } from '../comum/clique'
 import { mesCurto, mesEAno, reais } from '../comum/formato'
 import { useHoje } from '../comum/hoje'
 import { useInflacao } from '../comum/inflacao'
+import type { Competencia } from '../motor/datas'
 import { useRolagem, useTela } from '../comum/tela'
 import { Barra } from '../pecas/barra'
+import { Botao, BotaoVoltar } from '../pecas/botoes'
 import { EscolhaDeMes } from '../pecas/data'
+import { Convite, Destaque } from '../pecas/destaque'
 import { Confirmar, Folha } from '../pecas/folhas'
+import { PaginaDoResultado } from '../pecas/pagina'
+import { Destacado } from '../pecas/textos'
 import { DEFINICOES } from '../perguntas/definicoes'
 import { ehPergunta, mudou, passoAtual, useEdicao } from '../perguntas/edicao'
 import { Editor, SEM_PREVIA } from '../perguntas/editor'
@@ -17,18 +22,17 @@ import { guardar } from '../perguntas/guardar'
 import type { Passo } from '../perguntas/rascunho'
 import { criarRascunho } from '../perguntas/rascunho'
 import { comecou, useLoja } from '../respostas/loja'
-import type { Ano } from '../respostas/modelo'
-import { feriasDoAno, folhaDoMes, padraoNoMes, pendentes, seAplica, semMudancas, simular, type Simulacao } from '../respostas/situacao'
+import { anoCompleto, feriasDoAno, folhaDoMes, mesCompleto, padraoNoMes, pendentes, seAplica, semMudancas, simular, ultimoAno, type Simulacao } from '../respostas/situacao'
 import { NOME_DO_CARGO } from '../respostas/textos'
-import { Composicao, FolhaDasRubricas } from './composicao'
+import { CartaoDoAno, VisaoDoAno } from './ano'
 import { ESe } from './ese'
-import { Extras } from './extras'
-import { FolhaDoMes } from './folha-do-mes'
-import { FolhaDasFerias, FolhaDoDecimo, FolhaMesAMes } from './folhas-extras'
+import { FolhaDoMes, type Recebido } from './folha-do-mes'
+import { FolhaDasFerias, FolhaDoDecimo } from './folhas-extras'
 import { fraseDoMes } from './frases'
+import { VisaoDoMes } from './mes'
 import { Respostas } from './respostas'
 import { anoDosMeses, LinhaDoTempo } from './tempo'
-import { abrirRota, RESPONDER, rotaDaPergunta, useVoltar, type Historico } from './voltar'
+import { abrirRota, RESPONDER, rotaDaPergunta, useRecuar, useVoltar, type Historico } from './voltar'
 
 /** Pergunta aberta na rota, ou null. */
 function perguntaDaRota(rota: string): Passo | null {
@@ -36,33 +40,49 @@ function perguntaDaRota(rota: string): Passo | null {
   return base === RESPONDER && (ehPergunta(p) || p === 'desde') ? p : null
 }
 
-function conteudoDaFolha(folha: string, simulacao: Simulacao, ano: Ano, mes: number): ReactNode {
+type Tela = 'geral' | 'ano' | 'mes'
+const TITULOS: Readonly<Record<Tela, string>> = { geral: 'titulo', ano: 'titulo-do-ano', mes: 'titulo-do-mes' }
+const NIVEIS: readonly Tela[] = ['geral', 'ano', 'mes']
+
+/** `meses` é o ano; `meses/mes`, o mês. O que vem depois é a folha aberta sobre a tela. */
+function telaDaRota(rota: string): { tela: Tela; folha: string } {
+  const [, ano, mes, folha = ''] = /^(meses(?:\/|$))?(mes(?:\/|$))?(.*)$/.exec(rota) ?? []
+  return ano === undefined ? { tela: 'geral', folha: rota } : { tela: mes === undefined ? 'ano' : 'mes', folha }
+}
+
+/** O que a pessoa recebe no que a tela mostra, com e sem o "E se…?". */
+function recebidoEm(s: Simulacao, { ano, mes }: Competencia, doAno: boolean): Recebido {
+  const valor = (x: Simulacao) => (doAno ? anoCompleto(x, ano) : mesCompleto(x, { ano, mes })).recebido
+  return { titulo: doAno && ano > 2026 ? String(ano) : mesEAno({ ano, mes }), doAno, hoje: valor(semMudancas(s)), cenario: valor(s) }
+}
+
+function conteudoDaFolha(folha: string, simulacao: Simulacao, { ano, mes }: Competencia, recebido: Recebido | undefined): ReactNode {
   switch (folha) {
     case 'calculo':
-      return <FolhaDoMes simulacao={simulacao} quando={{ ano, mes }} />
+      return <FolhaDoMes simulacao={simulacao} quando={{ ano, mes: recebido?.doAno ? 12 : mes }} {...(recebido ? { recebido } : {})} />
     case 'decimo-terceiro':
       return <FolhaDoDecimo simulacao={simulacao} ano={ano} />
     case 'ferias':
       return feriasDoAno(simulacao, ano) && <FolhaDasFerias simulacao={simulacao} ano={ano} />
-    case 'mes-a-mes':
-      return <FolhaMesAMes simulacao={simulacao} ano={anoDosMeses(ano)} />
     case 'compartilhar':
       return <FolhaDoLink />
-    case 'rubricas':
-      return <FolhaDasRubricas folha={folhaDoMes(simulacao, { ano, mes })} quando={{ ano, mes }} />
     default:
       return null
   }
 }
 
-/** Tela única do resultado. O que abre por cima dela tem rota, para o botão de voltar fechar. */
+/** Visão geral, ano e mês, da tela mais ampla para a mais específica. Cada tela e o que abre por cima dela têm rota, para o botão de voltar do navegador. */
 export function Resultado() {
   const hoje = useHoje()
   const navegar = useNavigate()
   const { '*': rota = '' } = useParams()
   const { regular } = useTela()
-  const { passou } = useRolagem('liquido')
+  const { passou } = useRolagem('titulo-valor')
   const voltar = useVoltar()
+  const recuar = useRecuar()
+  const { tela, folha: folhaAberta } = telaDaRota(rota)
+  const telaAntes = useRef(tela)
+  const rolagem = useRef<Record<Tela, number>>({ geral: 0, ano: 0, mes: 0 })
   const origem = useRef<Element | null>(null)
   const [soUmaEtapa, setSoUmaEtapa] = useState(false)
   const { respostas, fila, cenario, ano, mes, verMes } = useLoja()
@@ -86,14 +106,23 @@ export function Resultado() {
     }
     setSoUmaEtapa(false)
     if (!mudou(e)) return false
-    // Na fila, de uma pergunta para outra, a resposta completa fica salva.
-    return !(e.modo === 'fila' && nextLocation.pathname.includes(`/${RESPONDER}/`) && guardar(e, hoje))
+    // De uma pergunta para a próxima, a resposta completa fica salva.
+    return !(e.modo !== 'alterar' && nextLocation.pathname.includes(`/${RESPONDER}/`) && guardar(e, hoje))
   })
 
   useEffect(() => {
     if (!soUmaEtapa || bloqueio.state !== 'blocked') return
     bloqueio.reset()
   }, [soUmaEtapa, bloqueio])
+
+  // Entrar em uma tela começa do topo; voltar a ela restaura a rolagem.
+  useLayoutEffect(() => {
+    const antes = telaAntes.current
+    if (tela === antes) return
+    telaAntes.current = tela
+    window.scrollTo(0, NIVEIS.indexOf(tela) > NIVEIS.indexOf(antes) ? 0 : rolagem.current[tela])
+    document.getElementById(TITULOS[tela])?.focus({ preventScroll: true })
+  }, [tela])
 
   // A rota manda: o voltar e o avançar do navegador também trocam de pergunta.
   useLayoutEffect(() => {
@@ -106,13 +135,17 @@ export function Resultado() {
     fechar()
     if (rota !== '') return
     const primeiro = atual.passos[0] === 'desde' ? 'padrao' : atual.passos[0]
-    const alvo = atual.modo === 'alterar' ? document.getElementById(`resposta-${primeiro}`) : document.getElementById('titulo')
-    if (atual.modo === 'fila') window.scrollTo(0, 0)
+    const alvo = atual.modo === 'alterar' ? document.getElementById(`resposta-${primeiro}`) : document.getElementById(TITULOS.geral)
+    if (atual.modo !== 'alterar') window.scrollTo(0, 0)
     alvo?.focus({ preventScroll: atual.modo !== 'alterar' })
   }, [aberta, modo, rota])
 
   if (!comecou(respostas)) return <Navigate to="/" replace />
   if (rota.startsWith(RESPONDER) && (aberta === null || (ehPergunta(aberta) && !seAplica(aberta, respostas, hoje)))) return <Navigate to="/resultado" replace />
+
+  // Antes do primeiro resultado, as perguntas ocupam a tela, e não há o que mostrar atrás delas.
+  const naEntrada = aberta !== null && modo === 'entrada'
+  if (naEntrada && edicao === null) return null
 
   const editar = (m: 'fila' | 'alterar', p: Passo) => {
     // No desktop, dá para abrir outra pergunta com uma já aberta: ela toma o lugar da primeira.
@@ -121,10 +154,24 @@ export function Resultado() {
   }
   const abrir = (folha: string) => {
     origem.current = document.activeElement
-    abrirRota(navegar, folha)
+    if (tela === 'geral') abrirRota(navegar, folha)
+    else void navegar(`/resultado/meses/${tela === 'mes' ? 'mes/' : ''}${folha}`, { state: { nivel: (historico?.nivel ?? 0) + 1 } satisfies Historico })
+  }
+  const irAoAno = () => {
+    rolagem.current.geral = window.scrollY
+    // O cartão mostra o total de 2027 em diante.
+    if (ano === 2026) verMes({ ano: anoDosMeses(ano), mes })
+    abrirRota(navegar, 'meses')
+  }
+  const verOMes = (m: number) => {
+    verMes({ ano, mes: m })
+    // No desktop, o mês já está ao lado.
+    if (regular) return
+    rolagem.current.ano = window.scrollY
+    abrir('mes')
   }
   // Quem abriu a folha pode ter saído da tela, como o cartão da fila depois da última resposta.
-  const focoAoFechar = () => (origem.current instanceof HTMLElement && origem.current.isConnected ? origem.current : document.getElementById('titulo'))
+  const focoAoFechar = () => (origem.current instanceof HTMLElement && origem.current.isConnected ? origem.current : document.getElementById(TITULOS[tela]))
 
   const salva = simular(respostas, cenario, hoje, indices)
   // No desktop, o resultado ao lado acompanha a resposta em edição.
@@ -137,56 +184,52 @@ export function Resultado() {
   const [proxima] = faltam
 
   const topo = (
-    <section className="heroi">
-      <h1 id="titulo" tabIndex={-1}>
-        <EscolhaDeMes rotulo="Mês do líquido" valor={quando} mudar={verMes} de="2026-12-01" ate="2030-12-31">Líquido em {mesEAno(quando)}</EscolhaDeMes>
-      </h1>
-      <p className="liquido num" id="liquido" aria-live="polite">{reais(folha.liquido)}</p>
-      <p className="sec">
-        {[NOME_DO_CARGO[viva.situacao.cargo], `padrão ${padraoNoMes(viva, quando)}`, nivel > 0 && `FC-${nivel}`].filter((x) => x !== false).join(', ')}
-      </p>
-      <button type="button" className="frase" aria-haspopup="dialog" onClick={() => { abrir('calculo') }}>
-        <span className="num">{frase}</span>
-        <InfoIcon className="icone" weight="bold" aria-hidden />
-      </button>
-    </section>
+    <Destaque
+      id={TITULOS.geral}
+      titulo={`Líquido em ${mesEAno(quando)}`}
+      comControle={<><span>Líquido em</span> <EscolhaDeMes rotulo="Mês do líquido" valor={quando} mudar={verMes} de="2026-12-01" ate={`${Math.max(ano, ultimoAno(viva.respostas))}-12-31`} /></>}
+      valor={reais(folha.liquido)}
+      detalhe={[NOME_DO_CARGO[viva.situacao.cargo], `padrão ${padraoNoMes(viva, quando)}`, nivel > 0 && `FC-${nivel}`].filter((x) => x !== false).join(', ')}
+      frase={frase}
+      aoTocar={() => { abrir('calculo') }}
+    />
   )
   const cartao = proxima && (
-    <section className="grupo fila" onClickCapture={umClique} aria-labelledby="t-fila">
-      <div>
-        <p className="nota">{faltam.length === 1 ? 'Falta 1 resposta' : `Faltam ${faltam.length} respostas`}</p>
-        <h2 id="t-fila">{DEFINICOES[proxima].titulo(criarRascunho(respostas), hoje)}</h2>
-      </div>
-      <button type="button" className="bt pri largo" onClick={() => { editar('fila', proxima) }}>Responder</button>
-    </section>
+    <Convite nota={faltam.length === 1 ? 'Falta 1 resposta' : `Faltam ${faltam.length} respostas`} titulo={DEFINICOES[proxima].titulo(criarRascunho(respostas), hoje)} aoClicar={umClique}>
+      <Botao tipo="principal" largo aoTocar={() => { editar('fila', proxima) }}>Responder</Botao>
+    </Convite>
   )
   const tempo = <LinhaDoTempo simulacao={viva} informarData={() => { editar('alterar', 'desde') }} />
   const ese = <ESe simulacao={salva} />
-  const extras = <Extras simulacao={viva} ano={ano} abrir={abrir} />
-  const composicao = <Composicao folha={folha} quando={quando} abrir={abrir} />
+  const doAno = <CartaoDoAno simulacao={viva} ano={anoDosMeses(ano)} abrir={irAoAno} />
   const lista = <Respostas alterar={(p) => { editar('alterar', p) }} />
 
-  const naTelaToda = edicao !== null && !regular
+  const noMes = tela === 'mes' && !regular
+  const recebido = tela === 'geral' ? undefined : recebidoEm(salva, quando, !noMes)
+  const fraseDoRecebido = recebido && fraseDoMes(ano, cenario, recebido.cenario - recebido.hoje)
+  const abrirCalculo = () => { abrir('calculo') }
+  const naTelaToda = edicao !== null && (!regular || naEntrada)
+  const tituloDaBarra = passou ? `${reais(folha.liquido)} em ${mesCurto(quando)}` : 'Visão geral'
+
+  const pagina = () => {
+    if (naEntrada) return null
+    if (recebido !== undefined && fraseDoRecebido !== undefined) {
+      return noMes
+        ? <PaginaDoResultado><VisaoDoMes simulacao={salva} quando={quando} frase={fraseDoRecebido} abrirCalculo={abrirCalculo} /></PaginaDoResultado>
+        : <PaginaDoResultado lateral={regular ? <VisaoDoMes simulacao={salva} quando={quando} /> : undefined}><VisaoDoAno simulacao={salva} quando={quando} frase={fraseDoRecebido} abrir={abrir} escolher={verOMes} /></PaginaDoResultado>
+    }
+    return regular
+      ? <PaginaDoResultado lateral={edicao ? <section aria-labelledby="titulo-da-pergunta"><Editor edicao={edicao} lugar="painel" /></section> : <>{cartao}{lista}</>}>{topo}{doAno}{tempo}{ese}</PaginaDoResultado>
+      : <PaginaDoResultado escondida={naTelaToda}>{topo}{doAno}{tempo}{ese}{cartao}{lista}</PaginaDoResultado>
+  }
 
   return (
     <>
       {naTelaToda
         ? <Editor edicao={edicao} lugar="pagina" />
-        : <Barra inicio={passou ? <span className="meio num">{reais(folha.liquido)} em {mesCurto(quando)}</span> : <span className="meio">Simulador</span>} fim={<button type="button" className="bt txt partilha" aria-haspopup="dialog" onClick={() => { abrir('compartilhar') }}><ExportIcon className="icone" weight="bold" aria-hidden />Compartilhar</button>} />}
-      {regular ? (
-        <main className="res">
-          <div className="col">{topo}{tempo}{extras}{composicao}</div>
-          <div className="col">
-            {edicao
-              ? <section className="painel" aria-labelledby="titulo-da-pergunta"><Editor edicao={edicao} lugar="painel" /></section>
-              : <>{cartao}{ese}{lista}</>}
-          </div>
-        </main>
-      ) : (
-        // Escondido, e não desmontado, para voltar do jeito que estava.
-        <main className="res" hidden={naTelaToda}>{topo}{tempo}{cartao}{ese}{extras}{composicao}{lista}</main>
-      )}
-      <Folha fechar={voltar} focoAoFechar={focoAoFechar}>{conteudoDaFolha(rota, salva, ano, mes)}</Folha>
+        : <Barra inicio={tela === 'geral' ? <Destacado>{tituloDaBarra}</Destacado> : <BotaoVoltar para={noMes ? String(ano) : 'Visão geral'} aoTocar={noMes ? recuar : voltar} />} fim={<Botao tipo="texto" rente="fim" icone={<ExportIcon weight="bold" aria-hidden />} abreFolha aoTocar={() => { abrir('compartilhar') }}>Compartilhar</Botao>} />}
+      {pagina()}
+      <Folha fechar={() => { if (folhaAberta !== '') recuar() }} focoAoFechar={focoAoFechar}>{conteudoDaFolha(folhaAberta, salva, quando, recebido)}</Folha>
       <Confirmar
         pedido={bloqueio.state === 'blocked' && !soUmaEtapa ? {
           titulo: 'Descartar esta resposta?',

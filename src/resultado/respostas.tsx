@@ -1,7 +1,8 @@
-import { CaretRightIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { useHoje } from '../comum/hoje'
 import { Confirmar } from '../pecas/folhas'
+import { Grupo, LinhaDeBotao, LinhaDeResposta, Secao } from '../pecas/listas'
+import { Subtitulo } from '../pecas/textos'
 import { useLoja } from '../respostas/loja'
 import type { Pergunta } from '../respostas/modelo'
 import { seAplica } from '../respostas/situacao'
@@ -12,31 +13,22 @@ export function Respostas({ alterar }: { alterar: (p: Pergunta) => void }) {
   const { respostas: r, fila, apagar } = useLoja()
   const [apagando, setApagando] = useState(false)
   return (
-    <section aria-labelledby="t-respostas">
-      <h2 className="tit" id="t-respostas">Respostas</h2>
-      <div className="grupos">
+    <Secao nivel="h2" id="t-respostas" titulo="Respostas">
+      <div className="grid gap-7">
         {GRUPOS.map(([nome, perguntas]) => (
           <div key={nome}>
-            <h3 className="subtit">{nome}</h3>
-            <div className="grupo">
+            <Subtitulo>{nome}</Subtitulo>
+            <Grupo>
               {perguntas.filter((p) => seAplica(p, r, hoje)).map((p) => {
                 const suposta = fila.includes(p) || (p === 'exercicio' && r.exercicio === null)
-                return (
-                  <button key={p} id={`resposta-${p}`} type="button" className="linha toca resposta" onClick={() => { alterar(p) }}>
-                    <span className="nome-e-valor">
-                      <span>{NOMES[p]}</span>{' '}
-                      <span className={suposta ? 'acao' : 'sec'}>{suposta ? 'Responder' : resposta(p, r, hoje)}</span>
-                    </span>
-                    <CaretRightIcon className="icone sec" weight="bold" aria-hidden />
-                  </button>
-                )
+                return <LinhaDeResposta key={p} id={`resposta-${p}`} pergunta={NOMES[p]} resposta={suposta ? 'Responder' : resposta(p, r, hoje)} falta={suposta} aoTocar={() => { alterar(p) }} />
               })}
-            </div>
+            </Grupo>
           </div>
         ))}
-        <div className="grupo">
-          <button type="button" className="linha toca perigo" onClick={() => { setApagando(true) }}>Recomeçar</button>
-        </div>
+        <Grupo>
+          <LinhaDeBotao titulo="Recomeçar" tom="perigo" aoTocar={() => { setApagando(true) }} />
+        </Grupo>
       </div>
       <Confirmar
         pedido={apagando ? {
@@ -48,6 +40,6 @@ export function Respostas({ alterar }: { alterar: (p: Pergunta) => void }) {
         } : null}
         fechar={() => { setApagando(false) }}
       />
-    </section>
+    </Secao>
   )
 }

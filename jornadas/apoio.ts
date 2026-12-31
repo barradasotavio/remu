@@ -23,6 +23,11 @@ export async function marcar(opcao: Locator): Promise<void> {
   await expect(opcao).toBeChecked()
 }
 
+export const LIQUIDO = '#titulo-valor'
+
+/** Sai das perguntas que seguem as três primeiras. */
+export const verResultado = (page: Page): Promise<void> => page.getByRole('button', { name: 'Ver resultado' }).click()
+
 /** Analista fictício do contrato: padrão 5, líquido de R$ 29.987,37 em dezembro de 2026. */
 export async function primeiroResultado(page: Page): Promise<void> {
   await abrir(page)
@@ -31,7 +36,8 @@ export async function primeiroResultado(page: Page): Promise<void> {
   await page.getByRole('textbox', { name: 'Dia, mês e ano' }).fill('20/06/2022')
   await page.getByRole('button', { name: 'Continuar' }).click()
   await page.getByRole('button', { name: 'Sim, padrão 5' }).click()
-  await expect(page.locator('#liquido')).toHaveText('R$ 29.987,37')
+  await verResultado(page)
+  await expect(page.locator(LIQUIDO)).toHaveText('R$ 29.987,37')
 }
 
 /** Sem falha de acessibilidade nem rolagem lateral. */

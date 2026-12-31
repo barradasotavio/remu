@@ -5,8 +5,9 @@ import { escreverValor, lerValor } from '../src/comum/formato'
 import { lerDesde, lerExercicio } from '../src/perguntas/definicoes'
 import { comTextosLidos, criarRascunho, lerNascimento } from '../src/perguntas/rascunho'
 import { CENARIO_VAZIO, FILA, RESPOSTAS_VAZIAS, type Dados, type Respostas } from '../src/respostas/modelo'
-import { fraseDoMes } from '../src/resultado/frases'
-import { folhaDoMes, mesDasFeriasEm, padraoNoMes, pendentes, primeiroMesComMudanca, simular } from '../src/respostas/situacao'
+import { doQueSeSoma, fraseDoMes } from '../src/resultado/frases'
+import { useLoja } from '../src/respostas/loja'
+import { comAjuste, comFerias, feriasDoAno, folhaDoMes, mesDasFeriasEm, padraoNoMes, pendentes, primeiroMesComMudanca, simular } from '../src/respostas/situacao'
 
 const HOJE = '2026-12-28'
 const respostas = (r: Partial<Respostas> = {}): Respostas => ({
@@ -77,8 +78,37 @@ describe('respostas', () => {
   })
 
   it('o mês das férias só vale de 2027 em diante e com 12 meses de exercício', () => {
-    const s = simular(respostas({ exercicio: '2026-03-10', mesDasFerias: 3 }), CENARIO_VAZIO, HOJE)
+    const s = simular(respostas({ exercicio: '2026-03-10', ferias: { 2027: 3, 2028: 3 } }), CENARIO_VAZIO, HOJE)
     expect([2026, 2027, 2028].map((a) => mesDasFeriasEm(s, a))).toEqual([null, null, 3])
+  })
+
+  it('sem 1º período no ano, não há adicional; sem resposta, há', () => {
+    const s = simular(comFerias(respostas(), 2027, 'nenhuma'), CENARIO_VAZIO, HOJE)
+    expect([2027, 2028].map((a) => feriasDoAno(s, a) === null)).toEqual([true, false])
+    expect(comFerias(s.respostas, 2027, null)).toEqual(respostas())
+  })
+
+  it('zerar um ajuste devolve as respostas de antes', () => {
+    const r = comAjuste(respostas(), { ano: 2027, mes: 3 }, { faltas: 2 })
+    expect(r.ajustes).toEqual({ '2027-03': { horas50: 0, horas100: 0, horasAMenos: 0, faltas: 2 } })
+    expect(comAjuste(r, { ano: 2027, mes: 3 }, { faltas: 0 })).toEqual(respostas())
+  })
+
+  it('uma resposta que encurta o período traz o ano mostrado de volta', () => {
+    const { substituir, responder, apagar } = useLoja.getState()
+    substituir(dados({ respostas: respostas({ progressao: { padrao: 1, desde: '2026-06-20' } }), ano: 2036, mes: 5 }))
+    expect(useLoja.getState().ano).toBe(2036)
+    responder(respostas({ progressao: { padrao: 10, desde: null } }))
+    expect(useLoja.getState()).toMatchObject({ ano: 2030, mes: 5 })
+    apagar()
+  })
+
+  it('o mês diz o que só entra ou sai nele', () => {
+    const ajuste = { horas50: 0, horas100: 0, horasAMenos: 0, faltas: 0 }
+    const texto = (m: Partial<Parameters<typeof doQueSeSoma>[0]>) => doQueSeSoma({ decimoTerceiro: null, anoDasFerias: null, ajuste, ...m }, 2027)
+    expect([texto({}), texto({ anoDasFerias: 2027 }), texto({ anoDasFerias: 2028, ajuste: { horas50: 6, horas100: 4, horasAMenos: 1, faltas: 1 } })]).toEqual([
+      '', 'Com adicional de férias', 'Com adicional de férias de 2028, 10 horas extras, 1 hora não trabalhada e 1 falta',
+    ])
   })
 
   it('o padrão mostrado é o da maior parte do mês', () => {
@@ -99,8 +129,10 @@ describe('respostas', () => {
     ])
   })
 
-  it('o reajuste leva ao mês em que a função também muda', () => {
-    expect([primeiroMesComMudanca(CENARIO_VAZIO), primeiroMesComMudanca({ ...CENARIO_VAZIO, pl: true })]).toEqual([{ ano: 2027, mes: 1 }, { ano: 2027, mes: 2 }])
+  it('ligar algo leva ao primeiro mês em que tudo já vale por inteiro', () => {
+    const inflacao = { ...CENARIO_VAZIO.inflacao, auxilio: true }
+    const mes = (c: Partial<typeof CENARIO_VAZIO>) => primeiroMesComMudanca({ ...CENARIO_VAZIO, ...c })
+    expect([mes({}), mes({ pl: true }), mes({ inflacao }), mes({ pl: true, inflacao })]).toEqual([1, 2, 3, 3].map((m) => ({ ano: 2027, mes: m })))
   })
 
   it('o rascunho lê o que já dá para ler', () => {
@@ -123,34 +155,48 @@ describe('link', () => {
       proSaude: { nascimento: { ano: 1986, mes: 7 }, coparticipacao: 12345 },
       consignados: 67890,
       limitadoAoRgps: true,
+      ferias: { 2027: 7, 2028: 'nenhuma' },
+      ajustes: { '2028-02': { horas50: 10, horas100: 0, horasAMenos: 3, faltas: 1 } },
     }),
-    cenario: { pl: true, teto: { ligado: true, percentual: 7, anos: 2 }, inflacao: { inss: true, imposto: false } },
+    cenario: { pl: true, teto: { ligado: true, percentual: 7, anos: 2 }, inflacao: { inss: true, imposto: false, auxilio: true } },
     ano: 2028,
     mes: 2,
   })
   const ler = (texto: string) => lerLink(new URLSearchParams(texto))
   const texto = escreverLink(completo)
-  const codificar = (x: unknown) => `v=2&d=${btoa(JSON.stringify(x)).replace(/=+$/, '')}`
+  const codificar = (x: unknown, versao = 3) => `v=${versao}&d=${btoa(JSON.stringify(x)).replace(/=+$/, '')}`
 
   it('leva tudo o que a pessoa respondeu e escolheu', () => {
     expect(ler(texto)).toEqual(completo)
     expect(ler(escreverLink(dados({ fila: ['pensao', 'funcao'] })))).toEqual(dados({ fila: ['pensao', 'funcao'] }))
   })
 
-  it('continua lendo um link já enviado', () => {
+  it.each([2, 3])('continua lendo um link da versão %s já enviado', (versao) => {
     // Se falhar, um valor inicial ou a ordem da fila mudou: o link precisa de nova versão.
-    const enviado = codificar({ r: { cargo: 'tecnico', progressao: { padrao: 8, desde: null } }, f: [1, 11], c: { pl: true }, a: 2028 })
+    const enviado = codificar({ r: { cargo: 'tecnico', progressao: { padrao: 8, desde: null } }, f: [1, 11], c: { pl: true }, a: 2028 }, versao)
     expect(ler(enviado)).toEqual({
       respostas: {
         cargo: 'tecnico', exercicio: null, progressao: { padrao: 8, desde: null }, consultoria: null, funcao: { nivel: 0, inicio: null }, titulos: [],
         limitadoAoRgps: null, legisPrev: { milesimos: 0, comFuncao: true }, familia: [], uf: 'DF', proSaude: null, sindilegis: false, pensao: null,
-        consignados: 0, associacoes: 0, outrosDescontos: 0, legisPrevFacultativa: 0, abono: false, vantagensPessoais: 0, mesDasFerias: null, mesesNaFuncaoEm2026: null,
+        consignados: 0, associacoes: 0, outrosDescontos: 0, legisPrevFacultativa: 0, abono: false, vantagensPessoais: 0, ferias: {}, ajustes: {}, mesesNaFuncaoEm2026: null,
       },
       fila: ['funcao', 'vantagens'],
-      cenario: { pl: true, teto: { ligado: false, percentual: 5, anos: 4 }, inflacao: { inss: false, imposto: false } },
+      cenario: { pl: true, teto: { ligado: false, percentual: 5, anos: 4 }, inflacao: { inss: false, imposto: false, auxilio: false } },
       ano: 2028,
       mes: 12,
     })
+  })
+
+  it('abre com o auxílio parado um link que só traz as outras correções', () => {
+    const enviado = codificar({ r: { cargo: 'tecnico', progressao: { padrao: 8, desde: null } }, f: [], c: { inflacao: { inss: true, imposto: true } }, a: 2027 }, 2)
+    expect(ler(enviado)?.cenario.inflacao).toEqual({ inss: true, imposto: true, auxilio: false })
+  })
+
+  it('leva o mês das férias da versão 2 a todos os anos', () => {
+    const r = { cargo: 'tecnico', progressao: { padrao: 6, desde: '2026-06-20' }, mesDasFerias: 7 }
+    expect(ler(codificar({ r, f: [], c: {}, a: 2027 }, 2))?.respostas.ferias).toEqual({ 2027: 7, 2028: 7, 2029: 7, 2030: 7, 2031: 7 })
+    expect(ler(codificar({ r: { ...r, mesDasFerias: 13 }, f: [], c: {}, a: 2027 }, 2))).toBeNull()
+    expect(ler(codificar({ r, f: [], c: {}, a: 2027 }))).toBeNull()
   })
 
   const base = { r: { cargo: 'tecnico', progressao: { padrao: 8, desde: null } }, f: [], c: {}, a: 2026 }
@@ -158,9 +204,10 @@ describe('link', () => {
     expect(ler(codificar(base))).not.toBeNull()
   })
   it.each([
-    '', 'v=1&ano=2026', 'v=2&d=%', texto.slice(0, -9), `${texto}&nome=x`,
+    '', 'v=1&ano=2026', 'v=2&d=%', 'v=4&d=e30', texto.slice(0, -9), `${texto}&nome=x`,
     codificar({ ...base, r: {} }), codificar({ ...base, r: { ...base.r, nome: 'x' } }), codificar({ ...base, r: { ...base.r, uf: 'XX' } }),
     codificar({ ...base, r: { ...base.r, progressao: { padrao: 12, desde: null } } }), codificar({ ...base, f: [99] }), codificar({ ...base, a: 2050 }), codificar({ ...base, m: 6 }), codificar({ ...base, a: 2027, m: 13 }),
+    ...[{ ferias: { 2026: 7 } }, { ferias: { 2027: 13 } }, { ajustes: { '2026-11': { horas50: 1, horas100: 0, horasAMenos: 0, faltas: 0 } } }, { ajustes: { '2027-01': { horas50: 40, horas100: 5, horasAMenos: 0, faltas: 0 } } }].map((x) => codificar({ ...base, r: { ...base.r, ...x } })),
   ])('recusa "%s"', (t) => {
     expect(ler(t)).toBeNull()
   })

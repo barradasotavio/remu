@@ -13,6 +13,16 @@ export function primeiroMesDeFerias(s: Situacao, ano: number): number | null {
   return null
 }
 
+/** Mês de início do 1º período, por ano. `nenhuma`: não há adicional naquele ano. Ausente: a pessoa não sabe. */
+export type FeriasDosAnos = Readonly<Record<string, number | 'nenhuma'>>
+
+/** Mês informado, se for possível no ano. Em 2026, sempre null. */
+export function mesDasFerias(s: Situacao, ano: number, ferias: FeriasDosAnos): number | null {
+  const mes = ferias[ano]
+  const primeiro = primeiroMesDeFerias(s, ano)
+  return ano > 2026 && typeof mes === 'number' && primeiro !== null && mes >= primeiro ? mes : null
+}
+
 export interface AdicionalDeFerias {
   readonly pagamento: Competencia
   /** Folha do mês do pagamento, já com o terço. */

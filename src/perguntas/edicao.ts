@@ -5,8 +5,8 @@ import { PERGUNTAS } from '../respostas/modelo'
 import type { Conclusao, Erro } from './definicoes'
 import { comTextosLidos, criarRascunho, type Passo, type Rascunho } from './rascunho'
 
-/** `inicio`: primeiras perguntas. `fila`: uma pergunta atrás da outra. `alterar`: só uma. */
-type Modo = 'inicio' | 'fila' | 'alterar'
+/** `inicio`: as três primeiras perguntas. `entrada`: as outras, antes do primeiro resultado. `fila`: as que ficaram sem resposta. `alterar`: só uma. */
+export type Modo = 'inicio' | 'entrada' | 'fila' | 'alterar'
 
 export interface Edicao {
   readonly modo: Modo

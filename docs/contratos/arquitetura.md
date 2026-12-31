@@ -26,8 +26,19 @@ O uso offline (PWA) fica para depois da primeira versão, para ninguém calcular
 - `src/parametros/`: tabelas legais.
 - `src/perguntas/`, `src/resultado/`, `src/compartilhar/`: telas.
 - `src/respostas/`: estado da aba e a ponte com o motor.
-- `src/pecas/` e `src/comum/`: o que as telas dividem.
+- `src/pecas/`: peças de interface e toda a aparência. `src/comum/`: o que as telas dividem sem aparência.
 - `docs/contratos/`: regra em vigor. `docs/pesquisa/`: o porquê, com fontes. `docs/adr/`: decisões difíceis de reverter.
+
+## Estilo
+
+- **Tokens:** cores, tamanhos de texto, cantos e medidas com função própria ficam no `@theme` de [`estilo.css`](../../src/estilo.css), com nomes em inglês. As cores seguem o vocabulário do shadcn (`background`, `card`, `primary`, `muted-foreground`) e trazem os temas claro e escuro. A paleta e os tamanhos de texto padrão do Tailwind estão apagados. Crie um token só para valor com função duradoura; registre também em [`classes.ts`](../../src/comum/classes.ts) os de texto, espaço e sombra.
+- **Escala:** 1 unidade vale 4 px e não cresce com o texto. Elemento cujas medidas precisem acompanhar o texto leva `spacing-rem`: ela muda todas as medidas da escala nele, inclusive padding e gap, mas não nos filhos.
+- **Variantes:** `regular:` (tela larga) e `grande:` (texto ampliado) medem a tela em tamanhos de texto ([`tela.ts`](../../src/comum/tela.ts)). Use-as no lugar de `sm:` e `md:`.
+- **Peças:** toda a aparência fica em `src/pecas/`. Peça não recebe `className`: variação é propriedade com nome. Aparência comum a elementos HTML diferentes fica em uma peça que recebe o elemento em `render`, como a `BaseDaLinha`, em [`bases.tsx`](../../src/pecas/bases.tsx). Regra que depende das vizinhas fica na peça de fora: é o `Grupo` que desenha os fios e iguala a altura das linhas.
+- **Telas:** montam peças e só escrevem classes de disposição: grid, flex, gap, alinhamento e largura.
+- **CSS:** além dos tokens e das variantes, só o que ficaria pior em classes: a base da página, `spacing-rem` e `elevated`, as áreas seguras do iPhone, a coluna e o fio do gráfico, e a entrada, a saída e o arraste de folhas e confirmações.
+
+O lint reprova classe desconhecida ou em conflito, valor entre colchetes, fração fora da escala e cor escrita no código. Nas telas, reprova também classe de aparência, `style` e `className` em peça. Nas telas, a classe é escrita no próprio `className`, não em constante. Nas peças, classe guardada em constante passa por `cn()`: fora dele, o lint não a vê.
 
 ## Motor
 
@@ -36,7 +47,7 @@ As regras de cálculo, inclusive a representação de valores e o [arredondament
 - Funções puras: recebem situação, competência ou ano, e cenário e devolvem cada rubrica com a memória de cálculo. O lint impede importar React ou interface.
 - Cada regra de cálculo tem vigência, como os valores: o motor escolhe a fórmula pela competência. A primeira versão traz só as regras atuais e futuras, e o [passado](../pesquisa/historico-da-folha.md) entra como regras novas, sem alterar as existentes.
 - Uma única função arredonda e recebe o modo (truncar ou arredondar). Cada rubrica declara o modo de cada etapa em que arredonda.
-- Os testes exigem o valor exato em centavos. A diferença de R$ 0,01 citada nas regras da folha só é tolerada na conferência com contracheques reais, feita fora do repositório.
+- Os testes exigem o valor exato em centavos. A diferença de R$ 0,01 citada nas regras da folha só é tolerada em conferência manual, fora do repositório.
 
 ## Parâmetros
 
@@ -58,13 +69,13 @@ O índice fica fora do link, por não ser escolha da pessoa: o mesmo endereço p
 
 ## Links compartilháveis
 
-O endereço da página é o link: a partir do primeiro resultado, muda a cada resposta e leva tudo o que a pessoa respondeu e escolheu, inclusive família, datas e descontos, por decisão do mantenedor. Serve para recarregar, continuar depois ou em outro aparelho e mostrar o cenário a alguém.
+O endereço da página é o link: a partir da terceira pergunta respondida, muda a cada resposta e leva tudo o que a pessoa respondeu e escolheu, inclusive família, datas e descontos, por decisão do mantenedor. Serve para recarregar, continuar depois ou em outro aparelho e mostrar o cenário a alguém.
 
 - O conteúdo vai depois do `#`, que o navegador não envia ao servidor. Quem recebe o link consegue ler tudo, e a folha de compartilhar avisa isso. Ele também fica no histórico do navegador, que pode ser sincronizado entre aparelhos.
-- Só vai o que difere do valor inicial, em JSON codificado. Mudar um valor inicial, a ordem da fila ou um campo do modelo muda o sentido dos links já enviados: crie outra versão (`v`) e mantenha a leitura da anterior. A exceção é a versão 1, que não é lida.
+- Só vai o que difere do valor inicial, em JSON codificado. Mudar um valor inicial, a ordem da fila ou um campo do modelo muda o sentido dos links já enviados: crie outra versão (`v`) e mantenha a leitura da anterior. Um campo novo dispensa outra versão se for opcional na leitura e se o valor inicial dele mantiver o resultado dos links antigos, como `inflacao.auxilio`. A atual é a 3. Na 2, o mês das férias era um só e, na leitura, passa a valer em todos os anos do período. A versão 1 não é lida.
 - A troca do endereço não cria entrada no histórico. Ao voltar para uma entrada antiga, valem as respostas da aba, não as daquela entrada.
 - Um link válido substitui sem perguntar o que houver naquela aba. Um inválido mostra um aviso e mantém as respostas. As outras abas não mudam.
-- Recarregar volta à mesma pergunta ou folha, na primeira etapa. Perdem-se a resposta ainda não salva e, antes do primeiro resultado, todas. O navegador pede confirmação antes; no iPhone, ele pode não pedir.
+- Recarregar volta à mesma tela, pergunta ou folha, na primeira etapa. Perdem-se a resposta ainda não salva e, antes de concluir as três primeiras perguntas, todas. O navegador pede confirmação antes; no iPhone, ele pode não pedir.
 
 ## Pesquisa de UX
 
@@ -75,7 +86,7 @@ Cada fluxo passa por pesquisa, hipóteses, protótipo com dados fictícios, vere
 | Comando | Quando | O que roda | Meta |
 |---|---|---|---|
 | `pnpm check` | Antes do commit | Lint, tipos e testes, incluindo parâmetros e privacidade | 20 s |
-| `pnpm check:full` | No CI, em PRs e na `main`; o push na `main` só publica se ele passar | Tudo acima, fallow, build e poucas jornadas no Chrome com axe | 2 min |
+| `pnpm check:full` | Nesta máquina, antes do push na `next`. No CI, em PRs e em push na `main`, que só publica se o comando passar | Tudo acima, fallow, build e poucas jornadas no Chrome com axe | 2 min |
 
 - Os tempos são metas, não medições.
 - O gate só verifica, sem corrigir.

@@ -1,22 +1,13 @@
 import { useNavigate } from 'react-router'
-import { Barra } from '../pecas/barra'
+import { Botao } from '../pecas/botoes'
+import { Pagina } from '../pecas/pagina'
+import { Destacado, Enunciado } from '../pecas/textos'
 
 export function LinkInvalido() {
   const navegar = useNavigate()
   return (
-    <>
-      <Barra inicio={<span className="meio">Simulador</span>} />
-      <div className="inicio">
-        <main className="pergunta">
-          <div className="cab">
-            <h1>Este link não funciona</h1>
-            <p className="sec">Ele pode ter sido cortado ao copiar.</p>
-          </div>
-        </main>
-        <div className="pes">
-          <button type="button" className="bt pri largo" onClick={() => { void navegar('/') }}>Abrir o simulador</button>
-        </div>
-      </div>
-    </>
+    <Pagina barra={{ inicio: <Destacado>Simulador</Destacado> }} acoes={<Botao tipo="principal" largo aoTocar={() => { void navegar('/') }}>Abrir o simulador</Botao>}>
+      <Enunciado nivel="h1" titulo="Este link não funciona" descricao="Ele pode ter sido cortado ao copiar." />
+    </Pagina>
   )
 }

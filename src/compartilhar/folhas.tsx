@@ -1,5 +1,8 @@
 import { useState } from 'react'
+import { Botao } from '../pecas/botoes'
+import { Endereco } from '../pecas/controles'
 import { FolhaDeLeitura } from '../pecas/folhas'
+import { Apoio, Nota } from '../pecas/textos'
 import { useLoja } from '../respostas/loja'
 import { enderecoCompleto } from './endereco'
 import { escreverLink } from './link'
@@ -18,11 +21,11 @@ export function FolhaDoLink() {
   }
   return (
     <FolhaDeLeitura titulo="Compartilhar o cenário">
-      <p className="sec">Quem abrir o link verá todas as suas respostas. Para continuar depois, guarde o link ou favorite a página.</p>
-      <div className="pilha">
-        <input className="entrada endereco" readOnly aria-label="Endereço do link" value={endereco} onFocus={(e) => { e.target.select() }} />
-        <button type="button" className="bt pri largo" onClick={() => { void copiar() }}>Copiar link</button>
-        <p className="nota" role="status">{aviso}</p>
+      <Apoio>Quem abrir o link verá todas as suas respostas. Para continuar depois, guarde o link ou favorite a página.</Apoio>
+      <div className="grid gap-5">
+        <Endereco rotulo="Endereço do link" endereco={endereco} />
+        <Botao tipo="principal" largo aoTocar={() => { void copiar() }}>Copiar link</Botao>
+        <Nota status>{aviso}</Nota>
       </div>
     </FolhaDeLeitura>
   )

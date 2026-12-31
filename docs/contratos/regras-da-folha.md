@@ -91,6 +91,12 @@ O simulador inclui a 1ª graduação para todo Analista, como faz a planilha de 
 - Funções: novos valores em 1º/02/2027 e em 1º/01/2028, 2029 e 2030 ([tabela](#funções-comissionadas)). Use a tabela: os 5% incidem sobre o CD, e aplicá-los à função pode dar R$ 0,01 de diferença.
 - Suposição: arredondar ao centavo, a cada parcela, a tabela de vencimentos e a dos CD.
 
+### Bruto e recebido
+
+- **Bruto:** soma de todos os créditos do mês: remuneração, horas extras (com a sessão noturna), terço de férias, 13º, abono de permanência e auxílios. A remuneração entra antes do corte pelo teto, que é um desconto; o 13º, já cortado.
+- **Recebido:** bruto menos todos os descontos.
+- **Ano:** a soma dos meses. Entra também o terço de férias cujo mês a pessoa não informou.
+
 ## Mudança no meio do mês
 
 Vale para reajuste e progressão. Todo mês tem 30 dias, e o dia da mudança já conta com o valor novo: `antigo + (novo − antigo) × (31 − dia) / 30`. Exemplo: mudança no dia 18 rende 13/30 da diferença.
@@ -171,18 +177,38 @@ Igual ao PSSS do mês, para quem já pode se aposentar e continua trabalhando (E
 | 4.664,68 | 22,5% | 675,49 |
 | acima | 27,5% | 908,73 |
 
-- Renda: remuneração depois do corte, mais o abono de permanência e o terço de férias. Auxílios ficam fora.
+- Renda: remuneração depois do corte, mais o abono de permanência e o terço de férias. Horas e faltas a alteram ([regra](#horas-e-faltas)). Auxílios ficam fora.
 - Dedução: o maior valor entre (a) a **soma** de PSSS, LegisPrev básica e facultativa, pensão e R$ 189,59 por dependente e (b) R$ 607,20.
 - Dependentes: podem contar filhos e enteados até o mês anterior ao de completar 22 anos, ou 25 se estudantes, e sem limite se inválidos; cônjuge, pais e irmão inválido. Ex-cônjuge não conta. A pessoa confirma cada um **[dedução]**.
 - Redutor, sobre a renda **antes** das deduções: até R$ 5.000,00, `mín(imposto, 312,89)`; de R$ 5.000,01 a R$ 7.350,00, `mín(imposto, 978,62 − 0,133145 × renda)`; acima disso, zero. Vale também para o 13º.
 
 ## Férias e 13º
 
-- **Terço de férias:** 1/3 da soma de remuneração depois do corte, com FC, e abono de permanência **[planilha]**. Soma-se à renda do mês para o IR. É pago até o mês anterior ao início das férias, inteiro no primeiro período se elas forem divididas; o simulador usa a remuneração do mês do pagamento **[dedução]**. O primeiro período exige 12 meses de exercício; sem data de exercício, o simulador supõe que já se completaram.
+- **Terço de férias:** 1/3 da soma de remuneração depois do corte, com FC, e abono de permanência **[planilha]**. Soma-se à renda do mês para o IR. É pago até o mês anterior ao início das férias, inteiro no 1º período se elas forem divididas. Sem 1º período no ano, não há adicional. O simulador usa a remuneração do mês do pagamento **[dedução]**. O primeiro período exige 12 meses de exercício; sem data de exercício, o simulador supõe que já se completaram.
 - **13º:** `mín(remuneração do cargo, teto constitucional) × avos do cargo/12 + mín(FC, teto constitucional) × avos da função/12`, com a remuneração da folha de **dezembro**, proporcional se algo muda nesse mês **[dedução]**. O corte vem antes dos avos **[dedução]**. Um avo por mês com pelo menos 15 dias de exercício, no cargo ou na função. Sem data de exercício, são 12 avos.
 - **Adiantamento do 13º:** `40% × (mín(remuneração do cargo, teto constitucional) + FC)`, sem tributos. A pensão em percentual incide sobre ele **[dedução]**. Usa a remuneração do mês em que é pago: janeiro. Quem entra em exercício depois desse pagamento recebe tudo em dezembro. Na parcela final, desconta-se o valor recebido, e a diferença para a remuneração de dezembro se acerta ali. A planilha não aplica avos nem teto à FC nesse cálculo **[planilha]**.
 - **Tributos do 13º:** PSSS, LegisPrev e IR são apurados só sobre o 13º, em separado do salário do mês. O abono de permanência do 13º soma-se ao valor recebido e às bases do IR e da pensão do 13º **[planilha]**.
 - **LegisPrev no 13º:** usa a FC integral, mesmo com avos de função; sem nenhum avo, a FC não entra **[dedução]**. Evidência fraca; ver [dúvidas](../pesquisa/normativos-da-folha.md#dúvidas-em-aberto).
+
+## Horas e faltas
+
+Valem só para o mês informado. A base é a **remuneração devida**: a do mês depois do corte **[planilha]**, sem o abono de permanência. A FC entra nela, como confirmou o mantenedor. Mostre como estimativa: a norma diz o que se paga e se desconta, mas não a conta ([fontes e lacunas](../pesquisa/normativos-da-folha.md#horas-e-faltas)).
+
+| Item | Cálculo |
+|---|---|
+| Hora extra em sábado ou ponto facultativo, ou hora de sessão noturna | 1,5 × base ÷ 200 |
+| Hora extra em domingo ou feriado | 2 × base ÷ 200 |
+| Hora não trabalhada e não compensada | base ÷ 200 **[planilha]** |
+| Falta injustificada, por dia | base ÷ 30 + auxílio-alimentação ÷ 22 **[planilha]** |
+
+- **Horas extras:** os acréscimos são do Ato da Mesa 24/2015, art. 5º, § 5º; o divisor 200 foi conferido por recálculo da sessão noturna e vale para as demais **[dedução]**. Até 44 por mês e 220 por ano; a sessão noturna, que é hora extra, conta nos dois limites. O simulador não confere o anual. Fora da sessão noturna, hora a mais em dia útil vai ao banco de horas, sem acréscimo nem pagamento: não a ofereça. O simulador supõe que as de sábado, ponto facultativo, domingo e feriado são pagas em dinheiro, embora a Administração possa mandá-las ao banco. Toda hora extra, inclusive a da sessão noturna, fica fora do teto constitucional, como confirmou o mantenedor, e da previdência.
+- **Sessão noturna:** até 2 horas por dia, das 19h às 21h, só para o que passa de 40 horas na semana, ou 30 para médico e fisioterapeuta ([condições](../pesquisa/normativos-da-folha.md#sessão-noturna)). É paga como a hora extra de sábado, na mesma linha da tela: 50% sobre 1/200, com imposto de renda, conforme o recálculo.
+- **Horas ou falta:** atraso e saída antecipada são horas não trabalhadas, que podem ser compensadas; ausência de um dia inteiro sem justificativa é falta. O simulador soma as duas e não confere se são do mesmo dia: 8 horas descontam 8/200 da base; uma falta, 1/30, mais 1/22 do auxílio-alimentação.
+- **Imposto de renda:** horas extras somam à renda, o que o recálculo confirmou na sessão noturna; horas não trabalhadas e faltas a reduzem **[dedução]**. O auxílio-alimentação não entra nela.
+- **Previdência:** as faltas reduzem as bases do PSSS e do LegisPrev; as horas não trabalhadas, não **[planilha]**.
+- **Pré-escolar:** não muda. A planilha desconta 1/30 por falta, mas a norma lista quando o auxílio cessa e não cita faltas.
+- **Terço de férias, 13º e pensão:** o terço e o 13º ignoram horas e faltas **[dedução]**. A pensão em percentual acompanha a renda do imposto **[dedução]**.
+- **Sindilegis:** horas e faltas não entram na base; só a alteram pelo PSSS, pelo LegisPrev e pelo IR. O recálculo confirmou isso na sessão noturna; nas demais, é **[dedução]**. A planilha soma as horas extras e desconta as não trabalhadas.
 
 ## Auxílios
 
@@ -231,21 +257,27 @@ Coparticipação de 25%, até R$ 1.536,00 por mês **por núcleo familiar**. Ins
 
 ## Outros descontos
 
-- **Sindilegis:** 0,9% × (remuneração depois do corte + abono de permanência − PSSS − LegisPrev básica − IR) **[planilha]**, entre R$ 114,69 e R$ 218,95, limites válidos desde abril de 2026. Com função, a base desconta o IR **duas vezes**, a segunda sem a parte do terço de férias. Atrasados e o IR deles ficam fora da base ([evidência](../pesquisa/normativos-da-folha.md#dúvidas-em-aberto)). Sem função, a folha ainda não confirma a base. Mostre como estimativa.
+- **Sindilegis:** 0,9% da base, entre R$ 114,69 e R$ 218,95, limites válidos desde abril de 2026. Base: remuneração depois do corte + abono de permanência − PSSS − LegisPrev básica − IR do mês − uma segunda parcela, que ignora o terço de férias, as horas e o desconto das faltas:
+  - com função: o IR de novo;
+  - sem função: o que o IR aumentaria se o PSSS não fosse dedutível.
+
+  Terço, atrasados e o IR dos atrasados ficam fora da base. O IR do terço é descontado uma vez, dentro do IR do mês. Efeito das horas e faltas: [regra](#horas-e-faltas). A base vem de recálculo, sem norma, e pode não valer para todos os regimes de previdência. Mostre como estimativa ([dúvidas](../pesquisa/normativos-da-folha.md#dúvidas-em-aberto)).
 - **Consignações facultativas:** até 35% da remuneração, **já incluídos** 5% reservados ao cartão. Somadas às compulsórias, até 70% da remuneração. Auxílios, terço de férias e 13º ficam fora da base, e a coparticipação do Pró-Saúde, fora do limite. Prazo: empréstimo em até 120 meses, exceto financiamento de imóvel residencial; parcelamento de dívida do cartão em até 48.
-- **Faltas [planilha]:** por dia, 1/30 da remuneração, 1/30 do pré-escolar e 1/22 do auxílio-alimentação.
-- **Pensão alimentícia:** a pessoa informa um valor fixo ou um percentual. O percentual incide sobre `remuneração depois do corte + abono de permanência + terço de férias − PSSS − IR calculado sem a pensão`, e também sobre o 13º. O valor fixo não se repete no 13º. O IR final deduz a pensão. **[dedução]** A decisão judicial prevalece: avise a pessoa disso.
+- **Pensão alimentícia:** a pessoa informa um valor fixo ou um percentual. O percentual incide sobre `remuneração depois do corte + abono de permanência + terço de férias − PSSS − IR calculado sem a pensão`, e também sobre o 13º. Horas e faltas alteram a base ([regra](#horas-e-faltas)). O valor fixo não se repete no 13º. O IR final deduz a pensão. **[dedução]** A decisão judicial prevalece: avise a pessoa disso.
 
 ## Depois de 2026
+
+O cálculo vai até 2030 ou, se for depois, até o primeiro ano inteiro no padrão 10. Depois de 2030, nenhum reajuste de vencimentos e funções é suposto; as correções pela inflação continuam todo ano.
 
 Sem norma publicada, repita os últimos valores publicados de todos os parâmetros, inclusive vencimentos e funções, com status **projetado**. O que ainda não é norma começa desligado no "E se…?": o PL 6.339/2026, até a sanção, o aumento do teto constitucional e as correções pela inflação.
 
 O aumento do teto constitucional é um percentual de 1% a 20%, aplicado em janeiro **[dedução]** de cada ano escolhido, de 1 a 4 anos, a partir de 2027. Acumula ano a ano, com arredondamento ao centavo a cada vez. Vale em toda regra que cita o teto constitucional, inclusive 13º e LegisPrev. Depois do último ano escolhido, o teto fica no valor alcançado.
 
-As correções repetem a inflação dos últimos 12 meses em janeiro de cada ano desde 2027 **[dedução]**, com arredondamento ao centavo a cada vez: INPC na previdência e IPCA no imposto. Inflação negativa conta como zero **[dedução]**.
+As correções repetem a inflação dos últimos 12 meses a cada ano desde 2027 **[dedução]**, com arredondamento ao centavo a cada vez: INPC na previdência e IPCA no imposto, em janeiro, e IPCA no auxílio-alimentação, em março. Inflação negativa conta como zero **[dedução]**.
 
 - **Teto do RGPS e faixas do PSSS:** na norma, o índice é o INPC. O simulador corrige todas as faixas; a primeira, na prática, segue o salário mínimo **[dedução]**.
 - **Imposto de renda:** o [PL 2924/2026](https://www25.senado.leg.br/web/atividade/materias/-/materia/174472) corrige pelo IPCA os limites das faixas acima da isenta, desde o ano-calendário de 2027, e recalcula as parcelas a deduzir. A faixa isenta, a dedução por dependente, o desconto simplificado e o redutor não mudam. Cada parcela a deduzir soma, para todos os limites abaixo da faixa, `aumento do limite × diferença entre as alíquotas dos dois lados dele` **[dedução]**.
+- **Auxílio-alimentação:** não encontramos norma que fixe índice ou data de reajuste. O IPCA e o mês de março são suposição aprovada pelo mantenedor: o valor atual vale desde 01/03/2026. Continua fora do imposto de renda.
 
 ## Arredondamento
 

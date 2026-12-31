@@ -1,7 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { abrir, conferirTela, escolher, marcar, primeiroResultado } from './apoio'
-
-const liquido = '#liquido'
+import { abrir, conferirTela, escolher, LIQUIDO as liquido, marcar, primeiroResultado, verResultado } from './apoio'
 
 test('três respostas mostram o líquido, que fica só no endereço da aba', async ({ page, context }) => {
   await abrir(page)
@@ -23,7 +21,7 @@ test('recarregar mantém as respostas, o cenário e a pergunta aberta', async ({
   await page.getByRole('button', { name: 'Salvar' }).click()
   await page.getByRole('switch', { name: 'Reajuste da Câmara sancionado' }).click()
   await page.getByRole('button', { name: /^Títulos/ }).click()
-  await expect(page).toHaveURL(/#\/resultado\/responder\/titulos\?v=2&d=/)
+  await expect(page).toHaveURL(/#\/resultado\/responder\/titulos\?v=3&d=/)
   const valor = await page.locator(liquido).textContent()
   // Com uma resposta em edição, o navegador pergunta antes.
   await page.getByText('Mestrado', { exact: true }).click()
@@ -60,6 +58,7 @@ test('quem informa o padrão pode não saber a data e completá-la depois', asyn
   await page.getByRole('button', { name: 'Continuar' }).click()
   await conferirTela(page)
   await page.getByRole('button', { name: 'Não sei' }).click()
+  await verResultado(page)
   await expect(page.getByText('o padrão fica em 8.')).toBeVisible()
   await page.getByRole('button', { name: 'Informar a data' }).click()
   await page.getByRole('textbox', { name: 'Mês e ano' }).fill('11/2025')
@@ -159,6 +158,19 @@ test('a data também se escolhe no calendário, com clique ou teclado', async ({
   await expect(page.getByRole('textbox')).toHaveValue('28/06/2022')
 })
 
+test('em tela baixa, o calendário de dias rola até o fim do mês', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 500 })
+  await abrir(page)
+  await page.getByText('Analista Legislativo').click()
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await page.getByRole('textbox').fill('20/05/2022')
+  await page.getByRole('button', { name: 'escolher no calendário' }).click()
+  await page.getByRole('button', { name: '20 de maio de 2022', exact: true }).hover()
+  // Rola com a roda: o clique do Playwright rolaria até o dia sozinho, mesmo que a pessoa não conseguisse.
+  await page.mouse.wheel(0, 500)
+  await expect(page.getByRole('button', { name: '31 de maio de 2022', exact: true })).toBeInViewport({ ratio: 0.9 })
+})
+
 test('Pró-Saúde e família entram na conta', async ({ page }) => {
   await primeiroResultado(page)
   await page.getByRole('button', { name: /^Pró-Saúde/ }).click()
@@ -206,21 +218,142 @@ test('o futuro, o 13º e as férias acompanham as premissas', async ({ page }) =
   await expect(page.getByRole('heading', { name: 'Como calculamos fevereiro de 2027' })).toBeVisible()
   await conferirTela(page)
   await page.goBack()
+  await page.getByRole('button', { name: /^Você recebe em 2027/ }).click()
   await page.getByRole('button', { name: /^13º salário/ }).click()
   await expect(page.getByText('Quando você recebe')).toBeVisible()
   await conferirTela(page)
   await page.getByRole('button', { name: 'Fechar' }).click()
-  await page.getByRole('button', { name: 'Ver 2027 mês a mês' }).click()
-  await escolher(page, 'Início das férias', 'julho')
+  await escolher(page, '1º período de férias', 'julho')
   await expect(page.getByText('Com adicional de férias. Padrão 6')).toBeVisible()
   await conferirTela(page)
-  await page.getByRole('button', { name: 'Fechar' }).click()
   await page.getByRole('button', { name: /^Adicional de férias/ }).click()
-  await expect(page.getByText('junho de 2027', { exact: true })).toBeVisible()
+  await expect(page.getByRole('dialog').getByText('junho de 2027', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Fechar' }).click()
+  await page.getByRole('button', { name: 'Visão geral' }).click()
   await marcar(page.getByRole('radio', { name: 'Tabela' }))
-  await expect(page.getByRole('row')).toHaveCount(6)
+  await expect(page.getByRole('row')).toHaveCount(8)
   await conferirTela(page)
+})
+
+test('o 1º período de férias vale para um ano só, e sem ele o adicional fica zerado', async ({ page }) => {
+  await primeiroResultado(page)
+  await page.getByRole('button', { name: /^Você recebe em 2027/ }).click()
+  const total = page.locator('#titulo-do-ano-valor')
+  const semResposta = (await total.textContent()) ?? ''
+  await expect(page.getByText('Sem mês definido')).toBeVisible()
+  await escolher(page, '1º período de férias', 'Nenhum')
+  await expect(page.getByText('Sem mês definido')).toBeHidden()
+  await expect(page.getByText('R$ 0,00', { exact: true })).toBeVisible()
+  await expect(total).not.toHaveText(semResposta)
+  await conferirTela(page)
+  await escolher(page, 'Ano', '2028')
+  await expect(page.getByRole('combobox', { name: '1º período de férias' })).toHaveText('Não sei')
+  await page.reload()
+  await escolher(page, 'Ano', '2027')
+  await expect(page.getByRole('combobox', { name: '1º período de férias' })).toHaveText('Nenhum')
+  await escolher(page, 'Ano', '2026')
+  await expect(page.locator('#titulo-do-ano')).toHaveAccessibleName('Você recebe em dezembro de 2026')
+  await conferirTela(page)
+})
+
+test('horas extras e faltas mudam só o mês delas', async ({ page }, info) => {
+  await primeiroResultado(page)
+  await page.getByRole('button', { name: /^Você recebe em 2027/ }).click()
+  const marco = page.getByRole('button', { name: /^Março/ })
+  await marco.click()
+  await expect(page.getByRole('heading', { name: 'Você recebe em março de 2027' })).toBeVisible()
+  const recebido = page.locator('#titulo-do-mes-valor')
+  await expect(recebido).toHaveText('R$ 29.987,37')
+  await page.getByRole('textbox', { name: /^Horas extras com 100%/ }).fill('40')
+  await page.getByRole('textbox', { name: /^Horas extras com 100%/ }).blur()
+  await page.getByRole('button', { name: /^Mais: Horas extras com 50%/ }).click({ clickCount: 4 })
+  // Os dois tipos somam 44 horas no mês.
+  await expect(page.getByRole('button', { name: /^Mais: Horas extras com 50%/ })).toBeDisabled()
+  await page.getByRole('button', { name: /^Mais: Dias de falta/ }).click()
+  await expect(page.getByText(/^Muda \+R\$/)).toBeVisible()
+  await conferirTela(page)
+  const valor = (await recebido.textContent()) ?? ''
+  await page.reload()
+  await expect(recebido).toHaveText(valor)
+  if (info.project.name === 'celular') await page.getByRole('button', { name: '2027', exact: true }).click()
+  await expect(marco).toContainText('Com 44 horas extras e 1 falta')
+  await expect(marco).toContainText(valor)
+  await page.getByRole('button', { name: 'Visão geral' }).click()
+  // O líquido e o gráfico não mudam.
+  await marcar(page.getByRole('radio', { name: /de 2027:/ }))
+  await expect(page.locator(liquido)).toHaveText('R$ 29.987,37')
+})
+
+test('o voltar do navegador percorre as telas sem perder as respostas', async ({ page }, info) => {
+  test.skip(info.project.name !== 'celular', 'No desktop, o mês fica ao lado do ano.')
+  await primeiroResultado(page)
+  await page.getByRole('button', { name: /^Você recebe em 2027/ }).click()
+  await expect(page.getByRole('heading', { name: /^Você recebe em/ })).toBeFocused()
+  await page.getByRole('button', { name: /^Outubro/ }).click()
+  await page.getByRole('button', { name: /^Mais: Dias de falta/ }).click()
+  await page.getByRole('button', { name: 'Compartilhar' }).click()
+  const endereco = await page.getByRole('textbox', { name: 'Endereço do link' }).inputValue()
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: 'Você recebe em outubro de 2027' })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('button', { name: /^Outubro/ })).toBeInViewport()
+  await expect(page.getByRole('button', { name: /^Outubro/ })).toContainText('Com 1 falta')
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: 'Líquido em outubro de 2027' })).toBeVisible()
+  await page.goForward()
+  await page.goForward()
+  await expect(page.getByRole('heading', { name: 'Você recebe em outubro de 2027' })).toBeVisible()
+  expect(new URL(page.url()).hash.split('?')[1]).toBe(new URL(endereco).hash.split('?')[1])
+})
+
+test('sem histórico, o voltar da tela sobe um nível', async ({ page }, info) => {
+  test.skip(info.project.name !== 'celular', 'No desktop, o mês fica ao lado do ano.')
+  await primeiroResultado(page)
+  await marcar(page.getByRole('radio', { name: /de 2028:/ }))
+  await page.evaluate(() => { window.location.hash = '#/resultado/meses/mes/calculo' })
+  await page.getByRole('button', { name: 'Fechar' }).click()
+  await page.getByRole('button', { name: '2028', exact: true }).click()
+  await page.getByRole('button', { name: 'Visão geral' }).click()
+  await expect(page).toHaveURL(/#\/resultado(\?|$)/)
+})
+
+test('quem está no começo da carreira vê até o padrão 10', async ({ page }) => {
+  await abrir(page)
+  await page.getByText('Analista Legislativo').click()
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await page.getByRole('textbox', { name: 'Dia, mês e ano' }).fill('20/06/2026')
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await page.getByRole('button', { name: 'Sim, padrão 1' }).click()
+  await verResultado(page)
+  await expect(page.getByRole('heading', { name: 'Líquido até 2036' })).toBeVisible()
+  await conferirTela(page)
+  await marcar(page.getByRole('radio', { name: 'Tabela' }))
+  await expect(page.getByRole('row')).toHaveCount(12)
+  await marcar(page.getByRole('radio', { name: 'Gráfico' }))
+  await marcar(page.getByRole('radio', { name: /de 2036:/ }))
+  await expect(page.getByText('Analista, padrão 10')).toBeVisible()
+  await page.getByRole('button', { name: 'Com as regras de hoje' }).click()
+  await expect(page.getByText('Depois de 2030, não supomos novos reajustes dos vencimentos e das funções.')).toBeVisible()
+})
+
+test('as perguntas seguem as três primeiras até o resultado', async ({ page }) => {
+  await abrir(page)
+  await page.getByText('Técnico Legislativo').click()
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await page.getByRole('textbox', { name: 'Dia, mês e ano' }).fill('20/06/2022')
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await page.getByRole('button', { name: 'Sim, padrão 5' }).click()
+  await expect(page.getByText('Pergunta 4 de 12')).toBeVisible()
+  await conferirTela(page)
+  await page.reload()
+  await expect(page.getByText('Pergunta 4 de 12')).toBeVisible()
+  for (let n = 4; n < 12; n++) {
+    await expect(page.getByText(`Pergunta ${n} de 12`)).toBeVisible()
+    await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+  }
+  await page.getByRole('button', { name: 'Concluir' }).click()
+  await expect(page.locator(liquido)).toBeVisible()
+  await expect(page.getByText(/^Falta/)).toBeHidden()
 })
 
 test('o link abre o cenário inteiro no lugar do que houver na aba', async ({ page, browser }) => {
@@ -339,6 +472,17 @@ test('o cenário do teto aparece desativado e muda o valor quando ligado', async
   await conferirTela(page)
 })
 
+test('o IPCA corrige o auxílio-alimentação em março', async ({ page }) => {
+  await primeiroResultado(page)
+  await page.getByRole('switch', { name: 'Auxílio-alimentação corrigido' }).click()
+  await expect(page.getByRole('heading', { name: 'Líquido em março de 2027' })).toBeVisible()
+  await expect(page.getByText('R$ 1.953,46 em março de 2027 (IPCA 5,00%)')).toBeVisible()
+  await page.getByRole('button', { name: '+R$ 93,02 com o auxílio-alimentação corrigido' }).click()
+  await expect(page.getByText('O auxílio-alimentação aumenta R$ 93,02, sem imposto.')).toBeVisible()
+  await expect(page.getByText('De R$ 1.860,44 para R$ 1.953,46, com o IPCA de 5,00% a cada março')).toBeVisible()
+  await conferirTela(page)
+})
+
 test('a inflação do IBGE corrige o teto do INSS e o imposto', async ({ page }) => {
   await primeiroResultado(page)
   await page.getByRole('switch', { name: 'Teto do INSS corrigido' }).click()
@@ -358,12 +502,12 @@ test('sem resposta do IBGE, vale a inflação guardada', async ({ page }) => {
 
 test('dá para ver qualquer mês, pelo título ou pelo gráfico', async ({ page }) => {
   await primeiroResultado(page)
-  await page.getByRole('button', { name: 'Líquido em dezembro de 2026' }).click()
+  await page.getByRole('button', { name: 'Mês do líquido: dezembro de 2026' }).click()
   await expect(page.getByRole('dialog', { name: 'Mês do líquido' })).toBeVisible()
   await conferirTela(page)
   await page.getByRole('button', { name: 'Ano seguinte' }).click({ clickCount: 2 })
   await page.getByRole('button', { name: 'setembro de 2028' }).click()
-  await expect(page.getByRole('button', { name: 'Líquido em setembro de 2028' })).toBeFocused()
+  await expect(page.getByRole('button', { name: 'Mês do líquido: setembro de 2028' })).toBeFocused()
   await page.getByText('Meses', { exact: true }).click()
   await expect(page.getByRole('radio', { name: /^Setembro de 2028:/ })).toBeChecked()
   await marcar(page.getByRole('radio', { name: /^Março de 2028:/ }))
@@ -385,13 +529,13 @@ test('o mês da publicação do reajuste conta só os dias restantes', async ({ 
   await page.getByRole('switch', { name: 'Reajuste da Câmara sancionado' }).click()
   await page.getByText('Meses', { exact: true }).click()
   // Têm valor o começo e os meses em que ele muda: janeiro, fevereiro, junho e julho.
-  await expect(page.locator('.muitas .valor:not(:empty)')).toHaveCount(5)
+  await expect(page.getByRole('group', { name: 'Escolha o mês' }).locator('[data-valor]:not(:empty)')).toHaveCount(5)
   await marcar(page.getByRole('radio', { name: /^Janeiro de 2027:/ }))
   await page.getByRole('button', { name: /com o reajuste$/ }).click()
   await expect(page.getByText('O reajuste vale do dia 12 em diante: 19 de 30 dias.')).toBeVisible()
   await conferirTela(page)
   await page.getByRole('button', { name: 'Fechar' }).click()
-  await page.getByRole('button', { name: 'Ver 2027 mês a mês' }).click()
+  await page.getByRole('button', { name: /^Você recebe em 2027/ }).click()
   await expect(page.getByText('Reajuste desde o dia 12')).toBeVisible()
 })
 
@@ -411,7 +555,7 @@ test('mexer numa opção já ligada não troca o mês, e a progressão no meio d
 
 test('alternar entre gráfico e tabela não tira nada do lugar', async ({ page }) => {
   await primeiroResultado(page)
-  const altura = () => page.locator('.tempo').evaluate((e) => e.getBoundingClientRect().height)
+  const altura = () => page.getByRole('region', { name: /^Líquido (até|em) \d{4}$/ }).evaluate((e) => e.getBoundingClientRect().height)
   const antes = await altura()
   await marcar(page.getByRole('radio', { name: 'Tabela' }))
   await expect(page.getByRole('table')).toBeVisible()
@@ -424,7 +568,8 @@ test('alternar entre gráfico e tabela não tira nada do lugar', async ({ page }
 
 test('texto ampliado não corta nem rola de lado', async ({ page }) => {
   await page.addInitScript(() => {
-    document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '200%' })
+    // Antes do app, que mede a tela ao abrir.
+    document.addEventListener('readystatechange', () => { document.documentElement.style.fontSize = '200%' })
   })
   await abrir(page)
   await conferirTela(page)
@@ -434,11 +579,29 @@ test('texto ampliado não corta nem rola de lado', async ({ page }) => {
   await page.getByRole('switch', { name: 'Teto constitucional maior' }).click()
   await expect(page.getByRole('button', { name: /com 2 mudanças$/ })).toBeVisible()
   await conferirTela(page)
-  await page.getByRole('button', { name: /mês a mês/ }).click()
+  await page.getByRole('button', { name: /^Você recebe em 2027/ }).click()
   await conferirTela(page)
-  await page.getByRole('button', { name: 'Fechar' }).click()
+  await page.getByRole('button', { name: /^Março/ }).click()
+  await conferirTela(page)
+  await page.getByRole('button', { name: '2027', exact: true }).click()
+  await page.getByRole('button', { name: 'Visão geral' }).click()
   await page.getByRole('button', { name: 'Responder' }).first().click()
   await conferirTela(page)
+})
+
+test('a primeira pergunta já se adapta à largura da tela', async ({ page }, info) => {
+  await abrir(page)
+  await expect(page.locator('html')).toHaveAttribute('data-classe', info.project.name === 'desktop' ? 'regular' : 'compacta')
+})
+
+test('o contorno de foco fica dentro da linha, que o grupo cortaria', async ({ page }) => {
+  await primeiroResultado(page)
+  const linha = page.getByRole('button', { name: 'Recomeçar' })
+  await linha.focus()
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Tab')
+  await expect(linha).toBeFocused()
+  await expect(linha).toHaveCSS('outline-offset', '-3px')
 })
 
 test('a fila inteira pode ser respondida e some no fim', async ({ page }) => {
@@ -488,6 +651,7 @@ test('no desktop, o painel aberto não perde respostas dadas ao lado', async ({ 
   await page.getByText('5', { exact: true }).click()
   await page.getByRole('button', { name: 'Continuar' }).click()
   await page.getByRole('button', { name: 'Não sei' }).click()
+  await verResultado(page)
   await marcar(page.getByRole('radio', { name: /de 2027:/ }))
   const funcao = page.getByRole('button', { name: /^Função/ })
 
@@ -500,14 +664,14 @@ test('no desktop, o painel aberto não perde respostas dadas ao lado', async ({ 
   await expect(page.locator(liquido)).toBeVisible()
 
   await funcao.click()
-  await page.getByRole('button', { name: /^Adicional de férias/ }).click()
-  await escolher(page, 'Início das férias', 'julho')
-  // Fechar a folha volta para a pergunta que estava aberta.
+  await page.getByRole('switch', { name: 'Reajuste da Câmara sancionado' }).click()
+  await page.getByRole('button', { name: 'Compartilhar' }).click()
   await page.getByRole('button', { name: 'Fechar' }).click()
+  // Fechar a folha volta para a pergunta que estava aberta.
   await page.getByText('FC-2').click()
   await page.getByRole('button', { name: 'Salvar' }).click()
-  await page.getByRole('button', { name: /^Adicional de férias/ }).click()
-  await expect(page.getByText('junho de 2027', { exact: true })).toBeVisible()
+  await expect(page.getByRole('switch', { name: 'Reajuste da Câmara sancionado' })).toBeChecked()
+  await expect(funcao).toContainText('FC-2')
 })
 
 test('clique duplo não pula pergunta nem abre outra', async ({ page }) => {

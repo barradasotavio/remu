@@ -1,221 +1,156 @@
 @import 'tailwindcss';
 
-@layer components {
-/* Estilos de texto do HIG (tamanho Large). A parte fixa em px reproduz o Dynamic Type:
-   títulos crescem menos que o corpo. 1rem = estilo Body. */
-:root {
-  color-scheme: light dark;
-  --grande: calc(1rem + 17px); --t1: calc(1rem + 11px); --t2: calc(1rem + 5px); --t3: calc(1rem + 3px);
-  --sub: calc(1rem - 2px); --nota: calc(1rem - 4px); --leg: calc(1rem - 5px);
-  --fundo: light-dark(#f2f2f7, #000); --grupo: light-dark(#fff, #1c1c1e); --elevado: light-dark(#f2f2f7, #1c1c1e); --grupo-elevado: light-dark(#fff, #2c2c2e);
-  --tinta: light-dark(#000, #fff); --tinta2: light-dark(#5c5c63, #aeaeb5); --linha: light-dark(#d8d8dc, #3d3d41);
-  --cor: light-dark(#0a6b45, #5ccf9a); --sobre-cor: light-dark(#fff, #04271a); --cor-fraca: light-dark(#d5eade, #163b2b);
-  --perigo: light-dark(#b8161f, #ff8078); --controle: light-dark(#e6e6eb, #39393d); --contorno: light-dark(#85858b, #8a8a90);
-  --barra: light-dark(rgb(242 242 247 / .8), rgb(0 0 0 / .72));
+/* Unidade da escala de espaços. Não é herdada: `spacing-rem` muda só o elemento em que está. */
+@property --unit { syntax: '<length>'; inherits: false; initial-value: 4px }
+@theme inline { --spacing: var(--unit) }
+
+/* A escala de espaços e os cantos ficam em px: não crescem com o tamanho de texto escolhido pela pessoa. Para uma medida acompanhar o texto, use `spacing-rem`. */
+@theme {
+  --spacing-touch: max(44px, 2.5rem);
+  --spacing-row-double: calc(1.3 * (var(--text-body) + var(--text-detail)) + 26px);
+  --spacing-chart: 152px;
+  --spacing-sheet: min(86vh, 52rem);
+
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
+  --radius-4xl: 32px;
+
+  /* Texto. De `title` a `note`, estilos do HIG (tamanho Large); `amount` é o valor em destaque, fora do HIG. A parte fixa em px reproduz o Dynamic Type: títulos crescem menos que o corpo. */
+  --text-*: initial;
+  --text-amount: min(calc(1rem + 27px), 12vw);
+  --text-amount--line-height: 1.12;
+  --text-amount-wide: calc(1rem + 39px);
+  --text-amount-wide--line-height: 1.12;
+  --text-title: calc(1rem + 11px);
+  --text-title--line-height: 1.2;
+  --text-heading: calc(1rem + 3px);
+  --text-heading--line-height: 1.3;
+  --text-body: 1rem;
+  --text-body--line-height: 1.3;
+  --text-detail: calc(1rem - 2px);
+  --text-detail--line-height: 1.3;
+  --text-note: calc(1rem - 4px);
+  --text-note--line-height: 1.3;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', system-ui, sans-serif;
+
+  --color-*: initial;
+  --color-background: light-dark(#f2f2f7, #000);
+  --color-foreground: light-dark(#000, #fff);
+  --color-card: light-dark(#fff, #1c1c1e);
+  --color-popover: light-dark(#fff, #2c2c2e);
+  --color-sheet: light-dark(#f2f2f7, #1c1c1e);
+  --color-muted-foreground: light-dark(#5c5c63, #aeaeb5);
+  --color-border: light-dark(#d8d8dc, #3d3d41);
+  --color-input: light-dark(#85858b, #8a8a90);
+  --color-primary: light-dark(#0a6b45, #5ccf9a);
+  --color-primary-foreground: light-dark(#fff, #04271a);
+  --color-primary-muted: light-dark(#d5eade, #163b2b);
+  --color-secondary: light-dark(#e6e6eb, #39393d);
+  --color-destructive: light-dark(#b8161f, #ff8078);
+  --color-segment: light-dark(#fff, #6a6a70);
+  --color-switch: light-dark(#0a6b45, #2f9c6a);
+  --color-thumb: #fff;
+  --color-toolbar: light-dark(rgb(242 242 247 / 0.8), rgb(0 0 0 / 0.72));
+  --color-overlay: rgb(0 0 0 / 0.32);
+
+  --shadow-popover: 0 8px 40px rgb(0 0 0 / 0.28);
 }
 @media (prefers-contrast: more) {
-  :root { --tinta2: light-dark(#3a3a3f, #d6d6db); --linha: light-dark(#77777c, #8a8a90); --cor: light-dark(#004a2d, #93f0c4); --perigo: light-dark(#8c0009, #ffb3ae); --contorno: light-dark(#48484d, #c0c0c6); }
+  :root {
+    --color-muted-foreground: light-dark(#3a3a3f, #d6d6db);
+    --color-border: light-dark(#77777c, #8a8a90);
+    --color-input: light-dark(#48484d, #c0c0c6);
+    --color-primary: light-dark(#004a2d, #93f0c4);
+    --color-destructive: light-dark(#8c0009, #ffb3ae);
+  }
 }
-html { font-size: 106.25%; background: var(--fundo); -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem }
-/* No iPhone e no iPad, 1rem acompanha o Tamanho do Texto dos Ajustes. */
-@supports (-webkit-touch-callout: none) { html { font: -apple-system-body } }
-*, ::before, ::after { box-sizing: border-box; min-width: 0 }
-body { margin: 0; background: var(--fundo); color: var(--tinta); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", system-ui, sans-serif; font-size: 1rem; line-height: 1.3; overflow-x: clip }
-h1, h2, h3 { font-weight: 700 }
-h1, h2, h3, p, ul, dl, dd, fieldset { margin: 0; padding: 0; border: 0 }
-h1:focus, h2:focus { outline: none }
-ul { list-style: none }
-button, input, select { font: inherit; color: inherit; margin: 0 }
-button, label, select { cursor: pointer; touch-action: manipulation }
-:focus-visible { outline: 3px solid var(--cor); outline-offset: 2px }
-.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
-.num { font-variant-numeric: tabular-nums; white-space: nowrap }
-.sec { color: var(--tinta2) } .peq { font-size: var(--sub) } .nota { font-size: var(--nota); color: var(--tinta2) }
-
-/* Botões */
-.bt { min-height: 44px; padding: .5rem 1.1rem; border: 0; border-radius: 99px; background: var(--controle); font-weight: 600; text-align: center }
-.bt.pri { background: var(--cor); color: var(--sobre-cor) }
-.bt.txt { background: none; color: var(--cor); padding-inline: .5rem; font-weight: 400 }
-.bt.largo { width: 100%; min-height: 50px }
-.bt.apagar { color: var(--perigo) }
-.bt:active, .linha.toca:active { filter: brightness(.88) } .bt:disabled { background: var(--controle); color: var(--tinta2); cursor: default; filter: none } .bt.txt:disabled { background: none }
-.icone { width: 1.1em; height: 1.1em; flex: none }
-.bt.redondo { width: max(44px, 2.4rem); min-height: max(44px, 2.4rem); padding: 0; display: grid; place-items: center }
-
-/* Barra de ferramentas */
-.barra { position: sticky; top: 0; z-index: 2; padding: calc(env(safe-area-inset-top, 0px) + 4px) max(16px, env(safe-area-inset-right, 0px)) 4px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-wrap: wrap; gap: 0 12px; align-items: center; justify-content: space-between; min-height: 52px }
-.barra.sob { background: var(--barra); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); box-shadow: 0 .5px 0 var(--linha) }
-.barra .meio { font-weight: 600 } .partilha { display: flex; align-items: center; gap: 6px; margin-right: -.5rem }
-:is(.barra, .topo) .volta { display: flex; align-items: center; gap: 4px; padding-left: 0 }
-@media (prefers-reduced-transparency: reduce) { .barra.sob { background: var(--fundo); backdrop-filter: none; -webkit-backdrop-filter: none } }
-
-/* Listas agrupadas */
-.grupo { background: var(--grupo); border-radius: 20px; overflow: hidden }
-.elevado .grupo { background: var(--grupo-elevado) }
-.linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; width: 100%; min-height: 52px; padding: 13px 18px; position: relative; text-align: start; border: 0; background: none }
-.linha + .linha::before { content: ""; position: absolute; top: 0; left: 18px; right: 0; border-top: 1px solid var(--linha) }
-.grupo > * { position: relative } .linha:has(> .menu) { padding-block: 4px } .linha > .chave { margin-block: -4px }
-/* Se uma linha do bloco tem detalhe ou campo, todas ficam da altura dela. */
-.grupo:has(> .linha > .par, > .linha > .rot > .peq) > .linha { min-height: calc(29px + 1.3 * (1rem + var(--sub))) }
-.linha > .rot { flex: 1 1 8rem; display: grid; gap: 3px } .linha > .val { color: var(--tinta2); text-align: end; margin-left: auto }
-.linha:not(:has(> .par)):has(:focus-visible) { outline: 3px solid var(--cor); outline-offset: -3px }
-.linha.op { flex-wrap: nowrap } .linha.op > .rot { flex: 1 }
-.linha .visto { width: 1.1rem; height: 1.1rem; flex: none; color: var(--cor); visibility: hidden } .linha input:checked ~ .visto { visibility: inherit }
-.linha input:checked ~ .rot > :first-child { font-weight: 600 }
-.linha .caixinha { width: 1.4rem; height: 1.4rem; flex: none; border-radius: 6px; border: 1.5px solid var(--contorno); display: grid; place-items: center; color: transparent }
-.linha input:checked ~ .caixinha { background: var(--cor); border-color: var(--cor); color: var(--sobre-cor) } .caixinha svg { width: 65%; height: 65% }
-.total { font-weight: 600 } .total > .val { color: var(--tinta) }
-.tit { font-size: var(--t3); font-weight: 600; margin: 0 18px 12px } .rodape { margin: 10px 18px 0 }
-.acao, .linha > .val.acao { color: var(--cor) } .linha.perigo { color: var(--perigo) }
-.resposta { flex-wrap: nowrap } .nome-e-valor { flex: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px } .nome-e-valor > :last-child { margin-left: auto; text-align: end } [data-grande] .nome-e-valor > :last-child { margin-left: 0; text-align: start }
-
-/* Chave */
-.chave { width: 3.2rem; height: 1.85rem; flex: none; padding: 2px; border: 0; border-radius: 99px; background: var(--contorno); cursor: pointer; transition: background .2s }
-.chave > span { display: block; height: 100%; aspect-ratio: 1.35; border-radius: 99px; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .25); transition: transform .2s }
-.chave[data-checked] { background: light-dark(#0a6b45, #2f9c6a) } .chave[data-checked] > span { transform: translateX(calc(3.2rem - 4px - (1.85rem - 4px) * 1.35)) } .chave[data-disabled] { opacity: .45; cursor: default }
-
-/* Controle segmentado */
-.seg { display: flex; width: 100%; padding: 2px; border-radius: 99px; background: var(--controle); border: 0 }
-.seg label { flex: 1 1 0; min-height: 40px; display: grid; place-items: center; padding: 4px 6px; border-radius: 99px; text-align: center; font-size: var(--sub); position: relative }
-.seg label:has(:checked) { background: light-dark(#fff, #6a6a70); font-weight: 600; box-shadow: 0 1px 4px rgb(0 0 0 / .14) }
-.seg label:has(:focus-visible) { outline: 3px solid var(--cor) }
-[data-grande] .seg { flex-direction: column; border-radius: 20px } [data-grande] .seg label { flex: none } [data-grande] .seg label { border-radius: 18px }
-
-/* Ajustes de uma chave: ficam na tela, desativados, enquanto ela está desligada */
-.conjunto + .linha::before, :is(.linha, .conjunto) + .conjunto > .linha:first-child::before { content: ""; position: absolute; top: 0; left: 18px; right: 0; border-top: 1px solid var(--linha) }
-.ajustes { display: grid; padding: 0 18px 10px }
-.ajuste { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr) 2.6rem; align-items: center; gap: 12px; min-height: 48px } .ajuste > :last-child { text-align: end }
-.ajuste:is(:disabled, [data-disabled]) { color: var(--tinta2) } .ajuste:is(:disabled, [data-disabled]) :is(.seg, .controle) { opacity: .45 } .ajuste:is(:disabled, [data-disabled]) :is(label, .controle) { cursor: default }
-[data-grande] .ajuste { grid-template-columns: minmax(0, 1fr); gap: 4px } [data-grande] .ajuste > :last-child { text-align: start }
-.deslizante .num { font-weight: 600 }
-.deslizante .controle { display: flex; align-items: center; min-height: 44px; touch-action: none; cursor: pointer }
-.deslizante .pista { width: 100%; height: 6px; border-radius: 99px; background: var(--controle) } .deslizante .cheio { border-radius: 99px; background: var(--cor) }
-.deslizante .botao { width: 1.7rem; height: 1.7rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 5px rgb(0 0 0 / .35), 0 0 0 .5px var(--contorno) } .deslizante .botao:has(:focus-visible) { outline: 3px solid var(--cor); outline-offset: 2px }
-
-/* Menus */
-.menu { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; min-height: 44px; max-width: 100%; margin-left: auto; padding: 0 0 0 .5rem; border: 0; border-radius: 10px; background: none; color: var(--cor); text-align: end; cursor: pointer }
-.menu svg { flex: none; width: .9rem; height: .9rem }
-.menu [data-placeholder] { color: var(--tinta2) }
-.menu-camada { z-index: 30; outline: none }
-.menu-lista { max-height: min(24rem, var(--available-height)); min-width: max(var(--anchor-width), 11rem); max-width: var(--available-width); overflow-y: auto; overscroll-behavior: contain; padding: 6px; border-radius: 20px; outline: none; background: light-dark(#fff, #2c2c2e); color: var(--tinta); box-shadow: 0 8px 40px rgb(0 0 0 / .28), 0 0 0 .5px var(--linha); transition: opacity .12s }
-.menu-lista:is([data-starting-style], [data-ending-style]) { opacity: 0 }
-.menu-lista [role=option] { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px 6px 8px; border-radius: 14px; outline: none; cursor: pointer }
-.menu-lista [role=option][data-highlighted] { background: var(--controle) }
-.menu-lista .marca { width: 1.1rem; flex: none; color: var(--cor) }
-
-/* Campos */
-.campo { display: grid; gap: 6px; font-size: var(--sub) }
-.campo input { min-height: 50px; padding: 0 14px; border: 1px solid var(--contorno); border-radius: 14px; background: var(--grupo); font-size: 1rem; width: 100% }
-:is(.elevado, .painel) .campo input { background: var(--grupo-elevado) }
-.campo input::placeholder { color: var(--tinta2); opacity: 1 }
-.erro input { border: 2px solid var(--perigo) }
-.msg { color: var(--perigo); font-weight: 600; display: flex; gap: 8px; align-items: flex-start } .msg svg { margin-top: .1em }
-
-/* Rótulo e campo na mesma linha */
-.par { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-left: auto }
-.entrada { width: 7.4rem; min-height: 44px; padding: 0 12px; border: 1px solid var(--contorno); border-radius: 12px; background: var(--grupo); text-align: end; font-variant-numeric: tabular-nums }
-:is(.elevado, .painel) .entrada { background: var(--grupo-elevado) } .entrada::placeholder { color: var(--tinta2); opacity: 1 }
-.linha:has(> .par) > .rot { flex-basis: 5.4rem } .entrada.endereco { width: 100%; text-align: start; color: var(--tinta2) }
-.desativada { color: var(--tinta2) } .desativada .par :is(.entrada, .abre-calendario) { opacity: .45 } .par > .sec { flex: none; white-space: nowrap } [data-grande] .par { flex-wrap: wrap }
-
-/* Data: digita no campo ou escolhe no calendário */
-.data { position: relative; display: block } .campo-de-data { width: 15rem; max-width: 100% } .data input { padding-right: 48px; font-variant-numeric: tabular-nums } .data .entrada { width: calc(5.4rem + 60px) }
-.abre-calendario { position: absolute; inset: 0 0 0 auto; width: 46px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--cor); cursor: pointer } .abre-calendario:disabled { color: inherit; cursor: default } .abre-calendario .icone { width: 22px; height: 22px }
-.menu-lista.calendario { width: min(21rem, var(--available-width)); padding: 12px; display: flex; flex-direction: column; overflow: hidden }
-.cab-calendario { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-bottom: 8px } .cab-calendario .bt { background: none; color: var(--cor) } .cab-calendario .bt[aria-disabled=true] { color: var(--tinta2); opacity: .45; cursor: default } .cab-calendario .titulo { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600; color: var(--tinta) }
-.grade { position: relative; display: grid; gap: 4px; overflow-y: auto; overscroll-behavior: contain; max-height: 18.5rem } .grade[data-colunas="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)) } .grade[data-colunas="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)) } .grade[data-colunas="7"] { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; max-height: none }
-.grade button { min-height: 44px; padding: 0; border: 0; border-radius: 12px; background: none; font-variant-numeric: tabular-nums; cursor: pointer } .grade button:hover:enabled { background: var(--controle) } .grade button:disabled { color: var(--tinta2); opacity: .45; cursor: default }
-.grade button[aria-pressed=true] { background: var(--cor); color: var(--sobre-cor); font-weight: 600 } .grade button:focus-visible { outline: 3px solid var(--cor); outline-offset: -3px } .grade button[aria-pressed=true]:focus-visible { outline-color: var(--tinta) }
-.semana { text-align: center; font-size: var(--nota); color: var(--tinta2); padding: 4px 0 }
-[data-grande] .grade[data-colunas="4"] { grid-template-columns: repeat(3, minmax(0, 1fr)) } [data-grande] .grade[data-colunas="3"] { grid-template-columns: minmax(0, 1fr) } [data-grande] .menu-lista.calendario { overflow-y: auto } [data-grande] .grade[data-colunas="4"] { min-height: 0 }
-
-/* Perguntas */
-.pilha { display: grid; gap: 20px } .grupos { display: grid; gap: 28px } .subtit { font-size: var(--sub); font-weight: 600; color: var(--tinta2); margin: 0 18px 10px }
-.pergunta { display: grid; gap: 28px; align-content: start }
-.pergunta h1, .pergunta h2 { font-size: var(--t1); line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: break-word }
-[data-grande] .pergunta :is(h1, h2) { hyphens: auto }
-.pergunta .cab { display: grid; gap: 10px }
-.inicio { max-width: 34rem; margin: 0 auto; padding: 12px 20px calc(20px + env(safe-area-inset-bottom, 0px)); min-height: calc(100dvh - 60px); display: grid; grid-template-rows: 1fr auto; gap: 24px }
-.pes { display: grid; gap: 6px }
-form.inicio .pes { position: sticky; bottom: 0; margin-inline: -20px; padding: 10px 20px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--fundo) } [data-grande] form.inicio .pes { position: static }
-[data-classe=regular] .inicio { min-height: 0; padding-top: 11vh; grid-template-rows: auto auto }
-.classes { display: grid; gap: 16px } .classes .classe { font-size: var(--sub); font-weight: 600; margin-bottom: 8px; color: var(--tinta2) }
-.padroes { display: flex; flex-wrap: wrap; gap: 10px }
-.padroes label { min-width: max(56px, 2.6rem); min-height: max(50px, 2.4rem); display: grid; place-items: center; border-radius: 14px; background: var(--grupo); font-weight: 600; font-size: var(--t3); position: relative }
-.elevado .padroes label, .painel .padroes label { background: var(--grupo-elevado) }
-.padroes label:has(:checked) { background: var(--cor); color: var(--sobre-cor) } .padroes label:has(:focus-visible) { outline: 3px solid var(--cor); outline-offset: 2px }
-.passo { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-left: auto } .passo output { min-width: 2ch; text-align: center; font-weight: 600; font-size: var(--t3) }
-
-/* Resultado */
-main.res { max-width: 34rem; margin: 0 auto; padding: 4px 16px calc(40px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 44px }
-.col { display: grid; gap: 44px; align-content: start }
-.heroi { padding-inline: 4px } .heroi h1 { font-size: 1rem; font-weight: 600; color: var(--tinta2) }
-.liquido { font-size: min(calc(1rem + 27px), 12vw); line-height: 1.12; font-weight: 700; letter-spacing: -.02em }
-.escolha-de-mes { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -8px 0 -6px; padding: 0; border: 0; border-radius: 8px; background: none; font: inherit; color: inherit; text-align: start; cursor: pointer } .escolha-de-mes .icone { color: var(--cor); width: .95rem; height: .95rem; flex: none }
-.frase .num { white-space: normal } .frase { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 0; border: 0; background: none; color: var(--cor); text-align: start }
-.fila { padding: 20px 18px 18px; display: grid; gap: 18px } .fila > div { display: grid; gap: 4px } .fila h2 { font-size: var(--t3); line-height: 1.25 }
-[data-classe=regular] main.res { max-width: 76rem; padding: 16px 32px 56px; grid-template-columns: minmax(0, 1.55fr) minmax(21rem, 1fr); gap: 48px }
-[data-classe=regular] .barra { padding-inline: max(32px, calc(50vw - 38rem + 32px)) }
-[data-classe=regular] .liquido { font-size: calc(1rem + 39px) }
-.painel { background: var(--grupo); border-radius: 26px; padding: 14px 20px 24px } .painel .grupo { background: var(--grupo-elevado); border: 1px solid var(--linha) }
-
-/* Linha do tempo: cada barra é também a opção do ano ou do mês */
-.tempo { padding: 18px } .tempo h2 { font-size: var(--t3); line-height: 1.3; font-weight: 600 } .tempo .cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px }
-.aviso { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; margin-top: 14px; color: var(--tinta2) } .aviso .bt { padding-inline: 0 }
-.anos { --altura: 150px; position: relative } [data-classe=regular] .anos { --altura: 210px }
-.anos .colunas { display: grid; }
-.trilho { justify-self: stretch; display: flex; flex-direction: column-reverse; align-items: center; height: var(--altura); border-bottom: 1px solid var(--linha) }
-.ano > :not(.vh) { grid-column: 1 } .ano { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1.3em 1.3em var(--altura) auto; justify-items: center; gap: 6px; border-radius: 12px; font-size: var(--sub); padding: 4px 0 }
-.ano:has(:focus-visible) { outline: 3px solid var(--cor) }
-/* Controles pequenos, para o gráfico chamar mais atenção que eles. A área de toque passa da borda até 44 px. */
-.controles { display: flex; justify-content: space-between; gap: 8px } [data-classe=compacta] .controles { width: 100% } [data-classe=regular]:not([data-grande]) .cab { flex-wrap: nowrap }
-.controles .seg { width: auto } .controles .seg label { min-height: 28px; padding: 0 12px; font-size: var(--nota) } .controles .seg label::after { content: ""; position: absolute; inset: -8px 0 } .controles .so-icones label { width: 40px; padding: 0 } .so-icones .icone { width: 1.05rem; height: 1.05rem }
-[data-grande] .controles { width: 100%; flex-direction: column } [data-grande] .controles .seg label { width: auto; min-height: 44px; padding: 4px 12px } [data-grande] .controles .seg label::after { inset: 0 }
-.legenda { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; font-size: var(--nota); color: var(--tinta2) } .legenda.oculto { visibility: hidden } .amostra { flex: none; width: 14px; height: 12px; border: 2px dashed var(--cor); border-radius: 3px } .amostra.ganho { background: var(--cor-fraca) }
-/* O fio vai do rótulo alto até o topo da barra dele. */
-.muitas .ano { font-size: var(--nota) } .ano .mais { grid-row: 1 } .ano .valor { grid-row: 2 } .ano .trilho { grid-row: 3 } .ano .valor.alto { grid-row: 1; position: relative }
-.valor.alto::after { content: ""; position: absolute; left: 50%; top: calc(100% + 1px); width: 1px; height: calc(1.3em + 9px + var(--vao) * var(--altura)); background: var(--contorno) } .muitas .ano { padding-inline: 0 } .muitas :is(.mais, .valor) { white-space: nowrap } .muitas .ano .rot-ano { padding: 3px 0; width: 1.4rem; margin-inline: calc(50% - .7rem); text-align: center } .muitas .barra-ano, .muitas .trecho { width: 72%; border-radius: 4px 4px 0 0 } .muitas .barra-ano:has(+ .trecho) { border-radius: 0 }
-.ano .rot-ano { font-size: var(--nota) }
-.mais { font-size: var(--nota); color: var(--tinta2) } .ano .mais { align-self: end; margin-bottom: -4px } .ano .rot-ano { grid-row: 4; padding: 3px 9px; border-radius: 99px } .ano input:checked ~ .rot-ano { background: var(--tinta); color: var(--grupo); font-weight: 600 } .ano input:checked ~ .valor { font-weight: 700 }
-.barra-ano, .trecho { flex: none; width: min(62%, 64px); border-radius: 7px 7px 0 0 } .barra-ano { background: var(--cor) }
-/* A diferença que o "E se…?" faz: cheia se soma, vazia se tira */
-.barra-ano:has(+ .trecho) { border-radius: 0 } .trecho { border: 2px dashed var(--cor); border-bottom: 0 } .trecho.ganho { background: var(--cor-fraca) }
-/* As duas tabelas têm linhas da mesma altura, e a dos anos ocupa a do gráfico. */
-.troca { display: grid } .troca > * { grid-area: 1 / 1 } .troca > .oculto { visibility: hidden } .tempo tbody :is(td, th) { height: 44px; padding-block: 0 } [data-classe=regular] .tempo tbody :is(td, th) { height: 55px } [data-grande] .tempo tbody :is(td, th) { height: auto; padding-block: 2px }
-.tabela-longa { position: relative } .tabela-longa > div { position: absolute; inset: 0; overflow-y: auto; padding-bottom: 28px; mask-image: linear-gradient(#000 calc(100% - 40px), transparent) } .tabela-longa > div:focus-visible { outline: 0 } .tabela-longa:has(> :focus-visible) { outline: 3px solid var(--cor); outline-offset: 2px } .tabela-longa thead th { position: sticky; top: 0; background: var(--grupo) } [data-grande] .tabela-longa > div { position: static; padding: 0; mask-image: none }
-table { width: 100%; border-collapse: collapse; font-size: var(--sub); font-variant-numeric: tabular-nums } th { text-align: start; font-weight: 600 } td { text-align: end } td, th { padding: 9px 4px; border-top: 1px solid var(--linha) } thead th { border: 0; color: var(--tinta2); vertical-align: bottom } thead th + th { text-align: end }
-
-/* Folhas: gaveta no celular, janela no desktop */
-.veu { position: fixed; inset: 0; z-index: 10; background: rgb(0 0 0 / .32); opacity: calc(1 - var(--drawer-swipe-progress, 0)); transition: opacity .3s }
-.veu:is([data-starting-style], [data-ending-style]) { opacity: 0 }
-.palco { position: fixed; inset: 0; z-index: 11; display: flex; align-items: flex-end; justify-content: center }
-.folha { width: 100%; max-width: 40rem; max-height: calc(100dvh - 24px); display: flex; flex-direction: column; border-radius: 34px 34px 0 0; overflow: hidden; outline: none; background: var(--elevado); transform: translateY(var(--drawer-swipe-movement-y, 0)); transition: transform .32s cubic-bezier(.2, .8, .2, 1) }
-.folha[data-swiping] { transition: none }
-.folha:is([data-starting-style], [data-ending-style]) { transform: translateY(100%) }
-.folha > .conteudo, .folha > .conteudo > form { display: flex; flex-direction: column; min-height: 0 }
-.topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 14px 16px 8px; flex: none } .painel .topo { padding: 0 0 12px }
-.corpo { overflow-y: auto; overscroll-behavior: contain; padding: 10px 20px calc(28px + env(safe-area-inset-bottom, 0px)); display: grid; grid-auto-rows: max-content; gap: 30px; align-content: start } .painel .corpo { padding: 0; overflow: visible }
-[data-classe=regular] .palco { align-items: center }
-[data-classe=regular] .folha { border-radius: 26px; width: 36rem; max-height: min(86vh, 52rem); transition: opacity .2s }
-[data-classe=regular] .folha:is([data-starting-style], [data-ending-style]) { transform: none; opacity: 0 }
-.tit-folha { font-size: var(--t1); line-height: 1.2; font-weight: 700; outline: none }
-
-/* Confirmações */
-.acoes { position: fixed; z-index: 21; inset: auto 8px calc(8px + env(safe-area-inset-bottom, 0px)); max-width: 26rem; margin: 0 auto; border-radius: 34px; padding: 20px 16px 16px; max-height: calc(100dvh - 16px); overflow-y: auto; background: var(--grupo-elevado); display: grid; gap: 8px; outline: none; transition: transform .28s cubic-bezier(.2, .8, .2, 1), opacity .15s }
-.veu.alto { z-index: 20 }
-.acoes:is([data-starting-style], [data-ending-style]) { transform: translateY(100%); opacity: 0 }
-.acoes h2 { font-size: 1rem; font-weight: 600 } .acoes .txts { padding: 0 8px 10px; display: grid; gap: 4px }
-[data-classe=regular] .acoes { inset: 0; margin: auto; width: 20rem; height: max-content; border-radius: 26px }
-[data-classe=regular] .acoes:is([data-starting-style], [data-ending-style]) { transform: none }
-@media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { transition: none !important }
-  .folha, .acoes, .veu { transition: opacity .15s !important }
-  .folha:is([data-starting-style], [data-ending-style]), .acoes:is([data-starting-style], [data-ending-style]) { transform: none; opacity: 0 }
+@media (prefers-reduced-transparency: reduce) {
+  :root { --color-toolbar: var(--color-background) }
 }
-/* Texto ampliado: tudo quebra, nada rola para o lado */
-[data-grande] body { overflow-wrap: anywhere; hyphens: auto } [data-grande] .barra .num, [data-grande] .linha .num { white-space: normal }
-[data-grande] thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) } [data-grande] table, [data-grande] tbody, [data-grande] tr, [data-grande] tbody th, [data-grande] td { display: block; text-align: start } [data-grande] tr { border-top: 1px solid var(--linha); padding: 8px 0 }
-[data-grande] tbody :is(td, th) { border: 0; padding: 2px 0 } [data-grande] td::before { content: attr(data-l) " "; color: var(--tinta2) }
-[data-grande] .campo { width: 100% !important } [data-grande] .par:has(.data), [data-grande] .data, [data-grande] .data .entrada { width: 100% }
-[data-grande] .barra { position: static }
+
+/* Largura medida em tamanhos de texto por `tela.ts`, e não em px. */
+@custom-variant regular (&:where([data-classe=regular], [data-classe=regular] *));
+@custom-variant grande (&:where([data-grande], [data-grande] *));
+
+@layer base {
+  :root { color-scheme: light dark }
+  [data-classe=regular] { --spacing-chart: 208px }
+  html { font-size: 106.25%; background: var(--color-background); scroll-padding-top: 5rem }
+  /* No iPhone e no iPad, 1rem acompanha o Tamanho do Texto dos Ajustes. */
+  @supports (-webkit-touch-callout: none) { html { font: -apple-system-body } }
+  *, ::before, ::after { min-width: 0 }
+  body { background: var(--color-background); color: var(--color-foreground); font-family: var(--font-sans); font-size: var(--text-body); line-height: var(--text-body--line-height); overflow-x: clip }
+  button, label { cursor: pointer; touch-action: manipulation }
+  :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px }
+  /* Texto ampliado: tudo quebra, nada rola para o lado. */
+  [data-grande] body { overflow-wrap: anywhere; hyphens: auto }
+}
+
+/* As medidas da escala neste elemento, mas não nos filhos, acompanham o tamanho do texto. */
+@utility spacing-rem { --unit: 0.25rem }
+/* Superfície acima do fundo: nela, grupos e campos usam a cor `popover`, um tom acima no tema escuro. */
+@utility elevated { --color-card: var(--color-popover) }
+
+@utility pt-safe-* { padding-top: calc(env(safe-area-inset-top, 0px) + --spacing(--value(number))) }
+@utility pb-safe-* { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + --spacing(--value(number))) }
+@utility bottom-safe-* { bottom: calc(env(safe-area-inset-bottom, 0px) + --spacing(--value(number))) }
+@utility px-safe-* {
+  padding-left: max(--spacing(--value(number)), env(safe-area-inset-left, 0px));
+  padding-right: max(--spacing(--value(number)), env(safe-area-inset-right, 0px));
+}
+
+/* Coluna do gráfico: dois níveis de rótulo, a barra e o nome do ano ou do mês. O fio vai do rótulo alto até o topo da barra e atravessa o segundo nível. */
+@utility chart-column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1.3em 1.3em var(--spacing-chart) auto;
+  gap: 6px;
+  & > * { grid-column: 1 }
+}
+@utility chart-wire {
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 1px);
+    width: 1px;
+    height: calc(1.3em + 9px + var(--vao) * var(--spacing-chart));
+    background: var(--color-input);
+  }
+}
+
+/* Entrada, saída e arraste das folhas. Com movimento reduzido, a entrada e a saída só mudam a opacidade. */
+@utility motion-overlay {
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity 0.3s;
+  &:is([data-starting-style], [data-ending-style]) { opacity: 0 }
+}
+@utility motion-drawer {
+  transform: translateY(var(--drawer-swipe-movement-y, 0));
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+  &[data-swiping] { transition: none }
+  &:is([data-starting-style], [data-ending-style]) { transform: translateY(100%) }
+  @variant regular {
+    transition: opacity 0.2s;
+    &:is([data-starting-style], [data-ending-style]) { transform: none; opacity: 0 }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity 0.15s;
+    &:is([data-starting-style], [data-ending-style]) { transform: none; opacity: 0 }
+  }
+}
+@utility motion-dialog {
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.15s;
+  &:is([data-starting-style], [data-ending-style]) { transform: translateY(100%); opacity: 0 }
+  @variant regular { &:is([data-starting-style], [data-ending-style]) { transform: none } }
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity 0.15s;
+    &:is([data-starting-style], [data-ending-style]) { transform: none }
+  }
 }

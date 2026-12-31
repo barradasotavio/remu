@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import type { Competencia } from '../motor/datas'
-import { CENARIO_VAZIO, FILA, RESPOSTAS_VAZIAS, type Ano, type Dados, type EscolhasDoCenario, type Pergunta, type Respostas } from './modelo'
-import { ligouAlgo, primeiroMesComMudanca } from './situacao'
+import { CENARIO_VAZIO, FILA, RESPOSTAS_VAZIAS, type Dados, type EscolhasDoCenario, type Pergunta, type Respostas } from './modelo'
+import { ligouAlgo, primeiroMesComMudanca, ultimoAno } from './situacao'
 
 const DADOS_VAZIOS: Dados = { respostas: RESPOSTAS_VAZIAS, fila: [...FILA], cenario: CENARIO_VAZIO, ano: 2026, mes: 12 }
 
@@ -24,6 +24,8 @@ export const useLoja = create<Loja>()((set) => ({
   responder: (respostas, respondidas = []) => {
     set((s) => ({
       respostas,
+      // Uma resposta nova pode encurtar o período.
+      ano: Math.min(s.ano, ultimoAno(respostas)),
       fila: [
         // A função veio com a Consultoria: sem ela, volta a ser pergunta.
         ...(s.respostas.consultoria !== null && respostas.consultoria === null && !s.fila.includes('funcao') ? ['funcao' as const] : []),
@@ -41,10 +43,10 @@ export const useLoja = create<Loja>()((set) => ({
     })
   },
   verMes: ({ ano, mes }) => {
-    set({ ano: ano as Ano, mes })
+    set({ ano, mes })
   },
   substituir: (dados) => {
-    set(dadosDe(dados))
+    set({ ...dadosDe(dados), ano: Math.min(dados.ano, ultimoAno(dados.respostas)) })
   },
   apagar: () => {
     set(DADOS_VAZIOS)

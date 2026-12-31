@@ -2,11 +2,12 @@ import { dataPorExtenso, mesEAno, nomeDoMes, percentualDoIndice, reais } from '.
 import { useInflacao, type Indice } from '../comum/inflacao'
 import { lerData, primeiroDia, ultimoDia, type Competencia, type Data } from '../motor/datas'
 import { familiaNoMes } from '../motor/familia'
-import { padraoEm, type PadraoNaData, PUBLICACAO_SUPOSTA_DO_PL, SEM_MUDANCAS, valorDe, type Codigo, type Folha } from '../motor/index'
-import { iniciosDe, previdenciaEm, tetoEm } from '../motor/vigencia'
+import { padraoEm, type PadraoNaData, PUBLICACAO_SUPOSTA_DO_PL, SEM_MUDANCAS, valorDe, type Centavos, type Codigo, type Folha } from '../motor/index'
+import { auxilioAlimentacaoEm, iniciosDe, previdenciaEm, tetoEm } from '../motor/vigencia'
 import { parametros, type Fonte } from '../parametros/index'
 import { FolhaDeLeitura } from '../pecas/folhas'
-import { Linha, Secao } from '../pecas/listas'
+import { Grupo, Linha, LinhaDeLink, Secao } from '../pecas/listas'
+import { Apoio } from '../pecas/textos'
 import { useLoja } from '../respostas/loja'
 import { folhaDoMes, semMudancas, temMudanca, type Simulacao } from '../respostas/situacao'
 import { diferencaEmReais } from './frases'
@@ -25,14 +26,24 @@ const diasPagos = (d: Data) => Math.max(0, 31 - lerData(d).dia)
 const iniciosDoReajuste = ({ cenario }: Simulacao, c: Competencia, tema: 'vencimentos' | 'funcoes' = 'vencimentos'): Data[] =>
   cenario.publicacaoDoPl === null ? [] : iniciosDe(parametros[tema], cenario).filter((d) => d > '2026-12-31' && d <= ultimoDia(c)).sort()
 
-/** O líquido com e sem o "E se…?" e o que nele surpreende. */
-function Comparacao({ simulacao, quando }: { simulacao: Simulacao; quando: Competencia }) {
+/** O que a pessoa recebe no mês ou no ano, com 13º, férias e ajustes. */
+export interface Recebido {
+  readonly titulo: string
+  readonly doAno: boolean
+  readonly hoje: Centavos
+  readonly cenario: Centavos
+}
+
+/** O valor com e sem o "E se…?" e o que nele surpreende. */
+function Comparacao({ simulacao, quando, recebido }: { simulacao: Simulacao; quando: Competencia; recebido: Recebido | undefined }) {
   const folha = folhaDoMes(simulacao, quando)
   const antes = folhaDoMes(semMudancas(simulacao), quando)
   const sem = (parte: Partial<Simulacao['cenario']>) => folhaDoMes({ ...simulacao, cenario: { ...simulacao.cenario, ...parte } }, quando)
+  const { hoje, cenario: comMudancas } = recebido ?? { hoje: antes.liquido, cenario: folha.liquido }
   const semTeto = sem({ aumentoDoTeto: null })
   const semInss = sem({ correcaoDoRgps: null })
   const semImposto = sem({ correcaoDoImposto: null })
+  const maisAuxilio = valorDe(folha, 'auxilio-alimentacao') - valorDe(antes, 'auxilio-alimentacao')
   const aMais = (codigo: Codigo, outra: Folha) => valorDe(folha, codigo) - valorDe(outra, codigo)
   const maisLegisPrev = aMais('legisprev', semTeto)
   const maisPsss = aMais('psss', semInss)
@@ -47,18 +58,21 @@ function Comparacao({ simulacao, quando }: { simulacao: Simulacao; quando: Compe
     maisPsss > 0 && `O teto do INSS maior aumenta a previdência (PSSS) em ${reais(maisPsss)}${menosLegisPrev > 0 ? ` e reduz o LegisPrev em ${reais(menosLegisPrev)}` : ''}.${abono}`,
     maisPsss < 0 && `As faixas corrigidas reduzem a previdência (PSSS) em ${reais(-maisPsss)}.${abono}`,
     menosImposto > 0 && `A correção do imposto reduz o desconto em ${reais(menosImposto)}.`,
+    maisAuxilio > 0 && `O auxílio-alimentação aumenta ${reais(maisAuxilio)}, sem imposto.`,
   ].filter((x) => x !== false).join(' ')
   return (
-    <Secao titulo="Diferença no líquido" nota={porques === '' ? undefined : porques}>
-      <Linha titulo="Com as regras de hoje">{reais(antes.liquido)}</Linha>
-      <Linha titulo="Com o “E se…?”">{reais(folha.liquido)}</Linha>
-      <Linha titulo="Diferença" total>{diferencaEmReais(folha.liquido - antes.liquido)}</Linha>
+    <Secao titulo={recebido ? 'Diferença no que você recebe' : 'Diferença no líquido'} nota={recebido?.doAno || porques === '' ? undefined : porques}>
+      <Grupo>
+        <Linha titulo="Com as regras de hoje">{reais(hoje)}</Linha>
+        <Linha titulo="Com o “E se…?”">{reais(comMudancas)}</Linha>
+        <Linha titulo="Diferença" total>{diferencaEmReais(comMudancas - hoje)}</Linha>
+      </Grupo>
     </Secao>
   )
 }
 
 /** O que muda, o que repete 2026 e de onde vêm os valores. */
-export function FolhaDoMes({ simulacao, quando }: { simulacao: Simulacao; quando: Competencia }) {
+export function FolhaDoMes({ simulacao, quando, recebido }: { simulacao: Simulacao; quando: Competencia; recebido?: Recebido }) {
   const { ano } = quando
   const { inpc, ipca } = useInflacao()
   const { cenario: c } = useLoja()
@@ -84,7 +98,8 @@ export function FolhaDoMes({ simulacao, quando }: { simulacao: Simulacao; quando
   comparar('Vencimentos', aumentos(iniciosDoReajuste(simulacao, quando), '5% a mais'))
   comparar('Funções comissionadas', aumentos(iniciosDoReajuste(simulacao, quando, 'funcoes'), 'Novos valores'))
   comparar('Teto constitucional', c.teto.ligado ? `De ${reais(tetoEm('2026-12-01', simulacao.cenario))} para ${reais(tetoEm(`${ano}-12-01`, simulacao.cenario))}, do aumento que você escolheu` : '')
-  repete.push('Auxílio-alimentação')
+  const [auxilioAntes, auxilioNoMes] = [auxilioAlimentacaoEm('2026-12-01', simulacao.cenario), auxilioAlimentacaoEm(primeiroDia(quando), simulacao.cenario)]
+  comparar('Auxílio-alimentação', auxilioAntes === auxilioNoMes ? '' : `De ${reais(auxilioAntes)} para ${reais(auxilioNoMes)}, com o IPCA de ${percentualDoIndice(ipca.centesimos)} a cada março`)
   comparar('Teto do INSS e faixas da previdência', c.inflacao.inss ? `Teto de ${reais(previdenciaEm('2026-12-01', simulacao.cenario).tetoRgps)} para ${reais(previdenciaEm(`${ano}-12-01`, simulacao.cenario).tetoRgps)}, pelo INPC de ${percentualDoIndice(inpc.centesimos)}` : '')
   comparar('Imposto de renda', c.inflacao.imposto ? `Faixas acima da isenta corrigidas pelo IPCA de ${percentualDoIndice(ipca.centesimos)}` : '')
 
@@ -103,7 +118,7 @@ export function FolhaDoMes({ simulacao, quando }: { simulacao: Simulacao; quando
     ['Reajuste da Câmara', c.pl ? pl?.fonte : undefined],
     ['Funções', r.funcao.nivel > 0 ? parametros.funcoes[0]?.fonte : undefined],
     ['INPC em 12 meses', c.inflacao.inss ? fonteDoIbge(inpc, 1736) : undefined],
-    ['IPCA em 12 meses', c.inflacao.imposto ? fonteDoIbge(ipca, 1737) : undefined],
+    ['IPCA em 12 meses', c.inflacao.imposto || c.inflacao.auxilio ? fonteDoIbge(ipca, 1737) : undefined],
     ['Correção do imposto', c.inflacao.imposto ? PL_DO_IMPOSTO : undefined],
     ['Imposto de renda', parametros.impostoDeRenda[0]?.fonte],
     ['Previdência', parametros.previdencia[0]?.fonte],
@@ -114,26 +129,27 @@ export function FolhaDoMes({ simulacao, quando }: { simulacao: Simulacao; quando
     ['Sindilegis', s.sindilegis ? parametros.sindilegis[0]?.fonte : undefined],
   ]
   return (
-    <FolhaDeLeitura titulo={`Como calculamos ${mesEAno(quando)}`}>
-      <p className="sec">
+    <FolhaDeLeitura titulo={`Como calculamos ${recebido?.titulo ?? mesEAno(quando)}`}>
+      <Apoio>
         {ano === 2026 ? 'Os valores de 2026 já estão em vigor.' : 'Sem norma nova, valem os valores de 2026.'}
         {ano > 2026 && c.pl && ` O reajuste da Câmara é o PL 6.339/2026, com publicação suposta em ${dataPorExtenso(PUBLICACAO_SUPOSTA_DO_PL)}.`}
-      </p>
+        {ano > 2030 && ' Depois de 2030, não supomos novos reajustes dos vencimentos e das funções.'}
+      </Apoio>
       {ano > 2026 && (
         <>
-          {temMudanca(c) && <Comparacao simulacao={simulacao} quando={quando} />}
-          <Secao titulo="Muda">{muda.length > 0 ? muda.map(([t, d]) => <Linha key={t} titulo={t} detalhe={d} />) : <Linha titulo="Nada" />}</Secao>
-          <Secao titulo="Repete 2026">{repete.map((t) => <Linha key={t} titulo={t} />)}</Secao>
+          {temMudanca(c) && <Comparacao simulacao={simulacao} quando={quando} recebido={recebido} />}
+          <Secao titulo="Muda"><Grupo>{muda.length > 0 ? muda.map(([t, d]) => <Linha key={t} titulo={t} detalhe={d} />) : <Linha titulo="Nada" />}</Grupo></Secao>
+          <Secao titulo="Repete 2026"><Grupo>{repete.map((t) => <Linha key={t} titulo={t} />)}</Grupo></Secao>
         </>
       )}
       <Secao titulo="Fontes">
-        {fontes.map(([tema, fonte]) =>
-          fonte?.url === undefined ? null : (
-            <a key={tema} className="linha" href={fonte.url} target="_blank" rel="noopener noreferrer">
-              <span className="rot"><span className="acao">{tema}</span><span className="sec peq">{fonte.texto}</span></span>
-            </a>
-          ),
-        )}
+        <Grupo>
+          {fontes.map(([tema, fonte]) =>
+            fonte?.url === undefined ? null : (
+              <LinhaDeLink key={tema} titulo={tema} detalhe={fonte.texto} endereco={fonte.url} />
+            ),
+          )}
+        </Grupo>
       </Secao>
     </FolhaDeLeitura>
   )

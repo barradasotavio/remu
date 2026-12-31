@@ -5,6 +5,7 @@ import { RouterProvider } from 'react-router/dom'
 import { abrirEndereco, espelharNoEndereco } from './compartilhar/endereco'
 import { LinkInvalido } from './compartilhar/link-invalido'
 import { buscarInflacao } from './comum/inflacao'
+import { acompanharTela } from './comum/tela'
 import './estilo.css'
 import { Falha } from './falha'
 import { mudou, useEdicao } from './perguntas/edicao'
@@ -20,6 +21,7 @@ window.addEventListener('popstate', () => {
   abrirEndereco(false)
 })
 abrirEndereco(true)
+acompanharTela()
 void buscarInflacao()
 
 const rotas = createHashRouter([
